@@ -6,6 +6,10 @@ The widget shows Okio as still images per mood, swapped by the widget timeline (
 
 > The previous Okio to-do app lives on the `okio-legacy` branch.
 
+## See it right now in a browser
+
+`npx expo start --web` opens the app in your browser (camera, widgets and payments are simulated or hidden there).
+
 ## Test it on your iPhone (fastest path)
 
 Expo Go can't run this app (widgets, RevenueCat and the dev client are native), so use a development build once, then everything reloads live.

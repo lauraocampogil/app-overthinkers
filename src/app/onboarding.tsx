@@ -57,7 +57,7 @@ export default function Onboarding() {
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {step === 0 ? (
             <>
-              <Mascot seed={seed} size={170} mood="calm" color={1} bond={1} />
+              <Mascot seed={seed} size={170} mood="calm" color={0} bond={0} />
               <Text style={styles.hero}>Pick an arc.{'\n'}Prove it daily.{'\n'}Never break the chain.</Text>
               <Text style={[type.muted, { fontSize: 17, lineHeight: 24 }]}>75 Hard, Monk Mode, Dopamine Detox and more. Alone, with a partner, or with your squad.</Text>
               <View style={{ marginTop: 12 }}>
