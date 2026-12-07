@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
+import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -20,7 +21,9 @@ type WidgetApi = {
 
 let widget: WidgetApi | null = null;
 let directory = '';
-if (requireOptionalNativeModule('ExpoWidgets')) {
+// A free Apple ID build has no widget extension and no App Group: leave the widget alone there.
+const freeAppleId = !!(Constants.expoConfig?.extra as { freeAppleId?: boolean } | undefined)?.freeAppleId;
+if (!freeAppleId && requireOptionalNativeModule('ExpoWidgets')) {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     widget = require('../widgets/ArcWidget').default as WidgetApi;

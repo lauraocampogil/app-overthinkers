@@ -17,7 +17,8 @@ Expo Go can't run this app (widgets, RevenueCat and the dev client are native), 
 1. `npm install --legacy-peer-deps`
 2. `cp .env.example .env` (keys are optional: without RevenueCat keys, purchases are simulated in dev)
 3. Pick one:
-   - **With a Mac + Xcode, phone plugged in:** `npx expo run:ios --device`
+   - **Free Apple ID (Personal Team), phone plugged in:** `npm run ios:free`. Builds "Okio Dev" without push notifications and the widget, which a free account can't sign.
+   - **Paid Apple Developer account, phone plugged in:** `npx expo run:ios --device`
    - **Without Xcode (cloud):** `npx eas-cli@latest init` (first time), then `npx eas-cli@latest build --profile development --platform ios` and install the QR link on your phone (register it first with `npx eas-cli@latest device:create`).
 4. Then `npx expo start` and open the app: it connects to your dev server.
 

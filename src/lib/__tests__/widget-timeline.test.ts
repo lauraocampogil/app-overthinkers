@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
+vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: {} } } }));
 vi.mock('react-native', () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
 vi.mock('../../store/arc', () => ({ useArc: { getState: () => ({}), subscribe: () => () => {} } }));
 vi.mock('../../data/arcs', () => ({ arcById: () => undefined }));
