@@ -1,57 +1,31 @@
 {
   "expo": {
-    "name": "Okio",
-    "slug": "getgo",
-    "scheme": [
-      "getgo",
-      "okio"
-    ],
+    "name": "ArcMode",
+    "slug": "arcmode",
+    "scheme": "arcmode",
     "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.unixcreative.getgo",
-      "usesAppleSignIn": true
+      "bundleIdentifier": "com.unixcreative.arcmode"
     },
     "android": {
-      "package": "com.unixcreative.getgo",
+      "package": "com.unixcreative.arcmode",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0A0A0A"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
     "plugins": [
       "expo-router",
-      [
-        "expo-audio",
-        {
-          "microphonePermission": "Usamos el micrófono para que puedas soltar lo que tienes en la cabeza hablando."
-        }
-      ],
       "expo-font",
-      "expo-apple-authentication",
-      "expo-web-browser",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Okio lee la foto o la captura que eliges para sacar tus tareas o comprobar que has terminado una.",
-          "cameraPermission": "Okio usa la cámara solo cuando haces una foto para demostrar que has terminado una tarea.",
+          "cameraPermission": "ArcMode uses the camera when you take today's proof photo.",
+          "photosPermission": false,
           "microphonePermission": false
-        }
-      ],
-      [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "Usamos el micrófono para que puedas soltar lo que tienes en la cabeza hablando.",
-          "speechRecognitionPermission": "Okio escribe lo que dices mientras hablas para poder ordenar tus tareas."
         }
       ],
       [
@@ -60,55 +34,41 @@
           "color": "#0A0A0A"
         }
       ],
-      "expo-quick-actions",
       [
         "expo-widgets",
         {
           "enableAndroid": false,
           "widgets": [
             {
-              "name": "GetGoWidget",
-              "displayName": "Okio",
-              "description": "Tu mascota y lo más importante de hoy.",
+              "name": "ArcWidget",
+              "displayName": "ArcMode",
+              "description": "Your arc, today's rules and your streak.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
                   "systemMedium",
-                  "systemLarge",
                   "accessoryCircular",
                   "accessoryRectangular",
                   "accessoryInline"
                 ],
-                "initialLayout": "./src/widgets/GetGoWidget.tsx"
+                "initialLayout": "./src/widgets/ArcWidget.tsx"
               }
             }
           ]
         }
       ],
       [
-        "expo-calendar",
-        {
-          "calendarPermission": "Okio lee tu calendario para saber cuándo estás libre y, si lo activas, añade tu plan como bloques."
-        }
-      ],
-      [
         "expo-splash-screen",
         {
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 220,
-          "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF"
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Okio usa tu ubicación solo cuando tú lo pides, para guardar tu casa y calcular el tiempo de trayecto hasta tus tareas."
+          "imageWidth": 180
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
