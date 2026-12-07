@@ -49,8 +49,8 @@ function hsl(h: number, s: number, l: number) {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-/** Base hues for the colour families: violet, lilac, magenta, berry, indigo, blue. */
-const HUES = [258, 272, 292, 318, 238, 222];
+/** Base hues, purple and blue only: violet, lilac, indigo, blue. */
+const HUES = [258, 272, 248, 238, 222];
 
 /** Small deterministic PRNG so a seed always gives the same mascot. */
 function rng(seed: string) {

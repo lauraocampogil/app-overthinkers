@@ -1,9 +1,11 @@
 /*
  * Okio mascot for the web: the same generator as the app (src/components/Mascota.tsx).
  * One seed → one mascot: colours, shape, eyes and rhythm. Usage: <div data-seed="laura"></div>.
+ * data-hue pins the colour family (brand Okio uses 262), data-static draws a still Okio (logo).
  */
 (function () {
-  const HUES = [258, 272, 292, 318, 238, 222];
+  // Purple and blue families only: violet, lilac, indigo, blue.
+  const HUES = [258, 272, 248, 238, 222];
   const VB = 200, C = 100, R = 58;
 
   function hsl(h, s, l) {
@@ -114,11 +116,12 @@
       bodies: el.querySelectorAll('.b'),
       float: el.querySelector('.float'),
       eyes: el.querySelector('.eyes'),
-      start: performance.now() - Math.random() * 4000,
+      start: el.dataset.static !== undefined ? performance.now() : performance.now() - Math.random() * 4000,
       visible: true,
     };
     draw(m, m.start + 1);
-    live.add(m);
+    // data-static: a still Okio (logo), drawn once and never animated.
+    if (el.dataset.static === undefined) live.add(m);
     return m;
   }
 

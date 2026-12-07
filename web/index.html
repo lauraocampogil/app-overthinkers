@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Okio · Pick an arc. Prove it daily.</title>
+<link rel="icon" type="image/svg+xml" href="okio-logo.svg">
+<link rel="apple-touch-icon" href="okio-logo.png">
 <meta name="description" content="75 Hard, Monk Mode, Dopamine Detox and more. Join an arc, prove it daily with a photo, and lock in with your squad. Founder pass: lifetime access for €19.">
 <meta property="og:title" content="Okio · Pick an arc. Prove it daily.">
 <meta property="og:description" content="Join an arc with your squad. Daily photo proof, one shared streak. Founder pass: lifetime access for €19.">
@@ -52,7 +54,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}
 @media(max-width:880px){.links{display:none}.nav .wrap{grid-template-columns:1fr auto}}
 </style>
 <header class="nav"><div class="wrap">
-<a class="logo" href="#top" aria-label="Okio home"><span class="lm" data-seed="Okio" data-color="1" aria-hidden="true"></span>okio</a>
+<a class="logo" href="#top" aria-label="Okio home"><span class="lm" data-seed="Okio" data-hue="262" data-color="1" data-static aria-hidden="true"></span>okio</a>
 <nav class="links" aria-label="Sections"><a href="#product">Product</a><a href="#arcs">Arcs</a><a href="#pricing">Founder pass</a><a href="#faq">FAQ</a></nav>
 <a class="btn dark sm nr" href="#pricing">Get the Founder pass</a>
 </div></header>
@@ -142,7 +144,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}
 </style>
 <main id="top">
 <section class="hero" aria-labelledby="h1"><div class="wrap">
-<div class="okio-hero" data-seed="Okio" data-color="1" aria-hidden="true"></div>
+<div class="okio-hero" data-seed="Okio" data-hue="262" data-color="1" data-static aria-hidden="true"></div>
 <a class="pill" href="#pricing">Founder pass is open <b>200 spots</b></a>
 <h1 id="h1">Pick an arc. Prove it daily. <span>Never break the chain.</span></h1>
 <p class="lead">75 Hard, Monk Mode, Dopamine Detox and more. Post a photo every day and lock in with your squad. If one of you misses, everyone starts again.</p>
@@ -283,9 +285,9 @@ a{color:inherit}button{font:inherit;cursor:pointer}
 <h2 id="o-h">Your arc buddy. <span style="color:var(--faint)">Lights up as you lock in.</span></h2>
 <p class="sub">Everyone gets their own Okio, shaped and coloured just for them. Each arc it starts grey and lights up a little with every day you lock in, fully lit on the last day: day 7 of a detox, day 30 of Monk Mode, day 75 of 75 Hard. Miss a day and it gets tired. Finish an arc and it keeps a sparkle for good.</p>
 <div class="okio-stages">
-<div class="os"><div class="art" data-seed="Okio" data-color="0"></div><b>Day 1</b><span>Grey, waiting on you</span></div>
-<div class="os"><div class="art" data-seed="Okio" data-color="0.5"></div><b>Halfway</b><span>Half lit</span></div>
-<div class="os"><div class="art" data-seed="Okio" data-color="1" data-mood="feliz"></div><b>Last day</b><span>Fully lit, sparkle kept</span></div>
+<div class="os"><div class="art" data-seed="Okio" data-hue="262" data-color="0"></div><b>Day 1</b><span>Grey, waiting on you</span></div>
+<div class="os"><div class="art" data-seed="Okio" data-hue="262" data-color="0.5"></div><b>Halfway</b><span>Half lit</span></div>
+<div class="os"><div class="art" data-seed="Okio" data-hue="262" data-color="1" data-mood="feliz"></div><b>Last day</b><span>Fully lit, sparkle kept</span></div>
 </div>
 </div></section>
 <style>
@@ -358,7 +360,7 @@ form.wl .btn{height:48px}
 </div></section>
 </main>
 
-<footer class="foot"><div class="wrap"><a class="logo" href="#top" style="font-size:18px"><span class="lm" data-seed="Okio" data-color="1" aria-hidden="true" style="width:26px;height:26px"></span>okio</a><span>© 2026 Unix Creative Studio, Brussels</span><nav aria-label="Contact"><a href="#faq">Refunds</a><a href="mailto:hello@arcmode.app">hello@arcmode.app</a></nav></div></footer>
+<footer class="foot"><div class="wrap"><a class="logo" href="#top" style="font-size:18px"><span class="lm" data-seed="Okio" data-hue="262" data-color="1" data-static aria-hidden="true" style="width:26px;height:26px"></span>okio</a><span>© 2026 Unix Creative Studio, Brussels</span><nav aria-label="Contact"><a href="#faq">Refunds</a><a href="mailto:hello@arcmode.app">hello@arcmode.app</a></nav></div></footer>
 <div class="thanks" id="thanks" role="dialog" aria-modal="true" aria-labelledby="ty-h"><div><svg viewBox="0 0 30 30" width="60" height="60" aria-hidden="true" style="margin:0 auto;display:block"><rect width="30" height="30" rx="9" fill="#0a0a0a"/><path d="M8 21a7 7 0 0 1 14 0" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="22" cy="21" r="2.2" fill="#ff5b1f"/></svg><h3 id="ty-h">You're a founder.</h3><p>Your receipt is in your inbox. Your beta invite comes before launch. Now tell your squad.</p><button class="btn dark" id="tyclose" style="width:100%">Done</button></div></div>
 
 <script>
@@ -392,11 +394,11 @@ const top=on=>`<div class="tp"><div class="seg">${['Today','Arcs','Squad'].map(t
 const grid=(n,d)=>`<div class="gd">${Array.from({length:n},(_,i)=>`<i class="${i<d?'d':i===d?'t':''}"></i>`).join('')}</div>`;
 const dock=`<div class="dk"><b class="w">${IC.plus}</b><b class="k">${IC.camera}</b></div>`;
 const S={
-today:()=>`<div class="ph"><div class="sc">${sb}${top('Today')}<div class="okr"><div class="okm" data-seed="Okio" data-color=".45"></div><p>3 left. I'm right here with you.</p></div><div class="hd">${ring(.57,'3')}<div><small>Sunday 7 December</small><h4>3 left to lock in day 34</h4></div></div><div class="bx"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lb">75 Hard · Squad</div><div class="dn cond">34<em>/ 75</em></div></div><span class="fl">${fire}33</span></div>${grid(75,33)}</div><div class="ms"><div><small>Mission of the day</small><p>No social media before noon.</p></div><span>Mark done</span></div><div class="ls"><div class="on"><i></i>Two 45-min workouts</div><div class="on"><i></i>Follow a diet</div><div><i></i>Drink 1 gallon of water</div><div><i></i>Read 10 pages</div></div>${dock}</div></div>`,
+today:()=>`<div class="ph"><div class="sc">${sb}${top('Today')}<div class="okr"><div class="okm" data-seed="Okio" data-hue="262" data-color=".45"></div><p>3 left. I'm right here with you.</p></div><div class="hd">${ring(.57,'3')}<div><small>Sunday 7 December</small><h4>3 left to lock in day 34</h4></div></div><div class="bx"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lb">75 Hard · Squad</div><div class="dn cond">34<em>/ 75</em></div></div><span class="fl">${fire}33</span></div>${grid(75,33)}</div><div class="ms"><div><small>Mission of the day</small><p>No social media before noon.</p></div><span>Mark done</span></div><div class="ls"><div class="on"><i></i>Two 45-min workouts</div><div class="on"><i></i>Follow a diet</div><div><i></i>Drink 1 gallon of water</div><div><i></i>Read 10 pages</div></div>${dock}</div></div>`,
 squad:()=>`<div class="ph"><div class="sc">${sb}${top('Squad')}<div class="bx" style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lb">Sunday Lock-in</div><div class="dn cond" style="font-size:64px">33</div><small style="color:var(--mute);font-size:10px">Squad streak · needs everyone</small></div><svg viewBox="0 0 24 24" fill="currentColor" style="width:40px;height:40px;color:var(--fire)"><path d="M12.6 2.2c.4 3-1.3 4.7-2.8 6.3C8.4 10 7 11.6 7 14.2A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5.3c0-1.7-.7-3-1.6-4.1-.2 1.3-.9 2.3-2 2.8.5-3.3-.1-7.6-.8-10.7z"/></svg></div><div class="lb" style="margin:4px 4px 0">Today · 3/4</div><div class="ls" style="padding:2px 12px">${[['I','Inès',1],['Y','Yassine',1],['L','Laura',1],['N','Noor',0]].map(([a,n,d])=>`<div class="pr" style="border-top:0"><span class="av ${d?'':'p'}">${a}</span><span><b>${n}</b><small>${d?'34':'33'} day streak</small></span>${d?'<span class="ok">Done</span>':'<span class="nd">Nudge</span>'}</div>`).join('')}</div><div class="pic" style="min-height:90px"><span>Inès · 07:12</span></div>${dock}</div></div>`,
 arcs:()=>`<div class="ph"><div class="sc">${sb}${top('Arcs')}<h4 class="disp" style="font-size:22px;margin:4px 2px">Arcs</h4><div class="seg" style="align-self:flex-start"><span class="on">All</span><span>75 series</span><span>Focus</span></div>${[['75','75 Hard','48,210 joined',1],['75','75 Soft','62,870 joined'],['30','Monk Mode','19,032 joined'],['7','Dopamine Detox','27,411 joined'],['31','January Arc','Starts Jan 1']].map(([d,n,s,on])=>`<div class="ac"><span class="t cond ${on?'on':''}">${d}</span><span><b>${n}</b><small>${s}</small></span></div>`).join('')}</div></div>`,
 proof:()=>`<div class="ph"><div class="sc">${sb}<div class="tp"><span class="me" style="background:var(--st)">✕</span><b style="font-size:12px">Day 34 proof</b><span style="width:28px"></span></div><div class="pic"><span>Day 34 · 07:12</span></div><div class="ls"><div class="on"><i></i>Two 45-min workouts</div><div class="on"><i></i>Progress photo</div></div><div style="background:var(--ink);color:#fff;border-radius:22px;padding:11px;text-align:center;font-weight:600">Post to squad</div></div></div>`,
-widget:()=>`<div class="home"><div class="wd"><div class="lb" style="font-size:8.5px">75 Hard</div><div style="display:flex;align-items:center;gap:4px"><div class="okm" data-seed="Okio" data-color=".45" style="width:54px;height:54px"></div><small style="font-size:9.5px;font-weight:600;color:var(--mute)">3 left</small></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="cond" style="font-size:24px;line-height:1">34<small style="font:500 10px Geist;color:var(--mute)">/75</small></b><b style="font-size:11px;color:var(--fire)">33</b></div></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="wd m">${ring(.57,'3',8)}<div style="display:grid;gap:3px;font-size:10.5px;font-weight:600"><div class="lb" style="font-size:8.5px">Day 34 · 75 Hard</div><span style="color:var(--faint);text-decoration:line-through">Two 45-min workouts</span><span style="color:var(--faint);text-decoration:line-through">Follow a diet</span><span>Drink 1 gallon of water</span></div></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="ai"></div></div>`,
+widget:()=>`<div class="home"><div class="wd"><div class="lb" style="font-size:8.5px">75 Hard</div><div style="display:flex;align-items:center;gap:4px"><div class="okm" data-seed="Okio" data-hue="262" data-color=".45" style="width:54px;height:54px"></div><small style="font-size:9.5px;font-weight:600;color:var(--mute)">3 left</small></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="cond" style="font-size:24px;line-height:1">34<small style="font:500 10px Geist;color:var(--mute)">/75</small></b><b style="font-size:11px;color:var(--fire)">33</b></div></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="wd m">${ring(.57,'3',8)}<div style="display:grid;gap:3px;font-size:10.5px;font-weight:600"><div class="lb" style="font-size:8.5px">Day 34 · 75 Hard</div><span style="color:var(--faint);text-decoration:line-through">Two 45-min workouts</span><span style="color:var(--faint);text-decoration:line-through">Follow a diet</span><span>Drink 1 gallon of water</span></div></div><div class="ai"></div><div class="ai"></div><div class="ai"></div><div class="ai"></div></div>`,
 reveal:()=>`<div class="rv"><div style="display:flex;justify-content:space-between"><b class="disp" style="font-size:13px">okio</b><small style="color:var(--mute);font-size:11px">75 Hard</small></div><div class="dn cond">Day 75</div><div class="pair"><div style="background:#e2e2e2"><span>Day 1</span></div><div style="background:linear-gradient(150deg,#5c5c5c,#0a0a0a)"><span>Day 75</span></div></div><div class="tri"><div><b class="cond">75</b><small>day streak</small></div><div><b class="cond">150</b><small>workouts</small></div><div><b class="cond">750</b><small>pages read</small></div></div></div>`
 };
 document.querySelectorAll('[data-screen]').forEach(e=>e.innerHTML=S[e.dataset.screen]());
