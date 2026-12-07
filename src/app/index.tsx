@@ -70,7 +70,7 @@ export default function Today() {
     : okio.mood === 'tired'
       ? `Your streak is at risk. ${left} left, we can still make it.`
       : n === 1
-        ? "Day 1. I'm grey for now. Every day you lock in gives me colour."
+        ? `Day 1. I'm grey for now. Lock in all ${arc.days} days and I light up completely.`
         : `${left} left. I'm right here with you.`;
 
   return (

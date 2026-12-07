@@ -3,7 +3,7 @@ import Purchases from 'react-native-purchases';
 
 /**
  * RevenueCat, same setup as Okio. Products in App Store Connect / Play Console:
- * arcmode_pro_yearly (€29.99) and arcmode_pro_monthly (€4.99), both in the "pro" entitlement,
+ * okio_pro_yearly (€29.99) and okio_pro_monthly (€4.99), both in the "pro" entitlement,
  * offered in the default RevenueCat offering as packages $rc_annual and $rc_monthly.
  */
 export type PlanId = 'yearly' | 'monthly';

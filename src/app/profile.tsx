@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Mascot } from '@/components/Mascot';
-import { FULL_COLOUR_DAYS, useMascot } from '@/lib/mascot';
+import { useMascot } from '@/lib/mascot';
 import { ChevronIcon, FlameIcon } from '@/components/icons';
 import { Avatar, BackBar, Screen, SectionHead } from '@/components/ui';
 import { arcById } from '@/data/arcs';
@@ -42,7 +42,7 @@ export default function Profile() {
           <Avatar name={s.name || 'You'} size={64} />
           <View>
             <Text style={type.title}>{s.name || 'You'}</Text>
-            <Text style={type.muted}>{isPro(s.plan) ? `ArcMode Pro · ${s.plan}` : 'Free plan'}</Text>
+            <Text style={type.muted}>{isPro(s.plan) ? `Okio Pro · ${s.plan}` : 'Free plan'}</Text>
           </View>
         </View>
 
@@ -55,7 +55,9 @@ export default function Profile() {
               <View style={[styles.barFill, { width: `${Math.round(rank.progress * 100)}%`, backgroundColor: fill }]} />
             </View>
             <Text style={type.muted}>{rank.next ? `${rank.toNext} locked day${rank.toNext === 1 ? '' : 's'} to ${rank.next}` : 'Top rank. Legendary.'}</Text>
-            {locked < FULL_COLOUR_DAYS ? <Text style={[type.muted, { fontSize: 13 }]}>Okio gets all its colours at {FULL_COLOUR_DAYS} days ({FULL_COLOUR_DAYS - locked} to go).</Text> : null}
+            {okio.arcDays && okio.arcLocked < okio.arcDays ? (
+              <Text style={[type.muted, { fontSize: 13 }]}>Okio is {Math.round(okio.earned * 100)}% lit. Fully lit on day {okio.arcDays}.</Text>
+            ) : null}
           </View>
         </Pressable>
 
@@ -154,9 +156,9 @@ export default function Profile() {
           <View style={styles.list}>
             <Row title="Shop" sub={`${s.embers} embers · themes and streak freezes`} onPress={() => router.push('/shop')} />
             <View style={styles.sep} />
-            <Row title="Notifications" sub="When and how ArcMode nudges you" onPress={() => router.push('/notifications')} />
+            <Row title="Notifications" sub="When and how Okio nudges you" onPress={() => router.push('/notifications')} />
             <View style={styles.sep} />
-            <Row title="ArcMode Pro" sub={isPro(s.plan) ? 'Active' : 'Unlock every arc and squads'} onPress={() => router.push('/paywall')} />
+            <Row title="Okio Pro" sub={isPro(s.plan) ? 'Active' : 'Unlock every arc and squads'} onPress={() => router.push('/paywall')} />
           </View>
         </View>
       </ScrollView>

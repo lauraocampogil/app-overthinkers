@@ -161,7 +161,7 @@ export default function Onboarding() {
               {steps}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Mascot seed={seed} size={64} mood="happy" color={0} bond={0} />
-                <Text style={[type.muted, { flex: 1 }]}>This is your Okio. It starts grey. Every day you lock in gives it colour.</Text>
+                <Text style={[type.muted, { flex: 1 }]}>This is your Okio. It starts grey and lights up a little with every day you lock in. Fully lit on day {arc.days}.</Text>
               </View>
               <Text style={styles.q}>Your {arc.name} starts today</Text>
               <View style={styles.card}>

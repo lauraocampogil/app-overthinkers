@@ -1,4 +1,4 @@
--- ArcMode v1 schema: people, squads, arc runs, daily logs and proof photos.
+-- Okio v1 schema: people, squads, arc runs, daily logs and proof photos.
 -- Everything is private to the person and their squad (row level security on every table).
 
 create table if not exists public.profiles (

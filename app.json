@@ -1,17 +1,20 @@
 {
   "expo": {
-    "name": "ArcMode",
-    "slug": "arcmode",
-    "scheme": "arcmode",
+    "name": "Okio",
+    "slug": "okio",
+    "scheme": [
+      "okio",
+      "getgo"
+    ],
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.unixcreative.arcmode"
+      "bundleIdentifier": "com.unixcreative.getgo"
     },
     "android": {
-      "package": "com.unixcreative.arcmode",
+      "package": "com.unixcreative.getgo",
       "adaptiveIcon": {
         "backgroundColor": "#0A0A0A"
       },
@@ -23,7 +26,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "ArcMode uses the camera when you take today's proof photo.",
+          "cameraPermission": "Okio uses the camera when you take today's proof photo.",
           "photosPermission": false,
           "microphonePermission": false
         }
@@ -41,8 +44,8 @@
           "widgets": [
             {
               "name": "ArcWidget",
-              "displayName": "ArcMode",
-              "description": "Your arc, today's rules and your streak.",
+              "displayName": "Okio",
+              "description": "Your Okio, today's arc and your streak.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",

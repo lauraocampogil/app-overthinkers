@@ -221,7 +221,7 @@ export const useArc = create<State & Actions>()(
         reset: () => set(initial),
       };
     },
-    { name: 'arcmode', storage: createJSONStorage(() => AsyncStorage), version: 3,
+    { name: 'okio', storage: createJSONStorage(() => AsyncStorage), version: 3,
       migrate: (p) => ({ ...initial, ...(p as object) }),
       onRehydrateStorage: () => (st) => {
         if (st && !st.seed) useArc.setState({ seed: `okio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` });

@@ -1,5 +1,5 @@
 /**
- * ArcMode design tokens, taken from Okio: white, black and greys.
+ * Okio design tokens: white, black and greys.
  * Colour belongs to two things only: your Okio (the mascot, grey on day one, its own colours as you lock in days)
  * and the flame of the streak.
  */

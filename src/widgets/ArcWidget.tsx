@@ -1,9 +1,10 @@
-import { Button, Gauge, HStack, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, monospacedDigit, strikethrough, tint, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 /**
- * Home-screen and Lock Screen widget, black and white like the app; the flame is the only colour.
+ * Home-screen and Lock Screen widget, black and white like the app. Okio appears as a still image per mood
+ * (calm, tired after 20:00, happy once locked in), swapped by the timeline: that is how Duolingo does it.
  * Small: today's ring, day N of the arc and the streak. Medium: the same plus today's rules, tickable (iOS 17+).
  * Runs in an isolated runtime: no hooks, no app imports. Everything comes in through props (see lib/widget.ts).
  */
@@ -18,6 +19,10 @@ export type ArcWidgetProps = {
   left: number;
   total: number;
   rules: WidgetRule[];
+  /** File URI of Okio's still image for this moment (see components/OkioSnapshot). Empty until drawn. */
+  okio: string;
+  /** Happy Okio, shown as soon as the last rule is ticked on the widget. */
+  okioDone: string;
 };
 
 const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
@@ -28,10 +33,13 @@ const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
   const bg = dark ? '#0A0A0A' : '#FFFFFF';
   const progress = props.total ? (props.total - props.left) / props.total : 0;
   const label = props.left ? String(props.left) : '✓';
+  const okio = props.left === 0 && props.arc ? props.okioDone || props.okio : props.okio;
+  const face = (size: number) => <Image uiImage={okio} modifiers={[frame({ width: size, height: size })]} />;
 
   if (!props.arc) {
     return (
-      <VStack modifiers={[containerBackground(bg, 'widget'), widgetURL('arcmode://arcs')]}>
+      <VStack spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('okio://arcs')]}>
+        {okio ? face(70) : null}
         <Text modifiers={[font({ size: 15, weight: 'bold' }), foregroundStyle(ink)]}>Pick an arc</Text>
       </VStack>
     );
@@ -49,17 +57,17 @@ const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
     return (
       <Gauge
         value={progress}
-        modifiers={[gaugeStyle('circularCapacity'), containerBackground('#00000000', 'widget'), widgetURL('arcmode://')]}
+        modifiers={[gaugeStyle('circularCapacity'), containerBackground('#00000000', 'widget'), widgetURL('okio://')]}
         currentValueLabel={<Text modifiers={[font({ size: 18, weight: 'bold' }), monospacedDigit()]}>{label}</Text>}
       />
     );
   }
   if (env.widgetFamily === 'accessoryInline') {
-    return <Text modifiers={[containerBackground('#00000000', 'widget'), widgetURL('arcmode://')]}>{`Day ${props.day} · ${props.left ? `${props.left} left` : 'locked in'}`}</Text>;
+    return <Text modifiers={[containerBackground('#00000000', 'widget'), widgetURL('okio://')]}>{`Day ${props.day} · ${props.left ? `${props.left} left` : 'locked in'}`}</Text>;
   }
   if (env.widgetFamily === 'accessoryRectangular') {
     return (
-      <HStack spacing={8} modifiers={[containerBackground('#00000000', 'widget'), widgetURL('arcmode://')]}>
+      <HStack spacing={8} modifiers={[containerBackground('#00000000', 'widget'), widgetURL('okio://')]}>
         {ring(44)}
         <VStack alignment="leading" spacing={1}>
           <Text modifiers={[font({ size: 15, weight: 'bold' })]}>{`Day ${props.day}/${props.days}`}</Text>
@@ -79,9 +87,16 @@ const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
 
   if (env.widgetFamily === 'systemSmall') {
     return (
-      <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('arcmode://')]}>
+      <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('okio://')]}>
         {head}
-        {ring(62)}
+        {okio ? (
+          <HStack spacing={6}>
+            {face(62)}
+            <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(muted), lineLimit(2)]}>{props.left ? `${props.left} left` : 'Locked in'}</Text>
+          </HStack>
+        ) : (
+          ring(62)
+        )}
         <HStack spacing={2}>
           <Text modifiers={[font({ size: 28, weight: 'bold' }), foregroundStyle(ink), monospacedDigit()]}>{String(props.day)}</Text>
           <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(muted)]}>{`/${props.days}`}</Text>
@@ -91,9 +106,9 @@ const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
   }
 
   return (
-    <HStack spacing={14} modifiers={[containerBackground(bg, 'widget'), widgetURL('arcmode://')]}>
+    <HStack spacing={14} modifiers={[containerBackground(bg, 'widget'), widgetURL('okio://')]}>
       <VStack alignment="leading" spacing={6}>
-        {ring(70)}
+        {okio ? face(70) : ring(70)}
         <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink)]}>{`Day ${props.day}/${props.days}`}</Text>
       </VStack>
       <VStack alignment="leading" spacing={6}>

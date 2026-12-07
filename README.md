@@ -1,6 +1,8 @@
-# ArcMode
+# Okio
 
-Challenge app: join an arc (75 Hard/Medium/Soft, Monk Mode, Dopamine Detox, 5AM Club, Reading Arc, January Arc), alone, as a duo or in a squad, post daily photo proof and keep one shared streak. Your Okio (the mascot) starts grey and gets its colours as you lock in days.
+Challenge app: join an arc (75 Hard/Medium/Soft, Monk Mode, Dopamine Detox, 5AM Club, Reading Arc, January Arc), alone, as a duo or in a squad, post daily photo proof and keep one shared streak. Your Okio (the mascot) starts every arc grey and lights up with each day you lock in, fully lit on the arc's last day (day 7 of a detox, day 75 of 75 Hard). It waits dimmer until today is locked in, gets tired when the streak is at risk, and keeps a sparkle for every arc you finish (`src/lib/mascot.ts`).
+
+The widget shows Okio as still images per mood, swapped by the widget timeline (calm now, tired at 20:00 if the day isn't locked in, happy once it is), the same trick Duolingo uses. The app draws those images off-screen (`src/components/OkioSnapshot.tsx`).
 
 > The previous Okio to-do app lives on the `okio-legacy` branch.
 
@@ -19,7 +21,7 @@ Free Apple ID: `expo run:ios` works with a Personal Team, but the widget needs a
 
 ## Landing
 
-`web/` is the ArcMode landing (static, deploy on Vercel or Netlify with `web` as root). Setup for Stripe and the waitlist: `web/README.md`, SQL in `web/arc_waitlist.sql`.
+`web/` is the Okio landing (static, deploy on Vercel or Netlify with `web` as root). Setup for Stripe and the waitlist: `web/README.md`, SQL in `web/arc_waitlist.sql`.
 
 
 Join an arc (75 Hard, Monk Mode, Dopamine Detox…), prove it daily with a photo, and lock in with your squad.

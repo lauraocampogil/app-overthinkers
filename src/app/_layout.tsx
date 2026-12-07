@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { OkioSnapshot } from '@/components/OkioSnapshot';
 import { useWidgetSync } from '@/lib/widget';
 import { colors } from '@/theme';
 
@@ -22,6 +23,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
+      <OkioSnapshot />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="arcs" />

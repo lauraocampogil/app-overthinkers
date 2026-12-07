@@ -26,7 +26,7 @@ export default function Notifications() {
     <Screen>
       <BackBar title="Notifications" />
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={[type.muted, { fontSize: 15, marginHorizontal: 4 }]}>ArcMode only pings you when it matters to your arc.</Text>
+        <Text style={[type.muted, { fontSize: 15, marginHorizontal: 4 }]}>Okio only pings you when it matters to your arc.</Text>
         {items.map((it) => (
           <View key={it.key} style={styles.card}>
             <View style={styles.preview}>

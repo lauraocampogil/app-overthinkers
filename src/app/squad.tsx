@@ -37,7 +37,7 @@ export default function SquadScreen() {
   const arc = arcById(s.active.arcId)!;
   const meDone = s.days[t]?.done ?? false;
   const all = s.squad.members.every((m) => m.doneToday) && meDone;
-  const link = `https://arcmode.app/j/${s.squad.code}`;
+  const link = `https://okio.app/j/${s.squad.code}`;
   const people = [...s.squad.members, { id: 'me', name: `${s.name} (you)`, doneToday: meDone, streak: streak(s.days, s.active.start, t), you: true }];
 
   const proof = async () => {
@@ -101,13 +101,13 @@ export default function SquadScreen() {
           </View>
           <View style={styles.link}>
             <Text style={styles.linkText} numberOfLines={1}>
-              arcmode.app/j/{s.squad.code}
+              okio.app/j/{s.squad.code}
             </Text>
             <Pressable
               onPress={() => {
                 tap();
                 void Clipboard.setStringAsync(link);
-                void Share.share({ message: `I'm doing ${arc.name} on ArcMode. Here's a guest pass: 14 days of Pro, free. Join my squad: ${link}` }).catch(() => {});
+                void Share.share({ message: `I'm doing ${arc.name} on Okio. Here's a guest pass: 14 days of Pro, free. Join my squad: ${link}` }).catch(() => {});
               }}
               style={styles.linkBtn}
             >
