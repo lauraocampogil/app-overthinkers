@@ -4,8 +4,7 @@
  * data-hue pins the colour family (brand Okio uses 262), data-static draws a still Okio (logo).
  */
 (function () {
-  // Purple and blue families only: violet, lilac, indigo, blue.
-  const HUES = [258, 272, 248, 238, 222];
+  const HUES = [258, 272, 292, 318, 238, 222];
   const VB = 200, C = 100, R = 58;
 
   function hsl(h, s, l) {
