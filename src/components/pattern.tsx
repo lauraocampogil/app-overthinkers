@@ -45,7 +45,7 @@ export function patternShapes(kind: PatternKind, W: number, H: number, light?: b
         {kind === 'hatch' ? (
           <>
             {Array.from({ length: 16 }, (_, i) => (
-              <Line key={i} x1={W * 0.66 + i * 22} y1={-10} x2={W * 0.66 + i * 22 - 90} y2={H + 10} stroke={ink} strokeWidth={6} opacity={light ? 0.35 : 0.12} />
+              <Line key={i} x1={W * 0.55 + i * 22} y1={-10} x2={W * 0.55 + i * 22 - 160} y2={H + 10} stroke={ink} strokeWidth={6} opacity={light ? 0.35 : 0.12} />
             ))}
           </>
         ) : null}

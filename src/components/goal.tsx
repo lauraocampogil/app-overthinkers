@@ -114,7 +114,7 @@ export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { g
   const fg = done ? colors.white : colors.ink;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
-     <BlobBlock color={bg} seed={index * 2 + 1} style={compact ? [styles.goal, styles.goalCompact] : styles.goal}>
+     <BlobBlock color={bg} pattern={(['rings', 'hatch', 'stars'] as const)[index % 3]} seed={index * 2 + 1} style={compact ? [styles.goal, styles.goalCompact] : styles.goal}>
       <View style={styles.goalTop}>
         <Text style={[styles.area, { color: fg }]}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : null}

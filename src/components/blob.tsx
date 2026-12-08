@@ -77,7 +77,12 @@ export function BlobBlock({ color, pattern, light, seed = 1, style, children }: 
           </Defs>
           <G clipPath={`url(#${id})`}>
             <Rect x={0} y={0} width={size.w} height={size.h} fill={color} />
-            {kind ? patternShapes(kind, size.w, size.h, isLight) : null}
+            {kind ? (
+              // Same scale as the first patterns: drawn on a 400×300 canvas and scaled to cover the block.
+              <Svg width={size.w} height={size.h} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+                {patternShapes(kind, 400, 300, isLight)}
+              </Svg>
+            ) : null}
           </G>
         </Svg>
       ) : null}
