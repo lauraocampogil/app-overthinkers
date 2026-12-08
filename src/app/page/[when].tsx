@@ -206,7 +206,7 @@ export default function PageScene() {
                 <Animated.View entering={FadeIn.duration(600)}><Stars n={stars + starCount(s.entries)} width={300} height={90} /></Animated.View>
               ) : null}
               {step === 'check' ? (
-                <View style={styles.jarRow}><Jar n={jar} size={64} onNight /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
+                <View style={styles.jarRow}><Jar n={jar} size={64} /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
               ) : null}
             </View>
             {pebble ? <View key={pebble} style={styles.pebbleStart}><FlyingPebble dx={-90} dy={-(stageH - 120)} color={okio.pink} /></View> : null}

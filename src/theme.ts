@@ -53,14 +53,14 @@ export const okio = {
 } as const;
 
 /**
- * Okio's night sky: the aura behind Okio (deep indigo with electric blue and violet glows). Okio's own
- * look, nothing like the pastel pink-lilac of other manifestation apps. Text on it is white.
+ * Okio's aura: soft, cool pastels from Okio itself (sky blue, periwinkle, mint, lavender). Pastel and
+ * calm, but no pink or peach: that is the look of other manifestation apps. Text on it is ink.
  */
 export const night = {
-  base: ['#090A24', '#14134A', '#22267A'] as const,
-  clouds: ['#3D5BFF', '#7B5CFF', '#2FA8FF', '#5B3FD9', '#1E2FB8'] as const,
-  text: '#FFFFFF',
-  soft: 'rgba(255,255,255,0.72)',
+  base: ['#DDEBFF', '#E6E3FF', '#DDF4EE'] as const,
+  clouds: ['#8ECDFF', '#A9B6FF', '#9FE3CF', '#C9B8FF', '#7FB4FF'] as const,
+  text: '#0A0A0A',
+  soft: 'rgba(10,10,10,0.6)',
 } as const;
 
 /** Frosted glass over Okio's aura: sheets, cards and the input on the aura screens. */

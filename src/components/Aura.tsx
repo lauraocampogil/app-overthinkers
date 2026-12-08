@@ -10,8 +10,8 @@ import { night } from '@/theme';
 import { Stars } from './scene';
 
 /**
- * Okio's aura: the full-screen, slowly drifting gradient from Okio's voice screen, as a night sky:
- * electric blue and violet clouds float and melt together over deep indigo, with a few stars; they swell with your voice
+ * Okio's aura: the full-screen, slowly drifting gradient from Okio's voice screen, in Okio's cool
+ * pastels: sky, periwinkle, mint and lavender clouds float and melt together, with a few stars; they swell with your voice
  * (`level`, 0..1) and with Okio's breathing.
  */
 const BLOBS = [
@@ -66,11 +66,11 @@ export function Aura({ level = 0, style, children }: { seed?: string; bloom?: nu
         <LinearGradient colors={pal.base} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {BLOBS.map((b, i) => <Blob key={i} {...b} color={pal.clouds[i]} i={i} w={w} h={h} level={lv} />)}
         {/* Frosted glass melts the clouds together and keeps text readable. */}
-        <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(9,10,36,0.12)' }]} />
+        <BlurView intensity={55} tint="light" style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.08)' }]} />
         {/* A few stars that slowly twinkle. */}
-        <View style={{ position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center', opacity: 0.8 }}>
-          <Stars n={14} width={w} height={h * 0.45} />
+        <View style={{ position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center', opacity: 0.9 }}>
+          <Stars n={12} width={w} height={h * 0.45} />
         </View>
       </View>
       {children}

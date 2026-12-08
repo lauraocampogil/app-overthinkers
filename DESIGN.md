@@ -215,3 +215,10 @@ The pastel pink-lilac aura looked like Stella. Okio's aura is now the **same nig
 (`theme.night`): deep indigo base, electric blue / violet / cyan glows, a few twinkling stars, **white
 text** on it. Interaction sheets stay frosted light glass for contrast. Each person's Okio keeps its own
 colours and pops against the night. Used on Today's top, your page and the journal's collection.
+
+## Cool pastels (decided 8 Dec, v8) — replaces the night sky
+
+Laura: it has to stay pastel. Okio's aura is **cool pastels from Okio itself** (`theme.night`, kept as the
+token name): sky #8ECDFF, periwinkle #A9B6FF, mint #9FE3CF, lavender #C9B8FF, soft blue #7FB4FF over a
+pale sky/lavender/mint base, light frosted glass, **ink text**. **No pink or peach in the aura** (that is
+Stella's palette); pink stays only in Okio's body and small accents (the worry pocket, the stamp).

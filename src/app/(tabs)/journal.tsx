@@ -45,7 +45,7 @@ export default function Journal() {
           <Text style={styles.section}>{t('journal.collection')}</Text>
           <View style={styles.collection}>
             <Aura style={styles.collect}>
-              <Jar n={w.didnt} size={92} onNight />
+              <Jar n={w.didnt} size={92} />
               <Text style={styles.collectTitle}>{t('journal.jar')}</Text>
               <Text style={styles.collectSub}>{w.checked ? t('journal.worriesLine', { didnt: w.didnt, checked: w.checked }) : t('journal.jarSub')}</Text>
             </Aura>
