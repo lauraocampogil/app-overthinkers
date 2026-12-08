@@ -87,7 +87,7 @@ export default function Arcs() {
 }
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 40, gap: 12 },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 12 },
   h1: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.6, color: colors.ink },
   kind: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   filters: { gap: 8, paddingHorizontal: gutter, paddingVertical: 8 },

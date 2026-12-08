@@ -115,7 +115,7 @@ export default function SquadScreen() {
 const styles = StyleSheet.create({
   pass: { backgroundColor: colors.ink, borderRadius: 24, padding: 18, gap: 6, marginBottom: 8 },
   passTitle: { fontFamily: fonts.displayHeavy, fontSize: 22, letterSpacing: -0.6, color: colors.white },
-  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 24 },
+  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 128, gap: 24 },
   card: { backgroundColor: colors.card, borderRadius: 24, padding: 18 },
   streak: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   big: { fontFamily: fonts.num, fontSize: 84, lineHeight: 84, letterSpacing: -2, color: colors.ink, marginVertical: 6 },

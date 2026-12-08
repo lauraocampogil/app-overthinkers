@@ -188,7 +188,7 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: 20, paddingBottom: 60, gap: 22 },
+  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 128, gap: 24 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avWrap: { width: 72, height: 72 },
   avImg: { width: 72, height: 72, borderRadius: 36 },

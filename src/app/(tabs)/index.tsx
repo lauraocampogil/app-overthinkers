@@ -267,7 +267,7 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 40, gap: 24 },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   h1: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.6, color: colors.ink, marginTop: 4 },
   h1Of: { fontFamily: fonts.medium, fontSize: 20, letterSpacing: -0.4, color: colors.faint },
