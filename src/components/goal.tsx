@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 
 import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal } from '@/data/manifest';
-import { colors, fonts, okio, type } from '@/theme';
+import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
 import { CheckIcon } from './icons';
 import { fieldStyle, tap } from './ui';
@@ -31,7 +31,7 @@ export function OptionRow({ label, sub, on, onPress, right }: { label: string; s
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.rowText, on && { color: colors.white }]}>{label}</Text>
-        {sub ? <Text style={[type.muted, { fontSize: 13 }, on && { color: '#C9C9CF' }]}>{sub}</Text> : null}
+        {sub ? <Text style={[type.muted, { fontSize: fs.caption }, on && { color: onGradient.soft }]}>{sub}</Text> : null}
       </View>
       {right ?? <View style={[styles.check, on && styles.checkOn]}>{on ? <CheckIcon size={13} color={colors.ink} /> : null}</View>}
     </Pressable>
@@ -102,32 +102,32 @@ export function GoalCard({ goal, days, onPress, compact, style }: { goal: Goal; 
         <Text style={styles.area}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : <Text style={styles.days}>{days} {days === 1 ? 'day' : 'days'}</Text>}
       </View>
-      <Text style={[styles.goalText, compact && { fontSize: 17, lineHeight: 22 }]} numberOfLines={compact ? 3 : 4}>{goal.text}</Text>
+      <Text style={[styles.goalText, compact && { fontSize: fs.body, lineHeight: 22 }]} numberOfLines={compact ? 3 : 4}>{goal.text}</Text>
       {goal.affirmations[0] ? <Text style={styles.goalAff} numberOfLines={2}>“{goal.affirmations[0]}”</Text> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 20, backgroundColor: colors.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 16, borderRadius: radius.md, backgroundColor: colors.card },
   rowOn: { backgroundColor: colors.ink },
-  rowText: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
-  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
+  rowText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 21, color: colors.ink },
+  check: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.white, borderColor: colors.white },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 24, paddingTop: 8 },
-  textLink: { fontFamily: fonts.semibold, fontSize: 15, color: okio.blue },
-  seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 22, padding: 4 },
-  segBtn: { flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  segText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
-  add: { height: 56, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.ink, justifyContent: 'center' },
-  addText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
-  goal: { borderRadius: 24, padding: 16, gap: 8, overflow: 'hidden', minHeight: 132 },
+  textLink: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.md, padding: 4 },
+  segBtn: { flex: 1, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.white, shadowColor: okio.deep, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
+  add: { height: 56, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.ink, justifyContent: 'center' },
+  addText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
+  goal: { borderRadius: radius.lg, padding: 16, gap: 8, overflow: 'hidden', minHeight: 132 },
   goalCompact: { width: 232, minHeight: 156 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  area: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.3, color: okio.deep, textTransform: 'uppercase' },
-  days: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
-  achieved: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white, backgroundColor: okio.blue, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
-  goalText: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 24, letterSpacing: -0.4, color: colors.ink },
-  goalAff: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: okio.deep },
+  area: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 0.3, color: okio.deep, textTransform: 'uppercase' },
+  days: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted },
+  achieved: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white, backgroundColor: okio.blue, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.xs, overflow: 'hidden' },
+  goalText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, letterSpacing: -0.4, color: colors.ink },
+  goalAff: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 19, color: okio.deep },
 });

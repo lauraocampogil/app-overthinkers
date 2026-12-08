@@ -9,7 +9,7 @@ import { pickAvatar } from '@/lib/proof';
 import { daysOnGoal } from '@/lib/ritual';
 import { todayIso } from '@/lib/dates';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter, okio, type } from '@/theme';
+import { colors, fonts, fs, gutter, okio, radius, type } from '@/theme';
 
 /**
  * One goal: your words and why, a photo for your vision board, its affirmations, the manifestation
@@ -154,18 +154,18 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingBottom: 64, gap: 16 },
-  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: 28 },
+  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
   photoEmpty: { alignItems: 'center', justifyContent: 'center', gap: 4 },
-  title: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 33, letterSpacing: -1, color: colors.ink, padding: 0 },
-  section: { gap: 10, marginTop: 8 },
+  title: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -1, color: colors.ink, padding: 0 },
+  section: { gap: 12, marginTop: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  h2: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.5, color: colors.ink },
-  q: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, marginTop: 4 },
-  link: { fontFamily: fonts.semibold, fontSize: 14, color: okio.blue },
-  aff: { padding: 16, borderRadius: 20, backgroundColor: okio.mist },
-  affText: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 23, color: okio.deep },
+  h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
+  q: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, marginTop: 4 },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  aff: { padding: 16, borderRadius: radius.md, backgroundColor: okio.mist },
+  affText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: okio.deep },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  sugg: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: colors.card, maxWidth: '100%' },
+  sugg: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, backgroundColor: colors.card, maxWidth: '100%' },
   suggOn: { backgroundColor: colors.ink },
-  suggText: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 19, color: colors.ink },
+  suggText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 19, color: colors.ink },
 });

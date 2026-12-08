@@ -4,13 +4,13 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 import { CheckIcon } from '@/components/icons';
-import { fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
+import { Ambient, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
 import { activeGoals, affirmationOfDay, goalOfDay, morningPrompt, moveFor, repsFor, SLOT_LABEL, type Goal, type Slot } from '@/data/manifest';
 import { useAccent, type Accent } from '@/lib/accent';
 import { hhmm, todayIso } from '@/lib/dates';
 import { cycleDay, slotDone, type Entry } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter, okio, type } from '@/theme';
+import { colors, fonts, fs, gutter, okio, radius, type } from '@/theme';
 
 
 /** One ritual. Saves as you go; when it makes the day count, Okio celebrates. */
@@ -37,6 +37,7 @@ export default function Ritual() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Ambient height={320} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={type.label}>{SLOT_LABEL[slot]} · day {day}</Text>
         {slot === 'morning' ? <Morning e={e} save={save} reps={reps} affirmation={affirmation} accent={accent} focus={focus} day={day} /> : null}
@@ -206,21 +207,21 @@ function Reps({ label, need, have, accent, onChange }: { label: string; need: nu
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingTop: 32, paddingBottom: 48, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 32, letterSpacing: -0.9, color: colors.ink },
-  q: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink, marginTop: 8 },
-  counter: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, textAlign: 'right' },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: 24, borderWidth: 1.5, borderColor: colors.line },
-  actionText: { flex: 1, fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.3, color: colors.ink },
-  box: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -0.9, color: colors.ink },
+  q: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink, marginTop: 8 },
+  counter: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted, textAlign: 'right' },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.line },
+  actionText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, letterSpacing: -0.3, color: colors.ink },
+  box: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   moods: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  mood: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.card, justifyContent: 'center' },
-  moodText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  link: { fontFamily: fonts.semibold, fontSize: 15, color: okio.blue },
-  pick: { height: 36, maxWidth: 220, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.card, justifyContent: 'center' },
-  pickText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  goalLine: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, color: okio.deep, backgroundColor: okio.mist, padding: 14, borderRadius: 16, overflow: 'hidden' },
-  planBox: { padding: 16, borderRadius: 20, backgroundColor: okio.mist, gap: 4 },
-  rep: { width: 160, height: 160, borderRadius: 80, alignItems: 'center', justifyContent: 'center' },
-  repNum: { fontFamily: fonts.num, fontSize: 56, lineHeight: 60, letterSpacing: -2 },
-  repOf: { fontFamily: fonts.semibold, fontSize: 13 },
+  mood: { height: 40, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, justifyContent: 'center' },
+  moodText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  pick: { height: 36, maxWidth: 220, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, justifyContent: 'center' },
+  pickText: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink },
+  goalLine: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, color: okio.deep, backgroundColor: okio.mist, padding: 16, borderRadius: radius.md, overflow: 'hidden' },
+  planBox: { padding: 16, borderRadius: radius.md, backgroundColor: okio.mist, gap: 4 },
+  rep: { width: 160, height: 160, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  repNum: { fontFamily: fonts.num, fontSize: fs.number, lineHeight: 60, letterSpacing: -2 },
+  repOf: { fontFamily: fonts.semibold, fontSize: fs.caption },
 });

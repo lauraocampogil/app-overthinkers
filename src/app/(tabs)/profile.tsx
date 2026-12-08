@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MantraPicker, OkioGradient } from '@/components/goal';
 import { Mascot } from '@/components/Mascot';
-import { Chip, fieldStyle, tap } from '@/components/ui';
+import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
 import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
 import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
@@ -13,7 +13,7 @@ import { askPermission } from '@/lib/notifications';
 import { pickAvatar } from '@/lib/proof';
 import { cycleDay } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, gutter, okio, type } from '@/theme';
+import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/theme';
 
 const PLAN_LABEL = { free: 'Free', monthly: 'Pro · monthly', yearly: 'Pro · yearly', founder: 'Founder' } as const;
 
@@ -35,6 +35,7 @@ export default function You() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Ambient />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.head}>
           <Pressable accessibilityRole="button" accessibilityLabel="Change your photo" onPress={photo}>
@@ -87,7 +88,7 @@ export default function You() {
               <Pressable key={x.id} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => { tap(); if (locked) router.push({ pathname: '/paywall', params: { from: 'method' } }); else s.setMethod(x.id); }} style={[styles.method, on && { borderColor: colors.ink }]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={type.bodyStrong}>{x.name}</Text>
-                  <Text style={[type.muted, { fontSize: 14 }]}>{x.blurb}</Text>
+                  <Text style={[type.muted, { fontSize: fs.small }]}>{x.blurb}</Text>
                 </View>
                 {locked ? <Text style={styles.pro}>PRO</Text> : <View style={[styles.radio, on && { borderColor: okio.blue, borderWidth: 7 }]} />}
               </Pressable>
@@ -104,7 +105,7 @@ export default function You() {
                 <Pressable style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => r.on && setOpen(open === slot ? null : slot)}>
                   <View style={{ flex: 1 }}>
                     <Text style={type.bodyStrong}>{SLOT_TIME[slot]}</Text>
-                    <Text style={[type.muted, { fontSize: 14 }]}>{r.on ? `${r.time} · tap to change` : 'Off'}</Text>
+                    <Text style={[type.muted, { fontSize: fs.small }]}>{r.on ? `${r.time} · tap to change` : 'Off'}</Text>
                   </View>
                   <Switch
                     value={r.on}
@@ -137,7 +138,7 @@ export default function You() {
           {!pro ? <OkioGradient style={styles.planBtn}><Text style={styles.planBtnText}>Try Pro free</Text></OkioGradient> : null}
         </Pressable>
 
-        <Text style={[type.muted, { fontSize: 13, lineHeight: 18 }]}>{DISCLAIMER}</Text>
+        <Text style={[type.muted, { fontSize: fs.caption, lineHeight: 18 }]}>{DISCLAIMER}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() =>
@@ -158,30 +159,30 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  avatar: { width: 64, height: 64, borderRadius: 32 },
+  avatar: { width: 64, height: 64, borderRadius: radius.pill },
   avatarEmpty: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.semibold, fontSize: 26, color: colors.ink },
-  name: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 32, letterSpacing: -1, color: colors.ink },
-  okio: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 28, padding: 16 },
-  okioLabel: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1.2, color: 'rgba(255,255,255,0.8)' },
-  okioText: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.6, color: colors.white },
-  okioSub: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.9)' },
+  initial: { fontFamily: fonts.semibold, fontSize: fs.title, color: colors.ink },
+  name: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -1, color: colors.ink },
+  okio: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, padding: 16 },
+  okioLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
+  okioText: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.6, color: colors.white },
+  okioSub: { fontFamily: fonts.regular, fontSize: fs.caption, lineHeight: 18, color: onGradient.soft },
   section: { gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  h2: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.7, color: colors.ink },
-  link: { fontFamily: fonts.semibold, fontSize: 14, color: okio.blue },
-  mantra: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.6, color: okio.deep, backgroundColor: okio.mist, padding: 18, borderRadius: 20, overflow: 'hidden' },
-  seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 22, padding: 4 },
-  segBtn: { flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  segText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
-  method: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.faint },
-  pro: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
-  remind: { padding: 16, borderRadius: 20, backgroundColor: colors.card },
+  h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.6, color: okio.deep, backgroundColor: okio.mist, padding: 20, borderRadius: radius.md, overflow: 'hidden' },
+  seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.md, padding: 4 },
+  segBtn: { flex: 1, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.white, shadowColor: okio.deep, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
+  method: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line },
+  radio: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
+  pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  remind: { padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  planCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 20, backgroundColor: colors.ink },
-  planText: { fontFamily: fonts.semibold, fontSize: 20, color: colors.white },
-  planBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center' },
-  planBtnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
+  planCard: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, padding: 20, backgroundColor: colors.ink },
+  planText: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.white },
+  planBtn: { height: 40, paddingHorizontal: 16, borderRadius: radius.pill, justifyContent: 'center' },
+  planBtnText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
 });

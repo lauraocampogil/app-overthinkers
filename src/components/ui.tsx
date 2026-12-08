@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fonts, radius, type } from '@/theme';
+import { colors, fonts, fs, okio, radius, type } from '@/theme';
 
 import { BackIcon } from './icons';
 
@@ -12,9 +13,15 @@ export const tap = () => void Haptics.selectionAsync().catch(() => {});
 export const thump = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
 export const success = () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
+/** The calm Okio aurora behind a screen: blue to lilac at the top, fading into white. */
+export function Ambient({ height = 420 }: { height?: number }) {
+  return <LinearGradient pointerEvents="none" colors={[...okio.aurora]} locations={[0, 0.45, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height }} />;
+}
+
 export function Screen({ children, style, edges = ['top'] }: { children: ReactNode; style?: ViewStyle; edges?: ('top' | 'bottom')[] }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Ambient />
       <SafeAreaView style={[{ flex: 1 }, style]} edges={edges}>
         {children}
       </SafeAreaView>
@@ -80,15 +87,15 @@ export function BackBar({ title }: { title?: string }) {
 }
 
 const styles = StyleSheet.create({
-  btn: { height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-  btnText: { fontFamily: fonts.semibold, fontSize: 17 },
-  sh: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginHorizontal: 4, marginBottom: 10 },
-  shRight: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.card },
+  btn: { height: 58, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  btnText: { fontFamily: fonts.semibold, fontSize: fs.body },
+  sh: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginHorizontal: 4, marginBottom: 12 },
+  shRight: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card },
   av: { alignItems: 'center', justifyContent: 'center' },
   avText: { fontFamily: fonts.semibold },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, minHeight: 56 },
-  me: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  me: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
 });
 
 export const ui = { radius };
@@ -112,21 +119,21 @@ export function Chip({ label, on, onPress, badge }: { label: string; on: boolean
 }
 
 const chip = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card },
+  base: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.card },
   on: { backgroundColor: colors.ink },
-  text: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  badge: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 0.4, color: colors.muted, borderWidth: 1, borderColor: colors.faint, borderRadius: 6, paddingHorizontal: 4, overflow: 'hidden' },
+  text: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  badge: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.muted, borderWidth: 1, borderColor: colors.faint, borderRadius: radius.xs, paddingHorizontal: 4, overflow: 'hidden' },
 });
 
 /** Big, soft text field used for journaling. */
 export const fieldStyle = {
   minHeight: 56,
-  borderRadius: 20,
+  borderRadius: radius.md,
   backgroundColor: colors.card,
   paddingHorizontal: 16,
   paddingVertical: 16,
   fontFamily: fonts.regular,
-  fontSize: 17,
+  fontSize: fs.body,
   lineHeight: 24,
   color: colors.ink,
 } as const;

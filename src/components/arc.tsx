@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { colors, fonts } from '@/theme';
+import { colors, fonts, fs, radius } from '@/theme';
 
 import { CheckIcon } from './icons';
 import { tap } from './ui';
@@ -117,9 +117,9 @@ export function MissionCard({ text, done, onPress }: { text: string; done: boole
 
 export function Level({ value }: { value: 1 | 2 | 3 }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 3 }}>
+    <View style={{ flexDirection: 'row', gap: 4 }}>
       {[1, 2, 3].map((i) => (
-        <View key={i} style={{ width: 14, height: 4, borderRadius: 2, backgroundColor: i <= value ? colors.ink : colors.line }} />
+        <View key={i} style={{ width: 14, height: 4, borderRadius: radius.pill, backgroundColor: i <= value ? colors.ink : colors.line }} />
       ))}
     </View>
   );
@@ -132,19 +132,19 @@ const styles = StyleSheet.create({
   cell: { width: '100%', aspectRatio: 1, borderRadius: 4, backgroundColor: colors.cardDeep },
   cellToday: { backgroundColor: colors.white, borderWidth: 2, borderColor: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 8 },
-  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 22, height: 22, borderRadius: radius.xs, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  rowTitle: { fontFamily: fonts.medium, fontSize: 16, color: colors.ink },
+  rowTitle: { fontFamily: fonts.medium, fontSize: fs.body, color: colors.ink },
   rowDone: { color: colors.muted, textDecorationLine: 'line-through' },
-  rowDetail: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, marginTop: 1 },
-  next: { backgroundColor: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  nextText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white },
-  mission: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 24, backgroundColor: colors.ink },
-  missionK: { fontFamily: fonts.regular, fontSize: 13, color: '#9B9B9B' },
-  missionText: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, color: colors.white, marginTop: 2 },
-  missionBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.white, justifyContent: 'center' },
-  missionBtnDone: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#4A4A4A' },
-  missionBtnText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  rowDetail: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted, marginTop: 2 },
+  next: { backgroundColor: colors.ink, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 4 },
+  nextText: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white },
+  mission: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, backgroundColor: colors.ink },
+  missionK: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.faint },
+  missionText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 22, color: colors.white, marginTop: 2 },
+  missionBtn: { height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.white, justifyContent: 'center' },
+  missionBtnDone: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.muted },
+  missionBtnText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
 });
 
 /** Rank emblem: one more arc lights up at every rank (Finch's bird growing up, drawn as arcs). */

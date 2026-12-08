@@ -3,11 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChevronIcon } from '@/components/icons';
-import { okio as brand } from '@/theme';
+import { fs, okio as brand, radius } from '@/theme';
 import { parse } from '@/lib/dates';
 import { fullDay } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
 import { colors, fonts, gutter, type } from '@/theme';
+import { Ambient } from '@/components/ui';
 
 const MOODS = ['Heavy', 'Low', 'Okay', 'Good', 'Glowing'];
 
@@ -20,6 +21,7 @@ export default function Journal() {
   }).sort().reverse();
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Ambient />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <Text style={styles.h1}>Journal</Text>
         <Text style={[type.muted, { marginTop: -16 }]}>Only on this phone. Nobody else reads it.</Text>
@@ -55,12 +57,12 @@ export default function Journal() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
-  h1: { fontFamily: fonts.semibold, fontSize: 40, lineHeight: 44, letterSpacing: -1.6, color: colors.ink },
-  empty: { borderRadius: 24, backgroundColor: colors.card, padding: 20, gap: 8 },
-  emptyTitle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 44, letterSpacing: -1.6, color: colors.ink },
+  empty: { borderRadius: radius.lg, backgroundColor: colors.card, padding: 20, gap: 8 },
+  emptyTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: -8 },
-  date: { width: 56, height: 56, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  dateNum: { fontFamily: fonts.num, fontSize: 20, lineHeight: 22, color: colors.ink },
-  dateMon: { fontFamily: fonts.medium, fontSize: 11, color: colors.muted },
-  title: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  date: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  dateNum: { fontFamily: fonts.num, fontSize: fs.heading, lineHeight: 22, color: colors.ink },
+  dateMon: { fontFamily: fonts.medium, fontSize: fs.label, color: colors.muted },
+  title: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
 });

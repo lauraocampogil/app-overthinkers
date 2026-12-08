@@ -2,19 +2,20 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import * as Speech from 'expo-speech';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Board } from '@/components/arc';
 import { GoalCard, OkioGradient } from '@/components/goal';
 import { CheckIcon, ChevronIcon, FlameIcon, PlusIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
-import { success, tap } from '@/components/ui';
+import { Ambient, success, tap } from '@/components/ui';
 import { activeGoals, affirmationOfDay, CYCLE_DAYS, FREE_GOALS, goalOfDay, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
 import { addDays, todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay, daysOnGoal, slotDone, slotNow, streak } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, gutter, okio, type } from '@/theme';
+import { colors, fonts, fs, gutter, motion, okio, onGradient, radius, type } from '@/theme';
 
 export default function Today() {
   const s = useOkio();
@@ -63,6 +64,7 @@ export default function Today() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Ambient />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
@@ -76,6 +78,7 @@ export default function Today() {
         </View>
 
         {/* Mantra: the first thing you see, every time. */}
+        <Animated.View entering={FadeInDown.duration(motion.enter)}>
         <OkioGradient style={styles.hero}>
           <Pressable
             accessibilityRole="button"
@@ -95,13 +98,14 @@ export default function Today() {
             <ChevronIcon color={colors.ink} />
           </Pressable>
         </OkioGradient>
+        </Animated.View>
 
-        <View>
+        <Animated.View entering={FadeInDown.delay(120).duration(motion.enter)}>
           <Text style={styles.section}>{featured ? 'Your minute today' : 'All done today'}</Text>
           {featured ? (
             <OkioGradient style={styles.featuredWrap}>
               <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.featured}>
-                <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ flex: 1, gap: 8 }}>
                   <Text style={styles.featuredLabel}>{SLOT_TIME[featured].toUpperCase()} · 1 MIN</Text>
                   <Text style={styles.featuredTitle}>{SLOT_LABEL[featured]}</Text>
                   <Text style={type.muted} numberOfLines={3}>{sub[featured]}</Text>
@@ -126,14 +130,14 @@ export default function Today() {
                 <Pressable key={slot} accessibilityRole="button" accessibilityLabel={`${SLOT_LABEL[slot]}. ${sub[slot]}${done ? '. Done' : ''}`} onPress={() => openSlot(slot)} style={({ pressed }) => [styles.ritual, done && styles.ritualDone, pressed && { opacity: 0.8 }]}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.ritualTitle}>{SLOT_LABEL[slot]}</Text>
-                    <Text style={[type.muted, { fontSize: 14 }]} numberOfLines={1}>{sub[slot]}</Text>
+                    <Text style={[type.muted, { fontSize: fs.small }]} numberOfLines={1}>{sub[slot]}</Text>
                   </View>
                   {done ? <View style={styles.tick}><CheckIcon size={13} /></View> : slot === 'midday' ? <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.boxSmall} /> : <ChevronIcon />}
                 </Pressable>
               );
             })}
           </View> : null}
-        </View>
+        </Animated.View>
 
         {/* Goals: always in sight. */}
         <View>
@@ -189,34 +193,34 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  h1: { fontFamily: fonts.semibold, fontSize: 36, lineHeight: 40, letterSpacing: -1.4, color: colors.ink, marginTop: 4 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: okio.mist },
-  streakText: { fontFamily: fonts.semibold, fontSize: 16, color: okio.deep },
-  hero: { borderRadius: 32, padding: 20, gap: 16 },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 40, letterSpacing: -1.4, color: colors.ink, marginTop: 4 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: okio.mist },
+  streakText: { fontFamily: fonts.semibold, fontSize: fs.body, color: okio.deep },
+  hero: { borderRadius: radius.lg, padding: 20, gap: 16 },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroLabel: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1.2, color: 'rgba(255,255,255,0.8)' },
-  mantra: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 30, letterSpacing: -0.8, color: colors.white },
-  noteBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.92)' },
-  noteDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: okio.violet },
-  noteBtnText: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  heroLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 30, letterSpacing: -0.8, color: colors.white },
+  noteBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: onGradient.panel },
+  noteDot: { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: okio.violet },
+  noteBtnText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  section: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 24, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
-  link: { fontFamily: fonts.semibold, fontSize: 14, color: okio.blue },
-  addGoal: { width: 120, minHeight: 156, borderRadius: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  planNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 24, backgroundColor: okio.mist },
-  aff: { borderWidth: 1, borderColor: colors.line, borderRadius: 24, padding: 20, gap: 8 },
-  affText: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 28, letterSpacing: -0.6, color: colors.ink },
-  featuredWrap: { borderRadius: 26, padding: 2 },
-  featured: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 18, borderRadius: 24, backgroundColor: colors.white },
-  featuredLabel: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1, color: okio.blue },
-  featuredTitle: { fontFamily: fonts.semibold, fontSize: 24, letterSpacing: -0.7, color: colors.ink },
-  go: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  box: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: colors.ink },
-  ritual: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 20, backgroundColor: colors.card },
+  section: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 24, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  addGoal: { width: 120, minHeight: 156, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  planNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: okio.mist },
+  aff: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 20, gap: 8 },
+  affText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.6, color: colors.ink },
+  featuredWrap: { borderRadius: radius.lg, padding: 2 },
+  featured: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, backgroundColor: colors.white },
+  featuredLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1, color: okio.blue },
+  featuredTitle: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
+  go: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.ink },
+  ritual: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 16, borderRadius: radius.md, backgroundColor: colors.card },
   ritualDone: { backgroundColor: okio.mist },
-  ritualTitle: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
-  boxSmall: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.faint },
-  tick: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.blue },
-  card: { borderRadius: 24, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16 },
+  ritualTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  boxSmall: { width: 26, height: 26, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
+  tick: { width: 26, height: 26, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.blue },
+  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16 },
   boardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 16 },
 });

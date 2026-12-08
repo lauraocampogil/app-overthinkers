@@ -6,7 +6,7 @@ import { AffirmationPicker } from '@/components/goal';
 import { Chip, fieldStyle, PrimaryButton, success } from '@/components/ui';
 import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter } from '@/theme';
+import { colors, fonts, fs, gutter } from '@/theme';
 
 /** A new goal in three small steps (Hick's law): area, your words, one affirmation. */
 export default function NewGoal() {
@@ -63,9 +63,9 @@ export default function NewGoal() {
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingTop: 32, paddingBottom: 24, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 34, letterSpacing: -1, color: colors.ink },
-  big: { fontFamily: fonts.semibold, fontSize: 20, minHeight: 110, textAlignVertical: 'top' },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 34, letterSpacing: -1, color: colors.ink },
+  big: { fontFamily: fonts.semibold, fontSize: fs.heading, minHeight: 110, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  warn: { fontFamily: fonts.regular, fontSize: 14, color: colors.danger },
+  warn: { fontFamily: fonts.regular, fontSize: fs.small, color: colors.danger },
   foot: { paddingHorizontal: gutter, paddingBottom: 32, paddingTop: 8 },
 });

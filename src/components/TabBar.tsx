@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { useOkio } from '@/store/okio';
-import { fonts } from '@/theme';
+import { colors, fonts, fs, radius } from '@/theme';
 
 import { tap } from './ui';
 
 /** No colours on the bar: white for the current tab, grey for the rest. */
-const ON = '#FFFFFF';
-const OFF = '#7C7C80';
+const ON = colors.white;
+const OFF = colors.tabOff;
 const TABS: Record<string, (p: { color: string }) => React.JSX.Element> = {
   index: TodayBlob,
   goals: GoalBlob,
@@ -99,9 +99,9 @@ function YouBlob({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
-  bar: { flexDirection: 'row', backgroundColor: '#0A0A0A', borderRadius: 32, paddingVertical: 12, paddingHorizontal: 8, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
+  bar: { flexDirection: 'row', backgroundColor: colors.ink, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 8, shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
   tab: { flex: 1, alignItems: 'center', gap: 4 },
   icon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 28, height: 28, borderRadius: 14, borderWidth: 2 },
-  label: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.1 },
+  avatar: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 2 },
+  label: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 0.1 },
 });

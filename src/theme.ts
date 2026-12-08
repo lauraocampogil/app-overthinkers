@@ -15,21 +15,40 @@ export const colors = {
   white: '#FFFFFF',
   fire: '#FF5B1F',
   danger: '#D93636',
+  /** iOS notification grey, for notification previews. */
+  system: '#F2F2F7',
+  /** Inactive tab icons on the black bar. */
+  tabOff: '#7C7C80',
 } as const;
 
-/** Okio's own colours, taken from the mascot: use them as gradients, never as flat pink. */
+/**
+ * Okio's own colours, taken from the mascot: sky, blue, violet, lilac, pink. Calm but premium:
+ * always as slow, soft gradients on white, never flat or neon.
+ */
 export const okio = {
   sky: '#A9E2F8',
-  blue: '#4E6CE6',
-  violet: '#8A79F3',
+  blue: '#5A72E8',
+  violet: '#8C7EF2',
   lilac: '#C7A9F7',
-  pink: '#F0B5E6',
+  pink: '#EDB6E3',
   deep: '#2F3D9E',
-  mist: '#F1F2FE',
-  /** Hero gradient (bright) and a soft one for cards. */
-  hero: ['#7FCBF2', '#4E6CE6', '#8A79F3', '#E7A6E1'] as const,
-  soft: ['#EAF6FD', '#EEF0FE', '#F7EEFC'] as const,
+  mist: '#F2F3FE',
+  /** Hero cards (mantra, paywall): deep enough for white text, soft at the edges. */
+  hero: ['#86C9F0', '#5A72E8', '#8C7EF2', '#E3A9DE'] as const,
+  /** Cards and tints. */
+  soft: ['#EEF7FD', '#F0F1FE', '#F8F0FC'] as const,
+  /** The aurora behind each screen: barely there, fades into white. */
+  aurora: ['#E9F3FD', '#F1EEFD', '#FFFFFF'] as const,
 } as const;
+
+/** Text and fills on top of an Okio gradient. */
+export const onGradient = { text: '#FFFFFF', soft: 'rgba(255,255,255,0.82)', glass: 'rgba(255,255,255,0.22)', panel: 'rgba(255,255,255,0.92)' } as const;
+
+/**
+ * The type scale: 8 sizes, no others (see DESIGN.md). Calm = generous line height; premium = tight
+ * tracking on titles, wide tracking on small labels.
+ */
+export const fs = { label: 11, caption: 13, small: 15, body: 17, heading: 22, title: 28, display: 34, number: 48 } as const;
 
 export const fonts = {
   /** Geist everywhere, like Okio: semibold with tight tracking for titles and numbers. */
@@ -41,27 +60,34 @@ export const fonts = {
   semibold: 'Geist_600SemiBold',
 } as const;
 
-export const radius = { sm: 12, md: 16, lg: 24, xl: 32, pill: 999 } as const;
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 40, x5: 48 } as const;
+/** Four corner sizes plus pill (also used for circles). */
+export const radius = { xs: 8, sm: 12, md: 20, lg: 28, pill: 999 } as const;
+/** 4-point grid. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x5: 48 } as const;
 /** Side padding of every screen. */
 export const gutter = 20;
 
 export const type = {
-  hero: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 37, letterSpacing: -1.4, color: colors.ink },
-  title: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 36, letterSpacing: -1.1, color: colors.ink },
-  h2: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.7, color: colors.ink },
-  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: colors.ink },
-  muted: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.muted },
-  label: { fontFamily: fonts.medium, fontSize: 13, letterSpacing: 0.2, color: colors.muted },
-  bigNum: { fontFamily: fonts.num, fontSize: 72, lineHeight: 72, letterSpacing: -2, color: colors.ink },
+  hero: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 39, letterSpacing: -1.3, color: colors.ink },
+  title: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 33, letterSpacing: -1, color: colors.ink },
+  h2: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 27, letterSpacing: -0.6, color: colors.ink },
+  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 25, color: colors.ink },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 24, color: colors.ink },
+  muted: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.muted },
+  label: { fontFamily: fonts.medium, fontSize: 13, letterSpacing: 0.1, color: colors.muted },
+  /** Small caps label above a value ("YOUR MANTRA"). */
+  overline: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' as const, color: colors.muted },
+  bigNum: { fontFamily: fonts.num, fontSize: 48, lineHeight: 50, letterSpacing: -1.6, color: colors.ink },
 } as const;
 
 /** Soft, wide shadow used on floating elements (dock, phone-like cards). */
 export const shadow = {
-  shadowColor: '#000000',
-  shadowOpacity: 0.12,
-  shadowRadius: 18,
-  shadowOffset: { width: 0, height: 10 },
+  shadowColor: '#2F3D9E',
+  shadowOpacity: 0.1,
+  shadowRadius: 24,
+  shadowOffset: { width: 0, height: 12 },
   elevation: 6,
 } as const;
+
+/** Motion: slow and soft. Entrances fade up over 500ms; nothing bounces hard. */
+export const motion = { enter: 500, quick: 250, breathe: 4200 } as const;

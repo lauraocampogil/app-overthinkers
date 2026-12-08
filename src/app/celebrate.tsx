@@ -11,7 +11,7 @@ import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay, fullDay, lockedInCycle, streak } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, okio as brand, type } from '@/theme';
+import { colors, fonts, fs, okio as brand, radius, type } from '@/theme';
 
 const H = Dimensions.get('window').height;
 
@@ -63,7 +63,7 @@ export default function Celebrate() {
       </View>
       <Text style={[type.label, { textAlign: 'center' }]}>Day {day} of {CYCLE_DAYS}</Text>
       <Text style={[type.hero, { textAlign: 'center' }]}>{full ? 'A full day. Okio is glowing.' : counts ? 'Today counts.' : 'Saved.'}</Text>
-      <Text style={[type.muted, { textAlign: 'center', fontSize: 16 }]}>
+      <Text style={[type.muted, { textAlign: 'center', fontSize: fs.body }]}>
         {full ? 'You manifested it, made a move and closed the day. That is how it becomes real.' : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
       </Text>
       <View style={styles.stats}>
@@ -93,8 +93,8 @@ export default function Celebrate() {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.bg, padding: 24, paddingTop: 32, paddingBottom: 40, gap: 8, overflow: 'hidden' },
-  piece: { position: 'absolute', top: 0, width: 8, height: 8, borderRadius: 4 },
+  piece: { position: 'absolute', top: 0, width: 8, height: 8, borderRadius: radius.pill },
   stats: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  stat: { flex: 1, borderRadius: 24, padding: 16, gap: 4, backgroundColor: colors.card },
-  statNum: { fontFamily: fonts.num, fontSize: 32, letterSpacing: -1, color: colors.ink },
+  stat: { flex: 1, borderRadius: radius.lg, padding: 16, gap: 4, backgroundColor: colors.card },
+  statNum: { fontFamily: fonts.num, fontSize: fs.display, letterSpacing: -1, color: colors.ink },
 });

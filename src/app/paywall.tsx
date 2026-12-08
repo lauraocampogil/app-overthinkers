@@ -14,7 +14,7 @@ import { askPermission } from '@/lib/notifications';
 import { useMascot } from '@/lib/mascot';
 import { purchase, restore, type PlanId } from '@/lib/purchases';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter, okio, type } from '@/theme';
+import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/theme';
 
 /**
  * Built from what the top-grossing subscription apps share (Cal AI, Blinkist, Calm, Duolingo, Lose It!):
@@ -147,7 +147,7 @@ export default function Paywall() {
                     <Text style={[type.bodyStrong, { fontFamily: fonts.semibold }]}>{o.title}</Text>
                     {o.badge ? <Text style={styles.badge}>{o.badge}</Text> : null}
                   </View>
-                  <Text style={[type.muted, { fontSize: 14 }]}>
+                  <Text style={[type.muted, { fontSize: fs.small }]}>
                     {o.was ? <Text style={styles.was}>{o.was} </Text> : null}
                     {o.trial ? `${o.trial} days free, then ${o.price}` : o.price}
                   </Text>
@@ -166,13 +166,13 @@ export default function Paywall() {
               </View>
               <View style={{ flex: 1, paddingBottom: i < timeline.length - 1 ? 16 : 0 }}>
                 <Text style={type.bodyStrong}>{t}</Text>
-                <Text style={[type.muted, { fontSize: 14 }]}>{d}</Text>
+                <Text style={[type.muted, { fontSize: fs.small }]}>{d}</Text>
               </View>
             </View>
           ))}
         </View>
 
-        <View style={{ gap: 14 }}>
+        <View style={{ gap: 16 }}>
           {perks.map((t) => (
             <View key={t} style={styles.perk}>
               <View style={styles.tick}><CheckIcon size={13} color={colors.white} /></View>
@@ -188,8 +188,8 @@ export default function Paywall() {
         <PrimaryButton label={busy ? 'One moment…' : p.trial ? 'Start for free' : 'Continue'} onPress={buy} disabled={busy} />
         <Text style={styles.fine}>{p.trial ? '✓ No payment due now · Cancel anytime' : 'Cancel anytime in your App Store settings'}</Text>
         {ALLOW_FREE ? (
-          <Pressable onPress={() => { tap(); leave(); }} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 6 }}>
-            <Text style={[type.bodyStrong, { color: colors.muted, fontSize: 15 }]}>Continue with Free</Text>
+          <Pressable onPress={() => { tap(); leave(); }} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <Text style={[type.bodyStrong, { color: colors.muted, fontSize: fs.small }]}>Continue with Free</Text>
           </Pressable>
         ) : null}
         <View style={styles.links}>
@@ -205,35 +205,35 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: gutter, paddingTop: 8, gap: 20 },
-  hero: { borderRadius: 32, padding: 20, paddingTop: 20, alignItems: 'center', gap: 6 },
-  close: { position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 28, letterSpacing: -0.8, color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
-  mantra: { fontFamily: fonts.medium, fontSize: 15, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
+  hero: { borderRadius: radius.lg, padding: 20, paddingTop: 20, alignItems: 'center', gap: 8 },
+  close: { position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: radius.pill, backgroundColor: onGradient.glass, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.8, color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
+  mantra: { fontFamily: fonts.medium, fontSize: fs.small, color: onGradient.soft, textAlign: 'center' },
   perk: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
-  tl: { backgroundColor: colors.card, borderRadius: 24, padding: 20 },
+  tick: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
+  tl: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20 },
   tlRow: { flexDirection: 'row', gap: 16 },
-  tlDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.faint, backgroundColor: colors.card, marginTop: 3, alignItems: 'center', justifyContent: 'center' },
+  tlDot: { width: 16, height: 16, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.faint, backgroundColor: colors.card, marginTop: 4, alignItems: 'center', justifyContent: 'center' },
   was: { textDecorationLine: 'line-through', color: colors.faint },
   prime: { flex: 1, paddingHorizontal: gutter, paddingTop: 40, gap: 16 },
-  primeTitle: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 36, letterSpacing: -1.2, color: colors.ink, textAlign: 'center' },
-  primeSub: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, textAlign: 'center', paddingHorizontal: 8 },
-  primeArt: { marginTop: 16, borderRadius: 36, paddingVertical: 32, alignItems: 'center', gap: 12 },
+  primeTitle: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 36, letterSpacing: -1.2, color: colors.ink, textAlign: 'center' },
+  primeSub: { fontFamily: fonts.regular, fontSize: fs.body, lineHeight: 23, color: colors.muted, textAlign: 'center', paddingHorizontal: 8 },
+  primeArt: { marginTop: 16, borderRadius: radius.lg, paddingVertical: 32, alignItems: 'center', gap: 12 },
   bellWrap: { marginTop: 32, alignItems: 'center', gap: 24 },
-  bell: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center' },
-  bellText: { fontFamily: fonts.semibold, fontSize: 48, color: colors.white, letterSpacing: -2 },
-  notif: { alignSelf: 'stretch', borderRadius: 20, padding: 14, backgroundColor: '#F2F2F7', gap: 4 },
-  notifApp: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.muted },
-  notifText: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.ink },
+  bell: { width: 120, height: 120, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  bellText: { fontFamily: fonts.semibold, fontSize: fs.number, color: colors.white, letterSpacing: -2 },
+  notif: { alignSelf: 'stretch', borderRadius: radius.md, padding: 16, backgroundColor: colors.system, gap: 4 },
+  notifApp: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.muted },
+  notifText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 20, color: colors.ink },
   tlLine: { flex: 1, width: 2, backgroundColor: colors.line, marginTop: 4 },
-  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 24, borderWidth: 1.5, borderColor: colors.line },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.line },
   planOn: { borderColor: okio.blue, borderWidth: 2, backgroundColor: okio.mist },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.faint },
+  radio: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
   radioOn: { borderWidth: 7, borderColor: okio.blue },
-  badge: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white, backgroundColor: okio.violet, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  per: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  foot: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 4, gap: 6 },
-  fine: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, textAlign: 'center' },
+  badge: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  per: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  foot: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 4, gap: 8 },
+  fine: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted, textAlign: 'center' },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 20 },
-  link: { fontFamily: fonts.medium, fontSize: 12, color: colors.faint },
+  link: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.faint },
 });

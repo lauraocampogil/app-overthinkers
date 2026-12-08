@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BackBar, Screen } from '@/components/ui';
 import { parse } from '@/lib/dates';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter, type } from '@/theme';
+import { colors, fonts, fs, gutter, radius, type } from '@/theme';
 
 const MOODS = ['Heavy', 'Low', 'Okay', 'Good', 'Glowing'];
 
@@ -36,6 +36,6 @@ export default function EntryView() {
 
 const styles = StyleSheet.create({
   body: { padding: gutter, gap: 16, paddingBottom: 48 },
-  block: { borderRadius: 24, backgroundColor: colors.card, padding: 20, gap: 8 },
-  text: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 25, color: colors.ink },
+  block: { borderRadius: radius.lg, backgroundColor: colors.card, padding: 20, gap: 8 },
+  text: { fontFamily: fonts.regular, fontSize: fs.body, lineHeight: 25, color: colors.ink },
 });
