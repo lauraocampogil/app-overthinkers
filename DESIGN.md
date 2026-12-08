@@ -167,3 +167,14 @@ onboarding and in You, default = phone. Gender-neutral copy in every language.
 **Onboarding:** a chat with Okio (Stella-style): Okio types each message, soft haptic per message and
 choice, answers fade in after it speaks. Language → name → age → why you're here (Okio answers with a
 fact) → goal (tap an example or write) → affirmation → mantra → when → time → reminder → ready.
+
+## Okio does everything (decided 8 Dec, v4)
+
+Everything happens by talking to Okio:
+- **Today** is Okio speaking to you (a bubble beside it) and one button: "Talk to Okio".
+- **Your page is a chat** (`app/page/[when].tsx`, `components/chat.tsx`): Okio types each message
+  (soft haptic), you answer with quick replies or by writing / talking (mic in the composer), one
+  thought per message. Okio reflects your feeling, **sorts each thought itself** (`lib/think.ts`
+  guesses worry / step / wish in EN, ES, FR, NL; you confirm with one tap or change it), sets your
+  step and when, keeps the worries, asks days later if they happened, holds tomorrow's list, and
+  breathes with you before closing the page.

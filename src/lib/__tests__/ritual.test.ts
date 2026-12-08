@@ -99,3 +99,21 @@ describe('content', () => {
     expect(isUnsafeGoal('feel strong')).toBe(false);
   });
 });
+
+import { guessKind } from '../think';
+
+describe('Okio sorts thoughts', () => {
+  it('guesses worries, steps and wishes in every language', () => {
+    expect(guessKind('What if I fail the exam')).toBe('let');
+    expect(guessKind('I need to call the bank')).toBe('act');
+    expect(guessKind('I want to feel calmer')).toBe('want');
+    expect(guessKind('¿Y si se enfada conmigo?')).toBe('let');
+    expect(guessKind('Tengo que enviar el informe')).toBe('act');
+    expect(guessKind('Quiero dormir mejor')).toBe('want');
+    expect(guessKind('Et si je rate tout')).toBe('let');
+    expect(guessKind('Je dois appeler maman')).toBe('act');
+    expect(guessKind('Wat als ze boos is')).toBe('let');
+    expect(guessKind('Ik moet de huur betalen')).toBe('act');
+    expect(guessKind('She didn’t text back')).toBe('let');
+  });
+});

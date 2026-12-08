@@ -42,9 +42,9 @@ export default function Today() {
   const fits = pageForNow(hour);
   const page: JournalWhen = pages.includes(fits) ? fits : pages[0];
   const done = journalDone(e, page);
-  const laterTonight = done && page === 'morning' && pages.includes('evening');
   const step = todayStep(e);
   const stats = worryStats(s.worries);
+  const waiting = stats.waiting;
   const greet = hour < 5 ? t('greet.night') : hour < 12 ? t('greet.morning') : hour < 18 ? t('greet.afternoon') : t('greet.evening');
 
   const openPage = () => {
@@ -65,43 +65,36 @@ export default function Today() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeIn.duration(motion.enter)} style={styles.head}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.greet}>{greet}</Text>
-            <Text style={styles.name} numberOfLines={1}>{s.name}</Text>
-            <Text style={styles.line}>{lineOfDay(cycleDay(s.cycleStart, today))}</Text>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('note.from', { name: s.futureName || t('note.future', { name: s.name }) })} onPress={openNote}>
-            <Mascot seed={m.seed} size={128} mood={m.mood} color={m.color} bond={m.bond} />
-          </Pressable>
+        <Animated.View entering={FadeIn.duration(motion.enter)} style={{ gap: 2 }}>
+          <Text style={styles.greet}>{greet}</Text>
+          <Text style={styles.name} numberOfLines={1}>{s.name}</Text>
         </Animated.View>
 
-        {s.mantra ? (
-          <Animated.Text entering={FadeIn.delay(150).duration(motion.enter)} style={styles.mantra}>“{s.mantra}”</Animated.Text>
-        ) : null}
+        {/* Okio talks to you: everything starts from a conversation with it. */}
+        <Animated.View entering={FadeInDown.delay(150).duration(motion.enter)} style={styles.okioRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('note.from', { name: s.futureName || t('note.future', { name: s.name }) })} onPress={openNote}>
+            <Mascot seed={m.seed} size={120} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
+          </Pressable>
+          <View style={styles.speech}>
+            <Text style={styles.speechText}>
+              {done ? t('today.okioDone') : t(page === 'morning' ? 'today.okioMorning' : 'today.okioEvening', { name: s.name })}
+            </Text>
+            {waiting ? <Text style={styles.speechSub}>{waiting === 1 ? t('today.okioHolding1') : t('today.okioHolding', { n: waiting })}</Text> : null}
+          </View>
+        </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(250).duration(motion.enter)}>
+        <Animated.View entering={FadeInDown.delay(300).duration(motion.enter)}>
           {done ? (
-            <View style={styles.doneCard}>
-              <View style={styles.doneTick}><CheckIcon size={16} color={colors.white} /></View>
-              <Text style={styles.doneTitle}>{t('today.done')}</Text>
-              <Text style={type.muted}>{laterTonight ? t('today.doneTonight') : t('today.doneTomorrow')}</Text>
-              <Pressable onPress={openPage} hitSlop={8}><Text style={styles.again}>{t('today.again')}</Text></Pressable>
-            </View>
+            <Pressable onPress={openPage} hitSlop={8} style={{ alignSelf: 'center' }}><Text style={styles.again}>{t('today.again')}</Text></Pressable>
           ) : (
-            <Pressable accessibilityRole="button" onPress={openPage} style={({ pressed }) => pressed && { transform: [{ scale: 0.99 }] }}>
-              <BlobBlock color={page === 'morning' ? okio.role.manifest : okio.role.you} seed={3} style={styles.pageCard}>
-                <Text style={[type.overline, { color: colors.ink, opacity: 0.6 }]}>{t('today.min')}</Text>
-                <Text style={styles.pageTitle}>{t(page === 'morning' ? 'today.morning' : 'today.evening')}</Text>
-                <Text style={styles.pageSub}>{t(page === 'morning' ? 'today.morningSub' : 'today.eveningSub')}</Text>
-                <View style={styles.startBtn}>
-                  <Text style={styles.startText}>{t('today.start')}</Text>
-                  <ArrowIcon size={16} color={colors.white} />
-                </View>
-              </BlobBlock>
+            <Pressable accessibilityRole="button" onPress={openPage} style={({ pressed }) => [styles.talk, pressed && { transform: [{ scale: 0.98 }] }]}>
+              <Text style={styles.talkText}>{t('today.talk')}</Text>
+              <Text style={styles.talkSub}>{t('today.min')}</Text>
             </Pressable>
           )}
         </Animated.View>
+
+        {s.mantra ? <Text style={styles.mantra}>“{s.mantra}”</Text> : null}
 
         {step ? (
           <Animated.View entering={FadeInDown.delay(350).duration(motion.enter)}>
@@ -135,11 +128,17 @@ export default function Today() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 24, paddingBottom: 140, gap: 28 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  okioRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  speech: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, padding: 18, gap: 6, marginBottom: 24 },
+  speechText: { fontFamily: fonts.medium, fontSize: fs.body, lineHeight: 24, color: colors.ink },
+  speechSub: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted },
+  talk: { backgroundColor: colors.ink, borderRadius: radius.pill, height: 64, alignItems: 'center', justifyContent: 'center' },
+  talkText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.white },
+  talkSub: { fontFamily: fonts.regular, fontSize: fs.label, color: colors.white, opacity: 0.6 },
   greet: { fontFamily: fonts.regular, fontSize: fs.body, color: colors.muted },
   name: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 40, letterSpacing: -1.2, color: colors.ink },
   line: { fontFamily: fonts.regular, fontSize: fs.small, color: colors.muted, marginTop: 4 },
-  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.4, color: colors.ink },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted, textAlign: 'center' },
   pageCard: { borderRadius: radius.lg, padding: 28, gap: 10, minHeight: 260 },
   pageTitle: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },
   pageSub: { fontFamily: fonts.regular, fontSize: fs.body, lineHeight: 24, color: colors.ink, opacity: 0.75, maxWidth: 280 },
