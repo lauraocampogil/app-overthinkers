@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { Glow } from '@/components/goal';
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
 import { CYCLE_DAYS } from '@/data/manifest';
@@ -59,10 +60,12 @@ export default function Celebrate() {
         {pieces.map((i) => <Sparkle key={i} i={i} tone={tones[i % 4]} />)}
       </View>
       <View style={{ alignItems: 'center' }}>
-        <Mascot seed={okio.seed} size={160} mood="happy" color={okio.color} bond={okio.bond} />
+        <Glow size={240}>
+          <Mascot seed={okio.seed} size={150} mood="happy" color={okio.color} bond={okio.bond} />
+        </Glow>
       </View>
       <Text style={[type.label, { textAlign: 'center' }]}>Day {day} of {CYCLE_DAYS}</Text>
-      <Text style={[type.hero, { textAlign: 'center' }]}>{full ? 'A full day. Okio is glowing.' : counts ? 'Today counts.' : 'Saved.'}</Text>
+      <Text style={[type.title, { textAlign: 'center' }]}>{full ? 'A full day. Okio is glowing.' : counts ? 'Today counts.' : 'Saved.'}</Text>
       <Text style={[type.muted, { textAlign: 'center', fontSize: fs.body }]}>
         {full ? 'You manifested it, made a move and closed the day. That is how it becomes real.' : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
       </Text>
@@ -96,5 +99,5 @@ const styles = StyleSheet.create({
   piece: { position: 'absolute', top: 0, width: 8, height: 8, borderRadius: radius.pill },
   stats: { flexDirection: 'row', gap: 12, marginTop: 16 },
   stat: { flex: 1, borderRadius: radius.lg, padding: 16, gap: 4, backgroundColor: colors.card },
-  statNum: { fontFamily: fonts.num, fontSize: fs.display, letterSpacing: -1, color: colors.ink },
+  statNum: { fontFamily: fonts.num, fontSize: fs.title, letterSpacing: -0.9, color: colors.ink },
 });

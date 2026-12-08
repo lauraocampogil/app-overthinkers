@@ -57,7 +57,7 @@ export default function Journal() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 44, letterSpacing: -1.6, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   empty: { borderRadius: radius.lg, backgroundColor: colors.card, padding: 20, gap: 8 },
   emptyTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: -8 },

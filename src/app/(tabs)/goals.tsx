@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GoalCard, OkioGradient } from '@/components/goal';
+import { GoalCard } from '@/components/goal';
 import { PlusIcon } from '@/components/icons';
 import { Ambient, tap } from '@/components/ui';
 import { activeGoals, FREE_GOALS } from '@/data/manifest';
@@ -29,10 +29,10 @@ export default function Goals() {
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <Text style={styles.h1}>Goals</Text>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
-          <OkioGradient style={styles.mantra}>
-            <Text style={styles.mantraLabel}>YOUR MANTRA</Text>
+          <View style={styles.mantra}>
+            <Text style={type.overline}>Your mantra</Text>
             <Text style={styles.mantraText}>{s.mantra || 'Choose a mantra'}</Text>
-          </OkioGradient>
+          </View>
         </Pressable>
 
         <View style={{ gap: 12 }}>
@@ -80,11 +80,10 @@ export default function Goals() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 44, letterSpacing: -1.6, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
-  mantra: { borderRadius: radius.lg, padding: 24, gap: 8 },
-  mantraLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
-  mantraText: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -0.9, color: colors.white },
+  mantra: { borderRadius: radius.lg, padding: 20, gap: 4, borderWidth: 1.5, borderColor: okio.lilac, backgroundColor: colors.white },
+  mantraText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
   empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: okio.mist },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },

@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AffirmationPicker, MantraPicker, OkioGradient, OptionRow } from '@/components/goal';
+import { AffirmationPicker, Glow, MantraPicker, OptionRow } from '@/components/goal';
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
@@ -190,11 +190,13 @@ export default function Onboarding() {
 
           {step === 'reveal' ? (
             <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 24 }}>
-              <OkioGradient full style={styles.reveal}>
-                <Mascot seed={seed} size={140} mood="happy" color={0.6} bond={0.3} />
-                <Text style={styles.revealLabel}>YOUR MANTRA</Text>
+              <View style={styles.reveal}>
+                <Glow size={240} full>
+                  <Mascot seed={seed} size={140} mood="happy" color={0.6} bond={0.3} />
+                </Glow>
+                <Text style={type.overline}>Your mantra</Text>
                 <Text style={styles.revealMantra}>{mantra}</Text>
-              </OkioGradient>
+              </View>
               <View style={styles.sum}>
                 <Text style={type.label}>Goal</Text>
                 <Text style={styles.sumText}>{goal}</Text>
@@ -280,8 +282,8 @@ const styles = StyleSheet.create({
   track: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.card, overflow: 'hidden' },
   fill: { height: 6, borderRadius: radius.pill, backgroundColor: okio.blue },
   body: { paddingHorizontal: gutter, paddingTop: 16, paddingBottom: 32, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 42, letterSpacing: -1.5, color: colors.ink },
-  h2: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 34, letterSpacing: -1.1, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
+  h2: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   big: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, minHeight: 64 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   warn: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 20, color: colors.danger },
@@ -293,9 +295,8 @@ const styles = StyleSheet.create({
   previewText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 20, color: colors.ink },
   buildRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
   buildDot: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  reveal: { borderRadius: radius.lg, padding: 24, alignItems: 'center', gap: 4 },
-  revealLabel: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 1.2, color: onGradient.soft, marginTop: 8 },
-  revealMantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 34, letterSpacing: -1, color: colors.white, textAlign: 'center' },
+  reveal: { alignItems: 'center', gap: 4 },
+  revealMantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, textAlign: 'center' },
   sum: { borderRadius: radius.lg, padding: 20, backgroundColor: colors.card, gap: 2 },
   sumText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink },
   foot: { paddingHorizontal: gutter, paddingBottom: 8, paddingTop: 8 },

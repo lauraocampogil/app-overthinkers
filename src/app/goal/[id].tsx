@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AffirmationPicker, OkioGradient } from '@/components/goal';
+import { AffirmationPicker } from '@/components/goal';
 import { BackBar, fieldStyle, PrimaryButton, Screen, success, tap } from '@/components/ui';
 import { areaLabel, KIT, type Goal } from '@/data/manifest';
 import { pickAvatar } from '@/lib/proof';
@@ -84,9 +84,9 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
             {goal.photo ? (
               <Image source={{ uri: goal.photo }} style={styles.photo} />
             ) : (
-              <OkioGradient soft style={[styles.photo, styles.photoEmpty]}>
+              <View style={[styles.photo, styles.photoEmpty]}>
                 <Text style={[type.bodyStrong, { color: okio.deep }]}>+ Add a photo</Text>
-              </OkioGradient>
+              </View>
             )}
           </Pressable>
 
@@ -155,8 +155,8 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingBottom: 64, gap: 16 },
   photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
-  photoEmpty: { alignItems: 'center', justifyContent: 'center', gap: 4 },
-  title: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -1, color: colors.ink, padding: 0 },
+  photoEmpty: { alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: colors.card },
+  title: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, padding: 0 },
   section: { gap: 12, marginTop: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },

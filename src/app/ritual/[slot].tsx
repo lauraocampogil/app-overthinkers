@@ -191,7 +191,7 @@ function Reps({ label, need, have, accent, onChange }: { label: string; need: nu
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingTop: 32, paddingBottom: 48, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -0.9, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
   q: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink, marginTop: 8 },
   counter: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted, textAlign: 'right' },
   action: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.line },

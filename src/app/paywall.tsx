@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { OkioGradient } from '@/components/goal';
+import { Glow } from '@/components/goal';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
@@ -89,16 +89,18 @@ export default function Paywall() {
           {first ? (
             <>
               <Text style={styles.primeTitle}>Try Okio for free.</Text>
-              <OkioGradient full style={styles.primeArt}>
-                <Mascot seed={m.seed} size={170} mood="happy" color={0.9} bond={0.6} />
+              <View style={styles.primeArt}>
+                <Glow size={280} full>
+                  <Mascot seed={m.seed} size={160} mood="happy" color={0.9} bond={0.6} />
+                </Glow>
                 {s.mantra ? <Text style={styles.mantra}>{s.mantra}</Text> : null}
-              </OkioGradient>
+              </View>
             </>
           ) : (
             <>
               <Text style={styles.primeTitle}>We’ll remind you before it ends.</Text>
               <View style={styles.bellWrap}>
-                <OkioGradient full style={styles.bell}><Text style={styles.bellText}>{trial}</Text></OkioGradient>
+                <View style={styles.bell}><Text style={styles.bellText}>{trial}</Text></View>
                 <View style={styles.notif}>
                   <Text style={styles.notifApp}>OKIO · day {trial - 1} of {trial}</Text>
                   <Text style={styles.notifText}>Your free trial ends tomorrow.</Text>
@@ -125,16 +127,18 @@ export default function Paywall() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <OkioGradient full style={styles.hero}>
+        <View style={styles.hero}>
           {ALLOW_FREE ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => { tap(); leave(); }} style={styles.close} hitSlop={8}>
-              <CloseIcon size={14} color={colors.white} />
+              <CloseIcon size={14} color={colors.ink} />
             </Pressable>
           ) : null}
-          <Mascot seed={m.seed} size={84} mood="happy" color={0.9} bond={0.6} />
+          <Glow size={150} full>
+            <Mascot seed={m.seed} size={84} mood="happy" color={0.9} bond={0.6} />
+          </Glow>
           <Text style={styles.title}>{HEADLINE[reason](goal)}</Text>
           {s.mantra ? <Text style={styles.mantra}>{s.mantra}</Text> : null}
-        </OkioGradient>
+        </View>
 
         <View style={{ gap: 8 }}>
           {PLANS.map((o) => {
@@ -205,10 +209,10 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: gutter, paddingTop: 8, gap: 20 },
-  hero: { borderRadius: radius.lg, padding: 20, paddingTop: 20, alignItems: 'center', gap: 8 },
-  close: { position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: radius.pill, backgroundColor: onGradient.glass, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.8, color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
-  mantra: { fontFamily: fonts.medium, fontSize: fs.small, color: onGradient.soft, textAlign: 'center' },
+  hero: { alignItems: 'center', gap: 4 },
+  close: { position: 'absolute', top: 0, right: 0, width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  title: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, textAlign: 'center', paddingHorizontal: 24, marginTop: -12 },
+  mantra: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.muted, textAlign: 'center' },
   perk: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   tick: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
   tl: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20 },
@@ -216,12 +220,12 @@ const styles = StyleSheet.create({
   tlDot: { width: 16, height: 16, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.faint, backgroundColor: colors.card, marginTop: 4, alignItems: 'center', justifyContent: 'center' },
   was: { textDecorationLine: 'line-through', color: colors.faint },
   prime: { flex: 1, paddingHorizontal: gutter, paddingTop: 40, gap: 16 },
-  primeTitle: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 36, letterSpacing: -1.2, color: colors.ink, textAlign: 'center' },
+  primeTitle: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, textAlign: 'center' },
   primeSub: { fontFamily: fonts.regular, fontSize: fs.body, lineHeight: 23, color: colors.muted, textAlign: 'center', paddingHorizontal: 8 },
-  primeArt: { marginTop: 16, borderRadius: radius.lg, paddingVertical: 32, alignItems: 'center', gap: 12 },
+  primeArt: { alignItems: 'center', gap: 4 },
   bellWrap: { marginTop: 32, alignItems: 'center', gap: 24 },
-  bell: { width: 120, height: 120, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  bellText: { fontFamily: fonts.semibold, fontSize: fs.number, color: colors.white, letterSpacing: -2 },
+  bell: { width: 120, height: 120, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.mist },
+  bellText: { fontFamily: fonts.semibold, fontSize: fs.number, color: okio.deep, letterSpacing: -1.6 },
   notif: { alignSelf: 'stretch', borderRadius: radius.md, padding: 16, backgroundColor: colors.system, gap: 4 },
   notifApp: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.muted },
   notifText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 20, color: colors.ink },

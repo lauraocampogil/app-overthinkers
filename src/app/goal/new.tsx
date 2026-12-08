@@ -63,7 +63,7 @@ export default function NewGoal() {
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingTop: 32, paddingBottom: 24, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 34, letterSpacing: -1, color: colors.ink },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
   big: { fontFamily: fonts.semibold, fontSize: fs.heading, minHeight: 110, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   warn: { fontFamily: fonts.regular, fontSize: fs.small, color: colors.danger },

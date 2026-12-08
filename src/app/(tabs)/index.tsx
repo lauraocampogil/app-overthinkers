@@ -7,7 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Board } from '@/components/arc';
-import { GoalCard, OkioGradient } from '@/components/goal';
+import { GoalCard, Glow } from '@/components/goal';
 import { CheckIcon, ChevronIcon, FlameIcon, PlusIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, success, tap } from '@/components/ui';
@@ -110,31 +110,31 @@ export default function Today() {
 
         {/* Mantra: the first thing you see, every time. */}
         <Animated.View entering={FadeInDown.duration(motion.enter)}>
-        <OkioGradient style={styles.hero}>
+        <View style={styles.hero}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Your mantra: ${s.mantra}. Tap to hear it.`}
             onPress={() => { tap(); Speech.stop(); Speech.speak(s.mantra, { rate: 0.85 }); }}
             style={styles.heroTop}
           >
-            <Mascot seed={m.seed} size={96} mood={m.mood} color={m.color} bond={m.bond} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={styles.heroLabel}>YOUR MANTRA</Text>
-              <Text style={styles.mantra}>{s.mantra || 'One step at a time'}</Text>
-            </View>
+            <Glow size={200}>
+              <Mascot seed={m.seed} size={170} mood={m.mood} color={m.color} bond={m.bond} />
+            </Glow>
+            <Text style={[type.overline, { marginTop: -24 }]}>Your mantra</Text>
+            <Text style={styles.mantra}>{s.mantra || 'One step at a time'}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" disabled={noteLocked} onPress={() => { tap(); router.push('/note'); }} style={({ pressed }) => [styles.noteBtn, noteLocked && { opacity: 0.7 }, pressed && { opacity: 0.85 }]}>
             <View style={[styles.noteDot, (noteLocked || noteRead) && { backgroundColor: colors.faint }]} />
             <Text style={styles.noteBtnText} numberOfLines={1}>{noteLabel}</Text>
             <ChevronIcon color={colors.ink} />
           </Pressable>
-        </OkioGradient>
+        </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(120).duration(motion.enter)}>
           <Text style={styles.section}>{featured ? 'Your minute today' : 'All done today'}</Text>
           {featured ? (
-            <OkioGradient style={styles.featuredWrap}>
+            <View style={styles.featuredWrap}>
               <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.featured}>
                 <View style={{ flex: 1, gap: 8 }}>
                   <Text style={styles.featuredLabel}>{SLOT_TIME[featured].toUpperCase()} · 1 MIN</Text>
@@ -147,7 +147,7 @@ export default function Today() {
                   <View style={styles.go}><ChevronIcon color={colors.white} /></View>
                 )}
               </Pressable>
-            </OkioGradient>
+            </View>
           ) : null}
           {others.length ? (
             <Pressable onPress={() => { tap(); setShowMore(!showMore); }} hitSlop={8} style={{ paddingVertical: 12, alignItems: 'center' }}>
@@ -250,14 +250,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 40, letterSpacing: -1.4, color: colors.ink, marginTop: 4 },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: okio.mist },
   streakText: { fontFamily: fonts.semibold, fontSize: fs.body, color: okio.deep },
-  hero: { borderRadius: radius.lg, padding: 20, gap: 16 },
-  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
-  mantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 30, letterSpacing: -0.8, color: colors.white },
-  noteBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: onGradient.panel },
+  hero: { alignItems: 'center', gap: 4 },
+  heroTop: { alignItems: 'center', gap: 4, marginTop: -16 },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, textAlign: 'center', paddingHorizontal: 24 },
+  noteBtn: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, marginTop: 16 },
   noteDot: { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: okio.violet },
   noteBtnText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
@@ -267,8 +266,8 @@ const styles = StyleSheet.create({
   planNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: okio.mist },
   aff: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 20, gap: 8 },
   affText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.6, color: colors.ink },
-  featuredWrap: { borderRadius: radius.lg, padding: 2 },
-  featured: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, backgroundColor: colors.white },
+  featuredWrap: { borderRadius: radius.lg, borderWidth: 1.5, borderColor: okio.lilac, overflow: 'hidden' },
+  featured: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, backgroundColor: colors.white },
   featuredLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1, color: okio.blue },
   featuredTitle: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
   go: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },

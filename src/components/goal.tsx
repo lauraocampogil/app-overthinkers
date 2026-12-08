@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal } from '@/data/manifest';
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
@@ -23,6 +24,29 @@ export function OkioGradient({ children, style, soft, full }: { children?: React
     <LinearGradient colors={c as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={style}>
       {children}
     </LinearGradient>
+  );
+}
+
+/**
+ * A soft halo of Okio's colours behind the mascot: light, not a box. It blooms with progress.
+ * Use this instead of putting the mascot on a gradient card.
+ */
+export function Glow({ size, children, full }: { size: number; children?: React.ReactNode; full?: boolean }) {
+  const b = full ? 1 : useBloom(); // eslint-disable-line react-hooks/rules-of-hooks
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id="okioGlow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={okio.lilac} stopOpacity={0.15 + 0.5 * b} />
+            <Stop offset="0.5" stopColor={okio.sky} stopOpacity={0.3 * b} />
+            <Stop offset="1" stopColor={colors.white} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#okioGlow)" />
+      </Svg>
+      {children}
+    </View>
   );
 }
 
@@ -106,7 +130,6 @@ export function GoalCard({ goal, days, onPress, compact, style }: { goal: Goal; 
   const done = !!goal.achievedAt;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.goal, compact && styles.goalCompact, style, pressed && { opacity: 0.85 }]}>
-      <OkioGradient soft style={StyleSheet.absoluteFill as ViewStyle} />
       <View style={styles.goalTop}>
         <Text style={styles.area}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : <Text style={styles.days}>{days} {days === 1 ? 'day' : 'days'}</Text>}
@@ -131,7 +154,7 @@ const styles = StyleSheet.create({
   segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
   add: { height: 56, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.ink, justifyContent: 'center' },
   addText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
-  goal: { borderRadius: radius.lg, padding: 16, gap: 8, overflow: 'hidden', minHeight: 132 },
+  goal: { borderRadius: radius.lg, padding: 16, gap: 8, overflow: 'hidden', minHeight: 132, backgroundColor: colors.card },
   goalCompact: { width: 232, minHeight: 156 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   area: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 0.3, color: okio.deep, textTransform: 'uppercase' },

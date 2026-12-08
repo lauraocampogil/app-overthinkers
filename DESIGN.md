@@ -51,13 +51,25 @@ nothing about weight.
 Colour comes from Okio's palette as soft gradients. Never flat pink, never neon, never a colour that
 is not in the table.
 
+## Text hierarchy (strict)
+
+| Use | Style |
+|---|---|
+| Tab screen title (Today, Goals, Journal), onboarding question, paywall pre-screens | title 28 |
+| Sheet titles, goal title, mantra, card titles, names | heading 22 |
+| Section titles | 20 SemiBold (`section`) |
+| Body / options | body 17 · secondary small 15 · meta caption 13 · overline 11 caps |
+| Numbers only | number 48 (breath counter, trial day) |
+
+Nothing is ever bigger than 28 except a number. If a title wraps to three lines, shorten the copy.
+
 ## Hero screens (the quality bar)
 
 New screens borrow from these three:
-1. **Today**: aurora, mantra card (hero gradient, mascot, overline, 28 title), one featured ritual
-   (gradient-bordered white card), goals carousel, affirmation card, 30-day board.
+1. **Today**: aurora, greeting (28), Okio on its halo with the mantra centred (heading 22), the note
+   pill, one featured ritual (white card, lilac border), goals carousel, affirmation card, 30-day board.
 2. **An onboarding question**: progress bar, title 28, 3 option rows, black button at the bottom.
-3. **Paywall**: compact hero gradient with mascot, 2 plan cards (yearly pre-selected), timeline,
+3. **Paywall**: Okio on its halo with the headline (heading 22), 2 plan cards (yearly pre-selected), timeline,
    3 one-line perks, black button, "No payment due now", text link for free.
 
 ## Components
@@ -67,11 +79,14 @@ New screens borrow from these three:
   fill, white text, white check.
 - **Text link**: SemiBold 15, `okio.blue`, centered under the options.
 - **Chip**: pill, 44 high, card fill; selected = ink. Only for pickers with more than 3 short options.
-- **OkioGradient card**: radius lg, padding 20 to 24, white text, overline at `onGradient.soft`.
-- **GoalCard**: `okio.soft` gradient, radius lg, overline area, SemiBold title, affirmation in deep.
+- **Glow**: the mascot always sits on a soft radial halo of Okio's colours on white, never on a
+  gradient card (a mascot on a gradient box looks generic). The halo blooms with progress.
+- **Gradients**: only where there is no mascot and no long text: the breath circle, the hold-to-seal
+  fill. Cards are white or `card` grey; highlights use a 1.5 `lilac` border.
+- **GoalCard**: `card` grey, radius lg, overline area, SemiBold title, affirmation in deep.
 - **Field**: card fill, radius md, 56 min height, Regular 17; focused or custom = 1.5 ink border.
 - **Ambient**: aurora gradient behind every main screen and sheet.
-- **TabBar**: floating black pill, 4 tabs, white active, grey inactive, no colours.
+- **TabBar**: floating black pill (radius pill), 300 wide, 8 vertical padding, 24 icons, 11 labels, white active, grey inactive, no colours.
 
 ## States (where premium is proven)
 

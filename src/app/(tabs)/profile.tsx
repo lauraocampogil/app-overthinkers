@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MantraPicker, OkioGradient } from '@/components/goal';
+import { Glow, MantraPicker } from '@/components/goal';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
 import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
@@ -47,13 +47,15 @@ export default function You() {
           </View>
         </View>
 
-        <OkioGradient style={styles.okio}>
-          <Mascot seed={m.seed} size={120} mood={m.mood} color={m.color} bond={m.bond} />
+        <View style={styles.okio}>
+          <Glow size={120}>
+            <Mascot seed={m.seed} size={72} mood={m.mood} color={m.color} bond={m.bond} />
+          </Glow>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.okioLabel}>YOUR OKIO</Text>
+            <Text style={type.overline}>Your Okio</Text>
             <Text style={styles.okioText}>{Math.round(m.earned * 100)}% coloured</Text>
           </View>
-        </OkioGradient>
+        </View>
 
         <View style={styles.section}>
           <View style={styles.row}>
@@ -135,7 +137,7 @@ export default function You() {
             <Text style={[type.label, { color: colors.faint }]}>Plan</Text>
             <Text style={styles.planText}>{PLAN_LABEL[s.plan]}</Text>
           </View>
-          {!pro ? <OkioGradient style={styles.planBtn}><Text style={styles.planBtnText}>Try Pro free</Text></OkioGradient> : null}
+          {!pro ? <View style={styles.planBtn}><Text style={styles.planBtnText}>Try Pro free</Text></View> : null}
         </Pressable>
 
         <Text style={[type.muted, { fontSize: fs.caption, lineHeight: 18 }]}>{DISCLAIMER}</Text>
@@ -161,12 +163,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 64, height: 64, borderRadius: radius.pill },
   avatarEmpty: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.semibold, fontSize: fs.title, color: colors.ink },
-  name: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -1, color: colors.ink },
-  okio: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, padding: 16 },
-  okioLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
-  okioText: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.6, color: colors.white },
-  okioSub: { fontFamily: fonts.regular, fontSize: fs.caption, lineHeight: 18, color: onGradient.soft },
+  initial: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.ink },
+  name: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
+  okio: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.lg, paddingRight: 20, backgroundColor: colors.card },
+  okioText: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
   section: { gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
@@ -183,6 +183,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   planCard: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, padding: 20, backgroundColor: colors.ink },
   planText: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.white },
-  planBtn: { height: 40, paddingHorizontal: 16, borderRadius: radius.pill, justifyContent: 'center' },
-  planBtnText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
+  planBtn: { height: 40, paddingHorizontal: 16, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: colors.white },
+  planBtnText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
 });

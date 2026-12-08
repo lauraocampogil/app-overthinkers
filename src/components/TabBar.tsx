@@ -70,38 +70,38 @@ function Tab({ name, title, on, onPress }: { name: string; title: string; on: bo
 /* Soft, rounded, filled shapes (no outlines), drawn on a 32 grid. */
 function TodayBlob({ color }: { color: string }) {
   return (
-    <Svg width={30} height={30} viewBox="0 0 32 32">
+    <Svg width={24} height={24} viewBox="0 0 32 32">
       <Path fill={color} d="M16 3.5c2.2 0 3.3 2 4.6 2.9 1.4 1 3.8.9 5 2.6 1.1 1.6.3 3.7.8 5.4.5 1.6 2.1 3 1.6 5-.5 2-2.7 2.6-3.7 4-1 1.5-1.2 4-3.2 4.8-1.9.7-3.6-.8-5.1-.8-1.6 0-3.2 1.5-5.1.8-2-.8-2.2-3.3-3.2-4.8-1-1.4-3.2-2-3.7-4-.5-2 1.1-3.4 1.6-5 .5-1.7-.3-3.8.8-5.4 1.2-1.7 3.6-1.6 5-2.6C12.7 5.5 13.8 3.5 16 3.5z" />
     </Svg>
   );
 }
 function JournalBlob({ color }: { color: string }) {
   return (
-    <Svg width={30} height={30} viewBox="0 0 32 32">
+    <Svg width={24} height={24} viewBox="0 0 32 32">
       <Path fill={color} d="M9 3.5h12.5a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H9a3 3 0 0 1-3-3v-19a3 3 0 0 1 3-3zm2.5 6.5a1.3 1.3 0 0 0 0 2.6h8a1.3 1.3 0 0 0 0-2.6zm0 5a1.3 1.3 0 0 0 0 2.6h5a1.3 1.3 0 0 0 0-2.6z" />
     </Svg>
   );
 }
 function GoalBlob({ color }: { color: string }) {
   return (
-    <Svg width={30} height={30} viewBox="0 0 32 32">
+    <Svg width={24} height={24} viewBox="0 0 32 32">
       <Path fill={color} d="M16 3c1.2 0 1.9 1 2.4 2.6l1.3 4.1 4.3.2c1.7.1 2.8.6 3.1 1.7.4 1.1-.3 2.1-1.6 3.1l-3.4 2.6 1.2 4.2c.5 1.6.4 2.8-.5 3.5-.9.7-2.1.4-3.5-.5L16 22l-3.3 2.5c-1.4.9-2.6 1.2-3.5.5-.9-.7-1-1.9-.5-3.5l1.2-4.2-3.4-2.6c-1.3-1-2-2-1.6-3.1.3-1.1 1.4-1.6 3.1-1.7l4.3-.2 1.3-4.1C14.1 4 14.8 3 16 3z" />
     </Svg>
   );
 }
 function YouBlob({ color }: { color: string }) {
   return (
-    <Svg width={30} height={30} viewBox="0 0 32 32">
+    <Svg width={24} height={24} viewBox="0 0 32 32">
       <Path fill={color} d="M16 3.5c3.2 0 5.6 2.6 5.6 5.9 0 2.3-1.1 4.1-2.6 5.1 4.6 1.2 8 4.6 8 9 0 2.8-2 4-4.6 4H9.6c-2.6 0-4.6-1.2-4.6-4 0-4.4 3.4-7.8 8-9-1.5-1-2.6-2.8-2.6-5.1 0-3.3 2.4-5.9 5.6-5.9z" />
     </Svg>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
-  bar: { flexDirection: 'row', backgroundColor: colors.ink, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 8, shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 10 },
-  tab: { flex: 1, alignItems: 'center', gap: 4 },
-  icon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 2 },
-  label: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 0.1 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  bar: { flexDirection: 'row', width: 300, backgroundColor: colors.ink, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+  tab: { flex: 1, alignItems: 'center', gap: 2 },
+  icon: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5 },
+  label: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.2 },
 });
