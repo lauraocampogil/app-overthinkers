@@ -37,6 +37,11 @@ export const okio = {
   mist: '#ECEBFF',
   /** Block colours in order, for goal cards and stacked records. */
   blocks: ['#9D8BFA', '#8ECDFF', '#F8AEDF', '#C9B8FF'] as const,
+  /**
+   * Every colour has a reason: violet = you and your mantra, lilac = manifesting, sky = acting (your
+   * move), pink = closing the day (gratitude, signs).
+   */
+  role: { you: '#9D8BFA', manifest: '#C9B8FF', act: '#8ECDFF', close: '#F8AEDF' } as const,
   /** Hero cards (mantra, paywall): deep enough for white text, soft at the edges. */
   hero: ['#86C9F0', '#5A72E8', '#8C7EF2', '#E3A9DE'] as const,
   /** Cards and tints. */

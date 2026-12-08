@@ -60,7 +60,7 @@ let uid = 0;
 export function BlobBlock({ color, pattern, light, seed = 1, style, children }: { color: string; pattern?: PatternKind; light?: boolean; seed?: number; style?: ViewStyle | ViewStyle[]; children?: ReactNode }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [id] = useState(() => `blob${++uid}`);
-  const d = size.w ? blobPath(size.w, size.h, 28, 4, seed) : '';
+  const d = size.w ? blobPath(size.w, size.h, 28, 0, seed) : '';
   return (
     <View style={style} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {size.w ? (

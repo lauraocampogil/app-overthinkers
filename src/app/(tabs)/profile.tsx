@@ -54,12 +54,12 @@ export default function You() {
             <Mascot seed={m.seed} size={110} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
           </View>
           {[
-            { n: m.locked, label: 'Days you showed up', bg: okio.violet },
-            { n: signs(s.entries).length, label: 'Signs you got closer', bg: okio.sky },
-            { n: s.goals.filter((g) => g.achievedAt).length, label: 'Goals achieved', bg: okio.pink },
-            { n: Math.round(m.earned * 100), label: 'Okio’s colour, %', bg: okio.lilac },
+            { n: m.locked, label: 'Days you showed up', bg: okio.role.you },
+            { n: signs(s.entries).length, label: 'Signs you got closer', bg: okio.role.close },
+            { n: s.goals.filter((g) => g.achievedAt).length, label: 'Goals achieved', bg: okio.role.act },
+            { n: Math.round(m.earned * 100), label: 'Okio’s colour, %', bg: okio.role.manifest },
           ].map((r, i) => (
-            <BlobBlock key={r.label} color={r.bg} pattern={(['stars', 'hatch', 'rings', 'waves'] as const)[i]} seed={i * 3 + 2} style={[styles.record, { marginTop: i ? -16 : 0, zIndex: i }]}>
+            <BlobBlock key={r.label} color={r.bg} seed={i * 3 + 2} style={[styles.record, { marginTop: i ? -16 : 0, zIndex: i }]}>
               <Text style={styles.recordNum}>{r.n}</Text>
               <Text style={styles.recordLabel}>{r.label}</Text>
             </BlobBlock>
@@ -168,7 +168,7 @@ export default function You() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 40 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 64, height: 64, borderRadius: radius.pill },
   avatarEmpty: { backgroundColor: okio.pink, alignItems: 'center', justifyContent: 'center' },

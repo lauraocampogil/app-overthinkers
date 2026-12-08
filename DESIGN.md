@@ -13,16 +13,26 @@ Bold, worked-on, never pale. Like the best wellness and productivity apps:
 - **Nothing behind Okio, ever**: no halo, glow, circle, block or sparkles. Okio stands on the grey
   canvas on its own (top-right of Today's header, above the paywall and reveal blocks, on top of the
   records stack).
-- **Okio's signature: the blob block.** Colour blocks don't have straight edges; they wobble softly
-  like Okio's own body (`components/blob.tsx`, `BlobBlock`, a fixed seed per block). This shape is
-  what makes Okio recognisable at a glance; use it for every colour block (mantra, your minute, goal
-  cards, records, paywall, reveal). White cards, rows, inputs and buttons stay clean and rounded.
+- **No wave styles**: no wobbly edges, no wave patterns. Colour blocks are clean rounded rectangles
+  (`BlobBlock` with zero wobble) with stars, rings or hatching inside.
 - **Every colour block has a pattern** (`components/pattern.tsx`): sparkle stars (the manifestation
-  motif, default), big white waves, diagonal hatching or rings, at low opacity, clipped to the block.
+  motif, default), diagonal hatching or rings, at low opacity, clipped to the block.
 - **Big numbers as design** (days worked on, stacked records on You, the trial day).
 - **Black for contrast**: primary buttons, the mantra card on Goals, the active day, the nav pill;
   links are black and underlined.
 - **Nav**: black pill, 264 wide, 64 high, icons only; the active tab sits in a white circle.
+
+## Air and meaning (decided 8 Dec)
+
+- **Space**: 32 between sections (40 on You), 24 inside colour blocks, 28 in the mantra block.
+  When a screen feels full, remove something; never shrink the spacing.
+- **Every colour has a reason** (`okio.role`): violet = you and your mantra · lilac = manifesting ·
+  sky = acting (your move) · pink = closing the day (gratitude, signs). A ritual keeps its colour
+  everywhere; a goal takes the colour of its area. Black and white do the rest.
+- **Patterns only with a meaning**: stars on the mantra block (manifestation). Goal cards and records
+  are plain colour.
+- **Today shows only**: Okio and the greeting, the mantra, the week, your minute, your goals (and the
+  backup-plan row when it's due). Nothing is repeated on the same screen.
 
 ## Point of view (the one idea)
 

@@ -6,7 +6,6 @@ import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
 import { CheckIcon } from './icons';
 import { BlobBlock } from './blob';
-import { type PatternKind } from './pattern';
 import { fieldStyle, tap } from './ui';
 
 /**
@@ -102,16 +101,20 @@ export function MantraPicker({ area, value, onChange }: { area?: AreaId; value: 
   );
 }
 
-const GOAL_PATTERNS: PatternKind[] = ['rings', 'waves', 'hatch', 'stars'];
+/** A goal's colour comes from its area, so the same kind of goal always looks the same. */
+const AREA_COLOR: Partial<Record<AreaId, string>> = {
+  confidence: okio.role.you, selflove: okio.role.you, love: okio.role.close, friends: okio.role.close,
+  money: okio.role.act, career: okio.role.act, study: okio.role.act, body: okio.role.manifest, calm: okio.role.manifest, creative: okio.role.manifest,
+};
 
 /** A goal as a bold colour block: area, your words, and the days you worked on it as a big number. */
 export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { goal: Goal; days: number; onPress?: () => void; compact?: boolean; style?: ViewStyle; index?: number }) {
   const done = !!goal.achievedAt;
-  const bg = done ? colors.ink : okio.blocks[index % okio.blocks.length];
+  const bg = done ? colors.ink : AREA_COLOR[goal.area] ?? okio.role.you;
   const fg = done ? colors.white : colors.ink;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
-     <BlobBlock color={bg} pattern={GOAL_PATTERNS[index % GOAL_PATTERNS.length]} light={done} seed={index * 2 + 1} style={compact ? [styles.goal, styles.goalCompact] : styles.goal}>
+     <BlobBlock color={bg} seed={index * 2 + 1} style={compact ? [styles.goal, styles.goalCompact] : styles.goal}>
       <View style={styles.goalTop}>
         <Text style={[styles.area, { color: fg }]}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : null}
@@ -140,7 +143,7 @@ const styles = StyleSheet.create({
   segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
   add: { height: 56, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.ink, justifyContent: 'center' },
   addText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
-  goal: { padding: 20, gap: 8, minHeight: 176 },
+  goal: { padding: 24, gap: 8, minHeight: 184 },
   goalCompact: { width: 220, minHeight: 176 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   area: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', opacity: 0.7 },

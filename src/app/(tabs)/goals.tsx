@@ -80,7 +80,7 @@ export default function Goals() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
   h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
   mantra: { padding: 24, gap: 4 },

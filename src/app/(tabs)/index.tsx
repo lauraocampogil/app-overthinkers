@@ -19,6 +19,8 @@ import { isPro, useOkio } from '@/store/okio';
 import { colors, fonts, fs, gutter, motion, okio, radius, type } from '@/theme';
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Each ritual keeps its colour everywhere: manifest = lilac, move = sky, close = pink. */
+const SLOT_COLOR: Record<Slot, string> = { morning: okio.role.manifest, midday: okio.role.act, evening: okio.role.close };
 
 /**
  * Today, built like the best wellness apps: a light grey canvas, one bold violet block for the mantra
@@ -106,10 +108,6 @@ export default function Today() {
           <View style={{ flex: 1, gap: 8 }}>
             <Text style={type.muted}>{hi.title.split(',')[0]},</Text>
             <Text style={styles.name}>{s.name || 'you'}</Text>
-            <View style={styles.streak} accessibilityLabel={`${st} days in a row`}>
-              <FlameIcon size={14} color={colors.ink} />
-              <Text style={styles.streakText}>{st} {st === 1 ? 'day' : 'days'}</Text>
-            </View>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`Your mantra: ${s.mantra}. Tap to hear it.`} onPress={() => { tap(); Speech.stop(); Speech.speak(s.mantra, { rate: 0.85 }); }}>
             <Mascot seed={m.seed} size={136} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
@@ -134,7 +132,7 @@ export default function Today() {
             <View key={d.label} style={[styles.day, d.today && styles.dayToday]}>
               <Text style={[styles.dayLabel, d.today && { color: colors.white }]}>{d.label}</Text>
               <Text style={[styles.dayNum, d.today && { color: colors.white }]}>{d.num}</Text>
-              <View style={[styles.dayDot, d.done && { backgroundColor: d.today ? okio.lilac : okio.violet }]} />
+              <View style={[styles.dayDot, d.done && { backgroundColor: d.today ? colors.white : colors.ink }]} />
             </View>
           ))}
         </View>
@@ -154,7 +152,7 @@ export default function Today() {
           <Text style={styles.section}>{featured ? 'Your minute' : 'All done today'}</Text>
           {featured ? (
             <Pressable accessibilityRole="button" onPress={() => openSlot(featured)}>
-             <BlobBlock color={okio.sky} pattern="waves" seed={7} style={styles.minute}>
+             <BlobBlock color={SLOT_COLOR[featured]} seed={7} style={styles.minute}>
               <View style={styles.chips}>
                 <Text style={styles.chip}>{SLOT_TIME[featured]}</Text>
                 <Text style={styles.chip}>1 min</Text>
@@ -177,7 +175,7 @@ export default function Today() {
              </BlobBlock>
             </Pressable>
           ) : (
-            <BlobBlock color={okio.pink} pattern="stars" seed={5} style={styles.minute}>
+            <BlobBlock color={okio.role.close} seed={5} style={styles.minute}>
               <Text style={styles.minuteTitle}>Okio is glowing.</Text>
               <Text style={styles.minuteSub}>You did all three. See you tomorrow.</Text>
             </BlobBlock>
@@ -232,14 +230,6 @@ export default function Today() {
           </Pressable>
         ) : null}
 
-        {/* Affirmation */}
-        <Pressable accessibilityRole="button" accessibilityLabel={`Today's affirmation: ${affirmation}. Tap to hear it.`} onPress={() => { tap(); Speech.stop(); Speech.speak(affirmation, { rate: 0.9 }); }} style={styles.aff}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={type.overline}>Today’s affirmation</Text>
-            <Text style={styles.affText}>“{affirmation}”</Text>
-          </View>
-          <View style={styles.sound}><SoundIcon size={18} /></View>
-        </Pressable>
       </ScrollView>
 
       {toast ? (
@@ -256,12 +246,12 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: -8 },
   name: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: -8 },
   streak: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.card },
   streakText: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink },
-  hero: { padding: 24, minHeight: 200 },
+  hero: { padding: 28, minHeight: 200 },
   heroLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.ink, opacity: 0.6 },
   mantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 8, marginBottom: 24 },
   notePill: { marginTop: 'auto', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 12, height: 44, paddingLeft: 16, paddingRight: 4, borderRadius: radius.pill, backgroundColor: colors.white, maxWidth: '100%' },
@@ -276,7 +266,7 @@ const styles = StyleSheet.create({
   section: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
-  minute: { padding: 20, gap: 8 },
+  minute: { padding: 24, gap: 8 },
   chips: { flexDirection: 'row', gap: 6 },
   chip: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink, backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
   minuteTitle: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },
