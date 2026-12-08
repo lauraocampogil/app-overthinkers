@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';
+import { starCount } from '@/lib/ritual';
+import { useOkio } from '@/store/okio';
 import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal } from '@/data/manifest';
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
@@ -113,6 +115,7 @@ const AREA_COLOR: Partial<Record<AreaId, string>> = {
 /** A goal as a bold colour block: area, your words, and your affirmation for it. */
 export function GoalCard({ goal, onPress, compact, style, index = 0 }: { goal: Goal; onPress?: () => void; compact?: boolean; style?: ViewStyle; index?: number }) {
   const t = useT();
+  const stars = useOkio((s) => starCount(s.entries, goal.id));
   const done = !!goal.achievedAt;
   const bg = done ? colors.ink : AREA_COLOR[goal.area] ?? okio.role.you;
   const fg = done ? colors.white : colors.ink;
@@ -125,6 +128,7 @@ export function GoalCard({ goal, onPress, compact, style, index = 0 }: { goal: G
       </View>
       <Text style={[styles.goalText, { color: fg }, compact && { fontSize: fs.body, lineHeight: 22 }]} numberOfLines={compact ? 3 : 2}>{goal.text}</Text>
       {goal.affirmations[0] ? <Text style={[styles.goalAff, { color: fg }]} numberOfLines={2}>“{goal.affirmations[0]}”</Text> : null}
+      <Text style={[styles.goalStars, { color: fg }]}>✦ {t('goal.stars', { n: stars })}</Text>
      </BlobBlock>
     </Pressable>
   );
@@ -150,5 +154,6 @@ const styles = StyleSheet.create({
   area: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', opacity: 0.7 },
   achieved: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.ink, backgroundColor: okio.lilac, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   goalText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5 },
+  goalStars: { fontFamily: fonts.semibold, fontSize: fs.caption, opacity: 0.8 },
   goalAff: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 21, opacity: 0.75, marginTop: 'auto' },
 });

@@ -18,6 +18,8 @@ export type Page = {
   /** Evening: everything left for tomorrow, specific, so the head can rest. */
   tomorrow?: string;
   good?: string;
+  /** Morning: your goal pictured as already done, in one sentence (it becomes a star). */
+  manifest?: { goalId?: string; text: string };
   at?: string;
 };
 
@@ -36,7 +38,7 @@ export type Worry = { id: string; text: string; keptOn: string; askOn: string; o
 const filled = (s?: string) => !!s && s.trim().length > 0;
 
 /** A page counts once you named a feeling or wrote anything. */
-export const pageDone = (p?: Page) => !!p && (!!p.feeling || !!p.thoughts?.length || filled(p.tomorrow) || filled(p.good) || filled(p.step?.text));
+export const pageDone = (p?: Page) => !!p && (!!p.feeling || !!p.thoughts?.length || filled(p.tomorrow) || filled(p.good) || filled(p.step?.text) || filled(p.manifest?.text));
 export const journalDone = (e: Entry, when?: JournalWhen) => (when ? pageDone(e.journal?.[when]) : pageDone(e.journal?.morning) || pageDone(e.journal?.evening));
 
 /** One page is enough for the day to count. Older rituals still count for old days. */
@@ -104,3 +106,17 @@ export function okioLevel(points: number) {
 
 /** Morning until 15:00, evening after: which page fits the clock. */
 export const pageForNow = (hour: number): JournalWhen => (hour < 15 ? 'morning' : 'evening');
+
+/** Stars in Okio's sky: one per good thing and one per goal pictured as done. Per goal when given. */
+export function starCount(entries: Record<string, Entry>, goalId?: string) {
+  let n = 0;
+  for (const e of Object.values(entries)) {
+    for (const p of [e.journal?.morning, e.journal?.evening]) {
+      if (!p) continue;
+      if (p.manifest?.text && (!goalId || p.manifest.goalId === goalId)) n++;
+      if (!goalId && p.good?.trim()) n++;
+    }
+    if (goalId && e.morning?.goalId === goalId && e.morning.text) n++;
+  }
+  return n;
+}

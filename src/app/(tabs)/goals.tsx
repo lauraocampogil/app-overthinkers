@@ -7,7 +7,7 @@ import { BlobBlock } from '@/components/blob';
 import { PlusIcon } from '@/components/icons';
 import { tap } from '@/components/ui';
 import { useT } from '@/i18n';
-import { activeGoals, FREE_GOALS } from '@/data/manifest';
+import { activeGoals, FREE_GOALS, suggestAffirmations } from '@/data/manifest';
 import { isPro, useOkio } from '@/store/okio';
 import { colors, fonts, fs, gutter, okio, radius, type } from '@/theme';
 
@@ -28,7 +28,7 @@ export default function Goals() {
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
           <Text style={styles.h1}>{t('goals.title')}</Text>
-          <Text style={type.muted}>{t('goals.sub')}</Text>
+          <Text style={type.muted}>{t('goals.sky')}</Text>
         </View>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
           <BlobBlock color={colors.ink} pattern="stars" light seed={4} style={styles.mantra}>
@@ -54,6 +54,23 @@ export default function Goals() {
         </View>
 
 
+        {s.wishes.length ? (
+          <View style={{ gap: 10 }}>
+            <Text style={styles.h2}>{t('goals.wishes')}</Text>
+            {s.wishes.map((w) => (
+              <View key={w.id} style={styles.wish}>
+                <Text style={[type.bodyStrong, { flex: 1 }]}>{w.text}</Text>
+                <Pressable accessibilityRole="button" onPress={() => {
+                  tap();
+                  if (active.length >= FREE_GOALS && !isPro(s.plan)) return router.push({ pathname: '/paywall', params: { from: 'goals' } });
+                  s.addGoal({ area: 'selflove', text: w.text, affirmations: [suggestAffirmations('selflove', s.bold)[0]] });
+                  s.removeWish(w.id);
+                }} style={styles.wishBtn}><Text style={styles.wishBtnText}>{t('goals.makeGoal')}</Text></Pressable>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
         {achieved.length ? (
           <View style={{ gap: 12 }}>
             <Text style={styles.h2}>{t('goals.achieved')}</Text>
@@ -75,6 +92,9 @@ const styles = StyleSheet.create({
   mantra: { padding: 24, gap: 4 },
   mantraText: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.white },
   empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.card },
+  wish: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: okio.lilac, borderRadius: radius.lg, padding: 16 },
+  wishBtn: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 14, height: 36, justifyContent: 'center' },
+  wishBtnText: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.white },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.pill, backgroundColor: colors.card },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
 });

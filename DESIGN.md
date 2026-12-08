@@ -178,3 +178,19 @@ Everything happens by talking to Okio:
   guesses worry / step / wish in EN, ES, FR, NL; you confirm with one tap or change it), sets your
   step and when, keeps the worries, asks days later if they happened, holds tomorrow's list, and
   breathes with you before closing the page.
+
+## Okio's room (decided 8 Dec, v5) — replaces the chat
+
+A chat thread looked like ChatGPT. Okio is a character, not a chatbot:
+- **Room** (`components/scene.tsx`): one solid colour that follows the day (sky → lilac → violet) with
+  Okio's stars. Okio stands in the middle and says **one line, like a subtitle**: no history, no bubbles.
+- **You answer by touching things**: feeling pebbles; thoughts become **clouds**; Okio sorts each one
+  toward **its pocket** (worries it keeps), **Today** (your step) or **your goals** (wishes), its guess
+  outlined; Okio gulps when it pockets a worry.
+- **Manifest** (morning): your goal and affirmation; write it as if it happened → **a star** in Okio's sky
+  (counts on the goal card).
+- **Evening**: Okio pulls a kept worry from its pocket; "didn't happen" gets a **stamp** and a pebble in
+  the **proof jar**; tomorrow's things become **paper slips** Okio holds; a good thing becomes a star.
+- **Okio breathes**: it grows (4 s) and shrinks (6 s) three times, you breathe with it.
+- **Journal** = Okio's collection (proof jar + sky). **Goals** = Okio's sky (stars per goal, wishes Okio
+  caught → one tap to make them goals). **Today** = the room, one line from Okio, one button.

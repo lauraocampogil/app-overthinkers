@@ -18,6 +18,8 @@ type State = {
   lang: Lang | null;
   /** Worries Okio keeps (postponed), and whether they happened when Okio asked later. */
   worries: Worry[];
+  /** Things you said you want while emptying your head: one tap turns them into goals. */
+  wishes: { id: string; text: string; on: string }[];
   name: string;
   /** Under 18: safer wording, no AI on the journal. */
   minor: boolean;
@@ -64,6 +66,8 @@ type Actions = {
   setJournalTime: (t: 'morning' | 'evening' | 'both') => void;
   setLang: (l: Lang | null) => void;
   keepWorries: (texts: string[]) => void;
+  addWishes: (texts: string[]) => void;
+  removeWish: (id: string) => void;
   answerWorry: (id: string, outcome: WorryOutcome) => void;
   setReminders: (r: Reminders) => void;
   setAvatar: (uri: string | null) => void;
@@ -87,6 +91,7 @@ const initial: State = {
   onboarded: false,
   lang: null,
   worries: [],
+  wishes: [],
   name: '',
   minor: false,
   avatar: null,
@@ -145,6 +150,8 @@ export const useOkio = create<State & Actions>()(
       setLang: (lang) => set({ lang }),
       // Okio asks again in 3 days: long enough for most worries to resolve (LaFreniere & Newman's worry outcome journal).
       keepWorries: (texts) => set((s) => ({ worries: [...s.worries, ...texts.map((text) => ({ id: newId(), text, keptOn: todayIso(), askOn: addDays(todayIso(), 3) }))] })),
+      addWishes: (texts) => set((s) => ({ wishes: [...s.wishes, ...texts.map((text) => ({ id: newId(), text, on: todayIso() }))] })),
+      removeWish: (id) => set((s) => ({ wishes: s.wishes.filter((w) => w.id !== id) })),
       answerWorry: (id, outcome) => set((s) => ({ worries: s.worries.map((w) => (w.id === id ? { ...w, outcome, answeredOn: todayIso() } : w)) })),
       setReminders: (reminders) => set({ reminders }),
       setAvatar: (avatar) => set({ avatar }),

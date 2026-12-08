@@ -1,254 +1,363 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Bubble, Chips, Composer, Typing, type Msg } from '@/components/chat';
-import { Mascot } from '@/components/Mascot';
-import { BreathButton } from '@/components/ritual';
-import { PrimaryButton, soft, success } from '@/components/ui';
+import { Composer } from '@/components/chat';
+import { Cloud, DestIcon, Jar, OkioBody, Room, roomColor, Slip, Stamp, Stars, Subtitle } from '@/components/scene';
+import { PrimaryButton, soft, success, tap } from '@/components/ui';
 import { FEELINGS } from '@/data/feelings';
 import { goalOfDay, moveFor } from '@/data/manifest';
 import { useT, type Key } from '@/i18n';
 import { addDays, hhmm, parse, todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
-import { cycleDay, dueWorries, worryStats, type JournalWhen, type Thought, type ThoughtKind } from '@/lib/ritual';
+import { cycleDay, dueWorries, starCount, worryStats, type JournalWhen, type Thought, type ThoughtKind } from '@/lib/ritual';
 import { guessKind } from '@/lib/think';
 import { useOkio } from '@/store/okio';
 import { colors, fonts, fs, gutter, okio, radius } from '@/theme';
 
-type Chip = { key: string; label: string; strong?: boolean; color?: string };
-type Input =
-  | { kind: 'chips'; items: Chip[] }
-  | { kind: 'composer'; chips?: Chip[]; placeholder?: string }
-  | { kind: 'breath' }
-  | { kind: 'end'; locked: boolean }
-  | null;
-
-const KIND_COLOR: Record<ThoughtKind, string> = { act: okio.role.act, let: okio.role.close, want: okio.role.manifest };
-const KIND_LABEL: Record<ThoughtKind, Key> = { act: 'sort.act', let: 'sort.let', want: 'sort.want' };
+type Step = 'feel' | 'dump' | 'sort' | 'step' | 'when' | 'manifest' | 'check' | 'tomorrow' | 'good' | 'breathe' | 'close';
 const WHENS: Key[] = ['when.morning', 'when.lunch', 'when.afternoon', 'when.evening'];
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const KIND_COLOR: Record<ThoughtKind, string> = { let: okio.pink, act: okio.sky, want: okio.lilac };
+const HAPPY = ['calm', 'hopeful', 'happy', 'okay'];
 
 /**
- * Your page is a conversation with Okio. Okio asks, listens, answers and does the sorting itself:
- * it guesses whether each thought is a worry to keep, a step you can take or something you want, and
- * you only confirm or change it. The steps follow the research (see DESIGN.md): name the feeling, empty
- * your head, one step and when, worries kept and checked later, tomorrow's list at night, three breaths.
+ * Your page, in Okio's room. Okio stands in the middle and says one thing at a time; you answer by
+ * touching things. Thoughts become clouds that Okio sorts into its pocket (worries it keeps), today's
+ * card (your step) or your goals (wishes); you picture a goal done and it becomes a star. At night Okio
+ * pulls the kept worries out of its pocket: the ones that didn't happen get a stamp and go into the
+ * proof jar; tomorrow's things become paper slips Okio holds. Okio breathes with you to close.
  */
-export default function PageChat() {
+export default function PageScene() {
   const t = useT();
   const { when: raw } = useLocalSearchParams<{ when: string }>();
   const when: JournalWhen = raw === 'morning' ? 'morning' : 'evening';
   const s = useOkio();
   const m = useMascot();
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [typing, setTyping] = useState(false);
-  const [input, setInput] = useState<Input>(null);
+  const today = todayIso();
+  const day = cycleDay(s.cycleStart, today);
+  const goal = goalOfDay(s.goals, day);
+  const due = useMemo(() => dueWorries(s.worries, today), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const bg = useMemo(() => roomColor(), []);
+
+  const [step, setStep] = useState<Step>('feel');
+  const [line, setLine] = useState<string | null>(null);
+  const [feeling, setFeeling] = useState<string>();
+  const [thoughts, setThoughts] = useState<Thought[]>([]);
+  const [at, setAt] = useState(0);
+  const [stepText, setStepText] = useState<string>();
+  const [own, setOwn] = useState('');
+  const [whenKey, setWhenKey] = useState<string>();
+  const [manifest, setManifest] = useState('');
+  const [checkAt, setCheckAt] = useState(0);
+  const [stamped, setStamped] = useState(false);
+  const [jar, setJar] = useState(worryStats(s.worries).didnt);
+  const [slips, setSlips] = useState<string[]>([]);
+  const [good, setGood] = useState('');
+  const [stars, setStars] = useState(0);
+  const [gulp, setGulp] = useState(0);
   const [breaths, setBreaths] = useState(0);
-  const resolver = useRef<((v: string) => void) | null>(null);
-  const alive = useRef(true);
-  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const id = useRef(0);
+  const [locked, setLocked] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
 
-  const push = (from: Msg['from'], text: string) => setMsgs((x) => [...x, { id: ++id.current, from, text }]);
-  /** Okio speaks: a short "typing" pause sized to the message, a soft haptic, then the bubble. */
-  const say = async (...lines: string[]) => {
-    for (const line of lines) {
-      if (!alive.current) return;
-      setTyping(true);
-      await wait(Math.min(1500, 550 + line.length * 12));
-      if (!alive.current) return;
-      setTyping(false);
-      push('okio', line);
-      soft();
-      await wait(250);
-    }
-  };
-  const ask = (i: Input) =>
-    new Promise<string>((resolve) => {
-      resolver.current = resolve;
-      setInput(i);
+  /** Okio says something for a moment, then the scene moves on. */
+  const react = (text: string, next: () => void, ms = 2200) => {
+    soft();
+    setLine(text);
+    later(ms, () => {
+      setLine(null);
+      next();
     });
-  const answer = (v: string) => {
-    const r = resolver.current;
-    resolver.current = null;
-    setInput(null);
-    r?.(v);
+  };
+  const go = (next: Step) => {
+    soft();
+    setStep(next);
   };
 
-  useEffect(() => {
-    alive.current = true;
-    void run();
-    return () => {
-      alive.current = false;
+  const afterFeel = () => go(when === 'morning' ? 'dump' : due.length ? 'check' : 'tomorrow');
+  const afterSort = (list: Thought[]) => {
+    const lets = list.filter((x) => x.kind === 'let').map((x) => x.text);
+    const wants = list.filter((x) => x.kind === 'want').map((x) => x.text);
+    if (lets.length) useOkio.getState().keepWorries(lets);
+    if (wants.length) useOkio.getState().addWishes(wants);
+    if (!lets.length) return go('step');
+    const dayName = parse(addDays(today, 3)).toLocaleDateString(t.locale, { weekday: 'long' });
+    react(lets.length === 1 ? t('chat.kept1', { day: dayName }) : t('chat.kept', { n: lets.length, day: dayName }), () => go('step'), 3200);
+  };
+  const afterStep = () => go(goal ? 'manifest' : 'breathe');
+
+  const finish = () => {
+    const page = {
+      feeling,
+      thoughts: thoughts.length ? thoughts : undefined,
+      step: when === 'morning' && stepText ? { text: stepText, when: whenKey } : undefined,
+      manifest: manifest.trim() ? { goalId: goal?.id, text: manifest.trim() } : undefined,
+      tomorrow: slips.length ? slips.join('\n') : undefined,
+      good: good.trim() || undefined,
+      at: hhmm(),
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    const id = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
-    return () => clearTimeout(id);
-  }, [msgs, typing, input]);
-
-  async function run() {
-    const st = useOkio.getState();
-    const today = todayIso();
-    const name = st.name;
-    const goal = goalOfDay(st.goals, cycleDay(st.cycleStart, today));
-    const page: Record<string, unknown> = {};
-
-    // 1. Name the feeling.
-    await say(t(when === 'morning' ? 'chat.hiMorning' : 'chat.hiEvening', { name }));
-    const f = await ask({ kind: 'chips', items: FEELINGS.map((x) => ({ key: x.id, label: t(x.key), color: x.color })) });
-    push('me', t(FEELINGS.find((x) => x.id === f)!.key));
-    page.feeling = f;
-    await say(t(`okio.feel.${f}` as Key));
-
-    if (when === 'morning') {
-      // 2. Empty your head, one message per thought.
-      await say(t('chat.dump'));
-      const thoughts: Thought[] = [];
-      for (;;) {
-        const v = await ask({ kind: 'composer', chips: [{ key: '__done', label: thoughts.length ? t('chip.thatsAll') : t('chip.nothing'), strong: thoughts.length > 0 }] });
-        if (v === '__done') break;
-        push('me', v);
-        thoughts.push({ text: v });
-        if (thoughts.length === 1) await say(t('chat.dumpMore'));
-      }
-
-      // 3. Okio sorts each thought itself; you confirm or change it.
-      if (thoughts.length) await say(t('chat.sortIntro'));
-      for (const th of thoughts) {
-        const guess = guessKind(th.text);
-        await say(t(`chat.sort.${guess}` as Key, { x: th.text }));
-        const others = (['let', 'act', 'want'] as ThoughtKind[]).filter((k) => k !== guess);
-        const k = await ask({
-          kind: 'chips',
-          items: [{ key: guess, label: t(`chip.yes.${guess}` as Key), strong: true, color: KIND_COLOR[guess] }, ...others.map((o) => ({ key: o, label: t(KIND_LABEL[o]) }))],
-        });
-        th.kind = k as ThoughtKind;
-        push('me', k === guess ? t(`chip.yes.${guess}` as Key) : t(KIND_LABEL[k as ThoughtKind]));
-      }
-      page.thoughts = thoughts.length ? thoughts : undefined;
-
-      // 4. One step, and when.
-      const acts = thoughts.filter((x) => x.kind === 'act').map((x) => x.text);
-      const suggestion = moveFor(goal, cycleDay(st.cycleStart, today));
-      await say(acts.length ? t('chat.stepPick') : t('chat.stepNone'));
-      const options = [...new Set([...acts, ...(acts.length ? [] : [suggestion])])].slice(0, 4);
-      let step = await ask({ kind: 'chips', items: [...options.map((o) => ({ key: o, label: o })), { key: '__own', label: t('page.stepOwn') }] });
-      if (step === '__own') {
-        await say(t('chat.stepOwn'));
-        step = await ask({ kind: 'composer', placeholder: t('page.stepOwnPh') });
-      }
-      push('me', step);
-      await say(t('chat.when'));
-      const w = await ask({ kind: 'chips', items: WHENS.map((k) => ({ key: k, label: t(k) })) });
-      push('me', t(w as Key));
-      page.step = { text: step, when: w };
-      await say(t('chat.stepSet'));
-
-      // 5. Okio keeps the worries; what you want stays in sight.
-      const lets = thoughts.filter((x) => x.kind === 'let').map((x) => x.text);
-      if (lets.length) {
-        useOkio.getState().keepWorries(lets);
-        const day = parse(addDays(today, 3)).toLocaleDateString(t.locale, { weekday: 'long' });
-        await say(lets.length === 1 ? t('chat.kept1', { day }) : t('chat.kept', { n: lets.length, day }));
-      }
-      if (thoughts.some((x) => x.kind === 'want')) await say(t('chat.want'));
-    } else {
-      // 2. Did the worries Okio kept happen?
-      const due = dueWorries(st.worries, today);
-      for (const wr of due) {
-        await say(t('chat.check', { date: parse(wr.keptOn).toLocaleDateString(t.locale, { weekday: 'long' }), x: wr.text }));
-        const o = await ask({ kind: 'chips', items: (['no', 'better', 'yes'] as const).map((k) => ({ key: k, label: t(`check.${k}`) })) });
-        push('me', t(`check.${o}` as Key));
-        useOkio.getState().answerWorry(wr.id, o as 'no' | 'better' | 'yes');
-        await say(t(`okio.check.${o}` as Key));
-      }
-      if (due.length) {
-        const ws = worryStats(useOkio.getState().worries);
-        await say(t('chat.checkTotal', { didnt: ws.didnt, checked: ws.checked }));
-      }
-
-      // 3. Tomorrow's list, so the head can rest (Scullin 2018).
-      await say(t('chat.tomorrow'));
-      const items: string[] = [];
-      for (;;) {
-        const v = await ask({ kind: 'composer', chips: [{ key: '__done', label: items.length ? t('chip.thatsAll') : t('chip.nothing'), strong: items.length > 0 }] });
-        if (v === '__done') break;
-        push('me', v);
-        items.push(v);
-      }
-      if (items.length) {
-        page.tomorrow = items.join('\n');
-        await say(items.length === 1 ? t('chat.tomorrowDone1') : t('chat.tomorrowDone', { n: items.length }));
-      }
-
-      // 4. One good thing.
-      await say(t('chat.good'));
-      const g = await ask({ kind: 'composer', chips: [{ key: '__skip', label: t('common.skip') }] });
-      if (g !== '__skip') {
-        push('me', g);
-        page.good = g;
-        await say(t('okio.good'));
-      }
-    }
-
-    // Last: three breaths with your mantra, then Okio closes the page.
-    await say(st.mantra ? t('chat.breatheMantra', { mantra: st.mantra }) : t('chat.breathe'));
-    await ask({ kind: 'breath' });
-    const locked = useOkio.getState().write((x) => ({ ...x, journal: { ...x.journal, [when]: { ...x.journal?.[when], ...page, at: hhmm() } } }));
+    const l = useOkio.getState().write((x) => ({ ...x, journal: { ...x.journal, [when]: { ...x.journal?.[when], ...page } } }));
+    setLocked(l);
     success();
-    await say(t(when === 'morning' ? 'chat.closeMorning' : 'chat.closeEvening'));
-    setInput({ kind: 'end', locked });
-  }
+    go('close');
+  };
+
+  // Breathing: Okio grows for 4 s, shrinks for 6 s; three times, then the page closes.
+  useEffect(() => {
+    if (step !== 'breathe') return;
+    setBreaths(0);
+    const id = setInterval(() => setBreaths((n) => n + 1), 10000);
+    return () => clearInterval(id);
+  }, [step]);
+  useEffect(() => {
+    if (step === 'breathe' && breaths >= 3) finish();
+  }, [breaths]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const guess = thoughts[at] ? guessKind(thoughts[at].text) : 'let';
+  const sortOne = (k: ThoughtKind) => {
+    tap();
+    if (k === 'let') setGulp((g) => g + 1);
+    const list = thoughts.map((x, i) => (i === at ? { ...x, kind: k } : x));
+    setThoughts(list);
+    if (at + 1 < list.length) setAt(at + 1);
+    else afterSort(list);
+  };
+
+  const answerWorry = (o: 'no' | 'better' | 'yes') => {
+    const w = due[checkAt];
+    useOkio.getState().answerWorry(w.id, o);
+    if (o !== 'yes') {
+      success();
+      setStamped(true);
+      setJar((n) => n + 1);
+    } else soft();
+    later(o === 'yes' ? 300 : 1300, () => {
+      setStamped(false);
+      react(t(`okio.check.${o}` as Key), () => {
+        if (checkAt + 1 < due.length) setCheckAt(checkAt + 1);
+        else go('tomorrow');
+      }, 2000);
+    });
+  };
+
+  const acts = thoughts.filter((x) => x.kind === 'act').map((x) => x.text);
+  const options = [...new Set(acts.length ? acts : [moveFor(goal, day)])].slice(0, 4);
+  // What Okio says on each step (unless it is reacting to something).
+  const say: Record<Step, [string, string?]> = {
+    feel: [t(when === 'morning' ? 'chat.hiMorning' : 'chat.hiEvening', { name: s.name })],
+    dump: [t('scene.dump'), t('page.dumpTip')],
+    sort: [t(`guess.${guess}` as Key), t('guess.tap')],
+    step: [acts.length ? t('chat.stepPick') : t('chat.stepNone')],
+    when: [t('chat.when')],
+    manifest: [t('scene.manifest'), goal?.text],
+    check: [t('scene.pull', { date: due[checkAt] ? parse(due[checkAt].keptOn).toLocaleDateString(t.locale, { weekday: 'long' }) : '' })],
+    tomorrow: [t('chat.tomorrow')],
+    good: [t('chat.good')],
+    breathe: [t('scene.breathe'), s.mantra ? `“${s.mantra}”` : undefined],
+    close: [t(when === 'morning' ? 'chat.closeMorning' : 'chat.closeEvening')],
+  };
+  const mood = step === 'close' || stamped || (feeling && HAPPY.includes(feeling)) ? 'happy' : feeling === 'tired' ? 'tired' : 'calm';
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <View style={styles.head}>
-        <Mascot seed={m.seed} size={44} mood={typing ? 'happy' : 'calm'} color={Math.max(0.5, m.color)} bond={m.bond} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>Okio</Text>
-          <Text style={styles.sub}>{typing ? t('chat.typing') : t(when === 'morning' ? 'page.morning' : 'page.evening')}</Text>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.close}>{t('common.close')}</Text>
-        </Pressable>
-      </View>
+    <Room color={bg} style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <View style={styles.top}>
+            <Text style={styles.label}>{t(when === 'morning' ? 'page.morning' : 'page.evening')}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}><Text style={styles.close}>{t('common.close')}</Text></Pressable>
+          </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={0}>
-        <ScrollView ref={scroll} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {msgs.map((x) => <Bubble key={x.id} m={x} />)}
-          {typing ? <Typing /> : null}
-          {input?.kind === 'chips' ? <Chips items={input.items} onPick={answer} /> : null}
-          {input?.kind === 'composer' && input.chips ? <Chips items={input.chips} onPick={answer} /> : null}
-          {input?.kind === 'breath' ? (
-            <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-              <BreathButton count={breaths} need={3} onBreath={() => setBreaths((n) => { if (n + 1 >= 3) setTimeout(() => answer('done'), 500); return n + 1; })} />
-              <Pressable onPress={() => answer('skip')} hitSlop={8}><Text style={styles.skip}>{t('common.skip')}</Text></Pressable>
+          {/* The room: what floats around Okio, Okio, and what it says. */}
+          <View style={styles.stage}>
+            <View style={styles.float} pointerEvents="none">
+              {step === 'dump' ? thoughts.map((x, i) => <Cloud key={`${i}${x.text}`} text={x.text} i={i} />) : null}
+              {step === 'sort' && thoughts[at] ? <Cloud key={`a${at}`} text={thoughts[at].text} i={0} active /> : null}
+              {step === 'sort' ? <Text style={styles.left}>{t('page.sortCount', { i: at + 1, n: thoughts.length })}</Text> : null}
+              {step === 'tomorrow' ? <View style={styles.slips}>{slips.map((x, i) => <Slip key={`${i}${x}`} text={x} i={i} />)}</View> : null}
+              {stars > 0 && (step === 'breathe' || step === 'close' || line) ? (
+                <Animated.View entering={FadeIn.duration(600)}><Stars n={stars + starCount(s.entries)} width={300} height={90} /></Animated.View>
+              ) : null}
+              {step === 'check' ? (
+                <View style={styles.jarRow}><Jar n={jar} size={64} /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
+              ) : null}
             </View>
-          ) : null}
-        </ScrollView>
+            <OkioBody seed={m.seed} size={step === 'breathe' ? 210 : 170} mood={mood} color={Math.max(0.55, m.color)} bond={m.bond} breathing={step === 'breathe'} eat={gulp} />
+            <View style={styles.subtitle}>
+              {line ? <Subtitle text={line} /> : <Subtitle text={say[step][0]} sub={say[step][1]} />}
+              {step === 'breathe' ? <Text style={styles.count}>{t('scene.breathCount', { n: Math.min(3, breaths + 1) })}</Text> : null}
+            </View>
+          </View>
 
-        <View style={styles.foot}>
-          {input?.kind === 'composer' ? <Composer onSend={answer} placeholder={input.placeholder} /> : null}
-          {input?.kind === 'end' ? (
-            <PrimaryButton label={t('cel.back')} onPress={() => (input.locked ? router.replace('/celebrate') : router.back())} />
+          {/* What you can touch. */}
+          {!line ? (
+            <Animated.View key={`${step}${at}${checkAt}`} entering={FadeInUp.duration(400)} exiting={FadeOut.duration(150)} style={styles.sheet}>
+              <ScrollView contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                {step === 'feel' ? (
+                  <View style={styles.wrap}>
+                    {FEELINGS.map((f) => (
+                      <Pressable key={f.id} accessibilityRole="button" onPress={() => { tap(); setFeeling(f.id); react(t(`okio.feel.${f.id}` as Key), afterFeel); }} style={({ pressed }) => [styles.pebble, { backgroundColor: f.color }, pressed && { transform: [{ scale: 0.95 }] }]}>
+                        <Text style={styles.pebbleText}>{t(f.key)}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+
+                {step === 'dump' ? (
+                  <>
+                    <Composer onSend={(v) => { soft(); setThoughts((x) => [...x, { text: v }]); }} placeholder={t('page.dumpPh').split('\n')[0]} />
+                    <PrimaryButton
+                      variant={thoughts.length ? 'dark' : 'ghost'}
+                      label={thoughts.length ? t('chip.thatsAll') : t('chip.nothing')}
+                      onPress={() => {
+                        if (!thoughts.length) return go('step');
+                        setAt(0);
+                        go('sort');
+                      }}
+                    />
+                  </>
+                ) : null}
+
+                {step === 'sort' ? (
+                  <View style={styles.dests}>
+                    {(['let', 'act', 'want'] as ThoughtKind[]).map((k) => (
+                      <Pressable key={k} accessibilityRole="button" onPress={() => sortOne(k)} style={({ pressed }) => [styles.dest, { backgroundColor: KIND_COLOR[k] }, k === guess && styles.destGuess, pressed && { transform: [{ scale: 0.96 }] }]}>
+                        <DestIcon kind={k} />
+                        <Text style={styles.destText}>{t(`dest.${k}` as Key)}</Text>
+                        {k === guess ? <Text style={styles.destTag}>{t('guess.okio')}</Text> : null}
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+
+                {step === 'step' ? (
+                  <>
+                    {options.map((o) => <Choice key={o} label={o} on={stepText === o} onPress={() => { setStepText(o); setOwn(''); }} />)}
+                    <TextInput value={own} onChangeText={(v) => { setOwn(v); setStepText(v.trim() || undefined); }} placeholder={t('page.stepOwnPh')} placeholderTextColor={colors.faint} style={styles.input} />
+                    <PrimaryButton label={t('common.continue')} disabled={!stepText} onPress={() => go('when')} />
+                  </>
+                ) : null}
+
+                {step === 'when' ? (
+                  <>
+                    <View style={styles.today}><DestIcon kind="act" size={22} /><Text style={styles.todayText}>{stepText}</Text></View>
+                    <View style={styles.wrap}>
+                      {WHENS.map((k) => <Choice key={k} small label={t(k)} on={whenKey === k} onPress={() => { setWhenKey(k); react(t('chat.stepSet'), afterStep, 1800); }} />)}
+                    </View>
+                  </>
+                ) : null}
+
+                {step === 'manifest' && goal ? (
+                  <>
+                    {goal.affirmations[0] ? <Text style={styles.aff}>“{goal.affirmations[0]}”</Text> : null}
+                    <TextInput value={manifest} onChangeText={setManifest} placeholder={t('scene.manifestPh')} placeholderTextColor={colors.faint} style={[styles.input, { minHeight: 88, textAlignVertical: 'top' }]} multiline />
+                    <PrimaryButton
+                      variant={manifest.trim() ? 'dark' : 'ghost'}
+                      label={manifest.trim() ? t('scene.makeStar') : t('common.skip')}
+                      onPress={() => {
+                        if (!manifest.trim()) return go('breathe');
+                        success();
+                        setStars((n) => n + 1);
+                        react(t('scene.starManifest'), () => go('breathe'), 2400);
+                      }}
+                    />
+                  </>
+                ) : null}
+
+                {step === 'check' && due[checkAt] ? (
+                  <>
+                    <View style={styles.worryCard}>
+                      <Text style={styles.worryText}>{due[checkAt].text}</Text>
+                      {stamped ? <Stamp label={t('scene.stamp')} /> : null}
+                    </View>
+                    {!stamped ? (
+                      <View style={{ gap: 8 }}>
+                        {(['no', 'better', 'yes'] as const).map((o) => <Choice key={o} label={t(`check.${o}`)} on={false} onPress={() => answerWorry(o)} />)}
+                      </View>
+                    ) : null}
+                  </>
+                ) : null}
+
+                {step === 'tomorrow' ? (
+                  <>
+                    <Composer onSend={(v) => { soft(); setSlips((x) => [...x, v]); }} placeholder={t('page.tomorrowPh').split('\n')[0]} />
+                    <PrimaryButton
+                      variant={slips.length ? 'dark' : 'ghost'}
+                      label={slips.length ? t('chip.thatsAll') : t('chip.nothing')}
+                      onPress={() => {
+                        if (!slips.length) return go('good');
+                        react(slips.length === 1 ? t('chat.tomorrowDone1') : t('chat.tomorrowDone', { n: slips.length }), () => go('good'), 2600);
+                      }}
+                    />
+                  </>
+                ) : null}
+
+                {step === 'good' ? (
+                  <>
+                    <TextInput value={good} onChangeText={setGood} placeholder={t('page.goodPh')} placeholderTextColor={colors.faint} style={styles.input} />
+                    <PrimaryButton
+                      variant={good.trim() ? 'dark' : 'ghost'}
+                      label={good.trim() ? t('scene.makeStar') : t('common.skip')}
+                      onPress={() => {
+                        if (!good.trim()) return go('breathe');
+                        success();
+                        setStars((n) => n + 1);
+                        react(t('scene.star'), () => go('breathe'), 2000);
+                      }}
+                    />
+                  </>
+                ) : null}
+
+                {step === 'breathe' ? <PrimaryButton variant="ghost" label={t('common.skip')} onPress={finish} /> : null}
+                {step === 'close' ? <PrimaryButton label={t('cel.back')} onPress={() => (locked ? router.replace('/celebrate') : router.back())} /> : null}
+              </ScrollView>
+            </Animated.View>
           ) : null}
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Room>
+  );
+}
+
+function Choice({ label, on, onPress, small }: { label: string; on: boolean; onPress: () => void; small?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); onPress(); }} style={({ pressed }) => [styles.choice, small && styles.choiceSmall, on && styles.choiceOn, pressed && { transform: [{ scale: 0.98 }] }]}>
+      <Text style={[styles.choiceText, on && { color: colors.white }]}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: gutter, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  name: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
-  sub: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted },
-  close: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.muted },
-  thread: { paddingHorizontal: gutter, paddingTop: 20, paddingBottom: 24, gap: 10 },
-  skip: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.muted, textDecorationLine: 'underline' },
-  foot: { paddingHorizontal: 12, paddingBottom: 8, paddingTop: 4, borderRadius: radius.lg },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: gutter, paddingTop: 8 },
+  label: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.ink, opacity: 0.6 },
+  close: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.ink, opacity: 0.7 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: gutter, paddingBottom: 16, gap: 12 },
+  float: { position: 'absolute', top: 12, left: gutter, right: gutter, alignItems: 'center', gap: 10, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  left: { width: '100%', textAlign: 'center', fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink, opacity: 0.6 },
+  slips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  jarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  jarText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  subtitle: { minHeight: 90, justifyContent: 'center', alignItems: 'center', gap: 6 },
+  count: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink, opacity: 0.6 },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: gutter, paddingTop: 20, paddingBottom: 12, maxHeight: '52%' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  pebble: { paddingHorizontal: 20, height: 52, borderRadius: radius.pill, justifyContent: 'center' },
+  pebbleText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  dests: { flexDirection: 'row', gap: 8 },
+  dest: { flex: 1, borderRadius: radius.lg, paddingVertical: 18, paddingHorizontal: 8, alignItems: 'center', gap: 8, borderWidth: 2, borderColor: 'transparent' },
+  destGuess: { borderColor: colors.ink },
+  destText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textAlign: 'center' },
+  destTag: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  choice: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16 },
+  choiceSmall: { paddingVertical: 12, borderRadius: radius.pill },
+  choiceOn: { backgroundColor: colors.ink },
+  choiceText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 22, color: colors.ink },
+  input: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16, fontFamily: fonts.regular, fontSize: fs.body, color: colors.ink },
+  today: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: okio.sky, borderRadius: radius.lg, padding: 18 },
+  todayText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  aff: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink, textAlign: 'center', paddingHorizontal: 8 },
+  worryCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 24, minHeight: 90, justifyContent: 'center' },
+  worryText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, color: colors.ink },
 });
