@@ -4,8 +4,11 @@ import { addDays, daysBetween } from './dates';
 
 /** One day in the journal. */
 export type Entry = {
-  morning?: { text?: string; reps?: string[]; at?: string };
-  midday?: { action?: string; done?: boolean; reps?: string[]; at?: string };
+  /** Manifest: one goal written as if it already happened (or affirmation reps). */
+  morning?: { goalId?: string; text?: string; reps?: string[]; at?: string };
+  /** One move toward a goal. */
+  midday?: { goalId?: string; action?: string; done?: boolean; reps?: string[]; at?: string };
+  /** Close the day: good things, one sign you got closer (proof), mood. */
   evening?: { gratitude?: string[]; sign?: string; note?: string; mood?: number; reps?: string[]; at?: string };
   done?: boolean;
 };
@@ -22,7 +25,8 @@ export function slotDone(e: Entry, slot: Slot, method: MethodId): boolean {
   }
   if (slot === 'midday') return !!e.midday?.done && repsDone(e.midday?.reps, need);
   const ev = e.evening ?? {};
-  return (ev.gratitude ?? []).filter(filled).length >= 3 && repsDone(ev.reps, need);
+  // One good thing or one sign you got closer is enough: gratitude loses its effect when it becomes a chore.
+  return ((ev.gratitude ?? []).some(filled) || filled(ev.sign)) && repsDone(ev.reps, need);
 }
 
 /** One ritual is enough for the day to count (retention over intensity). All three give a sparkle. */
@@ -47,6 +51,17 @@ export const cycleDay = (start: string, today: string) => Math.min(CYCLE_DAYS, d
 /** Locked days inside the current cycle. */
 export const lockedInCycle = (entries: Record<string, Entry>, start: string) =>
   Object.entries(entries).filter(([d, e]) => e.done && daysBetween(start, d) >= 0 && daysBetween(start, d) < CYCLE_DAYS).length;
+
+/** Days you did something for this goal (manifested it or made a move): feedback that it is moving. */
+export const daysOnGoal = (entries: Record<string, Entry>, goalId: string) =>
+  Object.values(entries).filter((e) => e.morning?.goalId === goalId || (e.midday?.goalId === goalId && e.midday?.done)).length;
+
+/** Signs you got closer, newest first (the proof log). */
+export const signs = (entries: Record<string, Entry>) =>
+  Object.entries(entries)
+    .filter(([, e]) => filled(e.evening?.sign))
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([date, e]) => ({ date, text: e.evening!.sign!.trim() }));
 
 /** Which part of the day is now, from the clock. */
 export function slotNow(now = new Date()): Slot {

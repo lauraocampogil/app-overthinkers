@@ -1,24 +1,24 @@
 import * as Speech from 'expo-speech';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Mascot } from '@/components/Mascot';
 import { tap } from '@/components/ui';
-import { noteFromHer } from '@/data/manifest';
-import { useAccent } from '@/lib/accent';
+import { affirmationOfDay, goalOfDay, noteFromFuture } from '@/data/manifest';
 import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay } from '@/lib/ritual';
-import { useOkio } from '@/store/okio';
-import { colors, fonts, gutter, type } from '@/theme';
+import { isPro, useOkio } from '@/store/okio';
+import { colors, fonts, gutter, okio as brand, type } from '@/theme';
 
-/** Today's note from her, readable or read out loud. */
+/** Today's note from your future self: readable, or read out loud (Pro). */
 export default function Note() {
   const s = useOkio();
-  const accent = useAccent();
   const okio = useMascot();
   const [speaking, setSpeaking] = useState(false);
-  const note = noteFromHer(s.ego, cycleDay(s.cycleStart, todayIso()));
+  const day = cycleDay(s.cycleStart, todayIso());
+  const note = noteFromFuture(s.futureName, s.mantra, goalOfDay(s.goals, day), affirmationOfDay(s.goals, day), day);
   useEffect(() => () => void Speech.stop(), []);
   return (
     <ScrollView contentContainerStyle={styles.body}>
@@ -26,16 +26,20 @@ export default function Note() {
         <Mascot seed={okio.seed} size={56} mood="happy" color={okio.color} bond={okio.bond} />
         <View>
           <Text style={type.label}>A note from</Text>
-          <Text style={styles.from}>{s.ego.name}</Text>
+          <Text style={styles.from}>{s.futureName || 'Future you'}</Text>
         </View>
       </View>
-      <View style={[styles.paper, { backgroundColor: accent.soft }]}>
-        <Text style={[styles.text, { color: accent.deep }]}>{note}</Text>
+      <View style={[styles.paper, { backgroundColor: brand.mist }]}>
+        <Text style={[styles.text, { color: brand.deep }]}>{note}</Text>
       </View>
       <Pressable
         accessibilityRole="button"
         onPress={() => {
           tap();
+          if (!isPro(s.plan)) {
+            router.push({ pathname: '/paywall', params: { from: 'audio' } });
+            return;
+          }
           if (speaking) {
             Speech.stop();
             setSpeaking(false);
@@ -46,7 +50,7 @@ export default function Note() {
         }}
         style={[styles.listen, { backgroundColor: colors.ink }]}
       >
-        <Text style={styles.listenText}>{speaking ? 'Stop' : 'Listen to her note'}</Text>
+        <Text style={styles.listenText}>{speaking ? 'Stop' : isPro(s.plan) ? 'Listen to this note' : 'Listen to this note · Pro'}</Text>
       </Pressable>
     </ScrollView>
   );

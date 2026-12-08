@@ -7,12 +7,11 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
 import { CYCLE_DAYS } from '@/data/manifest';
-import { useAccent } from '@/lib/accent';
 import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay, fullDay, lockedInCycle, streak } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, type } from '@/theme';
+import { colors, fonts, okio as brand, type } from '@/theme';
 
 const H = Dimensions.get('window').height;
 
@@ -30,7 +29,6 @@ function Sparkle({ i, tone }: { i: number; tone: string }) {
 /** The day counts. A full day (all three rituals) makes Okio sparkle. */
 export default function Celebrate() {
   const s = useOkio();
-  const accent = useAccent();
   const okio = useMascot();
   const t = todayIso();
   const e = s.entries[t] ?? {};
@@ -39,8 +37,9 @@ export default function Celebrate() {
   const day = cycleDay(s.cycleStart, t);
   const locked = lockedInCycle(s.entries, s.cycleStart);
   const run = streak(s.entries, t);
-  const offerPro = !s.paywallSeen && !isPro(s.plan) && !!e.evening?.at;
-  const tones = [accent.accent, accent.deep, colors.ink, accent.edge];
+  // Offer Pro once, after a 3-day streak: a habit worth protecting exists by then (not on day 1).
+  const offerPro = !s.paywallSeen && !isPro(s.plan) && run >= 3;
+  const tones = [brand.sky, brand.blue, brand.violet, brand.pink];
   const pieces = useMemo(() => Array.from({ length: full ? 34 : 18 }, (_, i) => i), [full]);
 
   useEffect(() => {
@@ -63,14 +62,14 @@ export default function Celebrate() {
         <Mascot seed={okio.seed} size={160} mood="happy" color={okio.color} bond={okio.bond} />
       </View>
       <Text style={[type.label, { textAlign: 'center' }]}>Day {day} of {CYCLE_DAYS}</Text>
-      <Text style={[type.hero, { textAlign: 'center' }]}>{full ? 'A full day. She’d be proud.' : counts ? 'Today counts.' : 'Saved.'}</Text>
+      <Text style={[type.hero, { textAlign: 'center' }]}>{full ? 'A full day. Okio is glowing.' : counts ? 'Today counts.' : 'Saved.'}</Text>
       <Text style={[type.muted, { textAlign: 'center', fontSize: 16 }]}>
-        {full ? `${s.name || 'You'} wrote, acted and closed the day like ${s.ego.name}.` : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
+        {full ? 'You manifested it, made a move and closed the day. That is how it becomes real.' : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
       </Text>
       <View style={styles.stats}>
-        <View style={[styles.stat, { backgroundColor: accent.soft }]}>
-          <Text style={[styles.statNum, { color: accent.deep }]}>{run}</Text>
-          <Text style={[type.label, { color: accent.deep }]}>days in a row</Text>
+        <View style={[styles.stat, { backgroundColor: brand.mist }]}>
+          <Text style={[styles.statNum, { color: brand.deep }]}>{run}</Text>
+          <Text style={[type.label, { color: brand.deep }]}>days in a row</Text>
         </View>
         <View style={styles.stat}>
           <Text style={styles.statNum}>{Math.round((locked / CYCLE_DAYS) * 100)}%</Text>
@@ -81,7 +80,7 @@ export default function Celebrate() {
       <View style={{ gap: 8, marginTop: 'auto' }}>
         {offerPro ? (
           <>
-            <PrimaryButton label={`Hear ${s.ego.name}'s notes, try Pro free`} onPress={() => { tap(); router.replace('/paywall'); }} />
+            <PrimaryButton label="Protect your streak, try Pro free" onPress={() => { tap(); router.replace({ pathname: '/paywall', params: { from: 'streak' } }); }} />
             <PrimaryButton variant="ghost" label="Not now" onPress={() => router.back()} />
           </>
         ) : (

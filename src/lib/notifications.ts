@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { COME_BACK, notificationText, SLOTS, type AlterEgo } from '../data/manifest';
+import { comeBackText, notificationText, SLOTS, type NoteCtx } from '../data/manifest';
 import type { Reminders } from '../store/okio';
 import { addDays, daysBetween, parse, todayIso } from './dates';
 
@@ -30,10 +30,10 @@ export async function askPermission(): Promise<boolean> {
 const DAYS_AHEAD = 14;
 
 /**
- * Plans the next two weeks of reminders in the alter ego's voice (a different line each day), and one
- * gentle "come back" note two days after the last day you showed up. Called whenever the app opens.
+ * Plans the next two weeks of reminders (a different line each day, with your mantra, goal or move), and
+ * one gentle "come back" note two days after the last day you showed up. Called whenever the app opens.
  */
-export async function scheduleReminders(ego: AlterEgo, reminders: Reminders, lastActive: string | null, dayIndex: number) {
+export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Reminders, lastActive: string | null, dayIndex: number, trialEnd: string | null = null) {
   if (!N) return;
   await N.cancelAllScheduledNotificationsAsync();
   const perm = await N.getPermissionsAsync();
@@ -50,7 +50,18 @@ export async function scheduleReminders(ego: AlterEgo, reminders: Reminders, las
       at.setHours(h, m, 0, 0);
       if (at <= now) continue;
       await N.scheduleNotificationAsync({
-        content: { title: ego.name || 'Okio', body: notificationText(slot, ego, dayIndex + d), data: { slot } },
+        content: { title: 'Okio', body: notificationText(slot, { ...ctx, day: dayIndex + d }), data: { slot } },
+        trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
+      });
+    }
+  }
+  // The reminder the paywall promised: two days before the free trial ends.
+  if (trialEnd) {
+    const at = parse(addDays(trialEnd, -2));
+    at.setHours(18, 0, 0, 0);
+    if (at > now) {
+      await N.scheduleNotificationAsync({
+        content: { title: 'Okio', body: 'Your free trial ends in 2 days. Keep going or cancel in your App Store settings, it’s your call.', data: { slot: 'morning' } },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }
@@ -61,7 +72,7 @@ export async function scheduleReminders(ego: AlterEgo, reminders: Reminders, las
     at.setHours(h || 19, m || 0, 0, 0);
     if (at > now) {
       await N.scheduleNotificationAsync({
-        content: { title: ego.name || 'Okio', body: COME_BACK.replace('{n}', ego.name || 'Future you'), data: { slot: 'morning' } },
+        content: { title: 'Okio', body: comeBackText({ ...ctx, day: dayIndex }), data: { slot: 'morning' } },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }

@@ -10,15 +10,17 @@ import { fonts } from '@/theme';
 
 import { tap } from './ui';
 
-/** Each tab has its own colour, like stickers on a black pill. */
-const TABS: Record<string, { color: string; Icon: (p: { color: string }) => React.JSX.Element }> = {
-  index: { color: '#A98BFF', Icon: TodayBlob },
-  journal: { color: '#4CD964', Icon: JournalBlob },
-  vision: { color: '#FF5B3A', Icon: VisionBlob },
-  profile: { color: '#FFC83D', Icon: YouBlob },
+/** No colours on the bar: white for the current tab, grey for the rest. */
+const ON = '#FFFFFF';
+const OFF = '#7C7C80';
+const TABS: Record<string, (p: { color: string }) => React.JSX.Element> = {
+  index: TodayBlob,
+  goals: GoalBlob,
+  journal: JournalBlob,
+  profile: YouBlob,
 };
 
-/** Floating black tab bar with soft, filled icons, each in its own colour. The current tab is brighter and a little bigger. */
+/** Floating black tab bar with soft, filled icons. The current tab is white and a little bigger. */
 export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
@@ -43,21 +45,21 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
 }
 
 function Tab({ name, title, on, onPress }: { name: string; title: string; on: boolean; onPress: () => void }) {
-  const tab = TABS[name] ?? TABS.index;
+  const Icon = TABS[name] ?? TABS.index;
   const avatar = useOkio((s) => s.avatar);
   const scale = useSharedValue(on ? 1 : 0.9);
   useEffect(() => {
     scale.value = withSpring(on ? 1 : 0.9, { damping: 12, stiffness: 220 });
   }, [on, scale]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const color = tab.color;
+  const color = on ? ON : OFF;
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={title} onPress={onPress} style={[styles.tab, { opacity: on ? 1 : 0.55 }]} hitSlop={4}>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={title} onPress={onPress} style={styles.tab} hitSlop={4}>
       <Animated.View style={[styles.icon, pop]}>
         {name === 'profile' && avatar ? (
           <Image source={{ uri: avatar }} style={[styles.avatar, { borderColor: color }]} />
         ) : (
-          <tab.Icon color={color} />
+          <Icon color={color} />
         )}
       </Animated.View>
       <Text style={[styles.label, { color }]} numberOfLines={1}>{title}</Text>
@@ -80,7 +82,7 @@ function JournalBlob({ color }: { color: string }) {
     </Svg>
   );
 }
-function VisionBlob({ color }: { color: string }) {
+function GoalBlob({ color }: { color: string }) {
   return (
     <Svg width={30} height={30} viewBox="0 0 32 32">
       <Path fill={color} d="M16 3c1.2 0 1.9 1 2.4 2.6l1.3 4.1 4.3.2c1.7.1 2.8.6 3.1 1.7.4 1.1-.3 2.1-1.6 3.1l-3.4 2.6 1.2 4.2c.5 1.6.4 2.8-.5 3.5-.9.7-2.1.4-3.5-.5L16 22l-3.3 2.5c-1.4.9-2.6 1.2-3.5.5-.9-.7-1-1.9-.5-3.5l1.2-4.2-3.4-2.6c-1.3-1-2-2-1.6-3.1.3-1.1 1.4-1.6 3.1-1.7l4.3-.2 1.3-4.1C14.1 4 14.8 3 16 3z" />

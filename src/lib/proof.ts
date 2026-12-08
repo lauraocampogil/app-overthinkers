@@ -23,7 +23,7 @@ export async function takePhoto(width = 1080): Promise<Photo | null> {
   return { uri: small.uri, base64, at: hhmm(new Date()) };
 }
 
-/** A photo for her avatar or the vision board: camera or library, cropped (square by default). */
+/** A photo for your avatar or a goal: camera or library, cropped (square by default). */
 export async function pickAvatar(from: 'camera' | 'library', aspect: [number, number] = [1, 1]): Promise<string | null> {
   const perm = from === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) return null;

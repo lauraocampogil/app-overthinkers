@@ -1,19 +1,11 @@
-import { useMemo } from 'react';
-
-import { mascotTraits } from '@/components/Mascot';
-import { useOkio } from '@/store/okio';
+import { okio } from '@/theme';
 
 /**
- * Each person's app takes the colour of their own Okio: the same palette its mascot will light up in.
- * accent: buttons, rings, ticks. deep: text on soft. soft: tinted backgrounds. edge: highlights.
+ * The app's colour is Okio's own: blue → violet → pink gradients on a white, black and grey base.
+ * Kept as a hook so screens don't care where the palette comes from.
+ * accent: ticks and active states. deep: text on soft. soft: tinted backgrounds. edge: highlights.
  */
-export function accentFor(seed: string) {
-  const p = mascotTraits(seed || 'okio').palette;
-  return { accent: p.mid, deep: p.core, soft: p.rim, edge: p.edge, glowA: p.a, glowB: p.b };
-}
-export type Accent = ReturnType<typeof accentFor>;
-
-export function useAccent(): Accent {
-  const seed = useOkio((s) => s.seed);
-  return useMemo(() => accentFor(seed), [seed]);
-}
+const PALETTE = { accent: okio.blue, deep: okio.deep, soft: okio.mist, edge: okio.lilac, glowA: okio.sky, glowB: okio.pink };
+export const accentFor = (_seed?: string) => PALETTE;
+export type Accent = typeof PALETTE;
+export const useAccent = (): Accent => PALETTE;

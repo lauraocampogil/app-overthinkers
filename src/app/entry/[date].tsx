@@ -25,9 +25,9 @@ export default function EntryView() {
       <BackBar title={title} />
       <ScrollView contentContainerStyle={styles.body}>
         {block(`Morning${e.morning?.at ? ` · ${e.morning.at}` : ''}`, e.morning?.text || (e.morning?.reps?.length ? `${e.morning.reps[0]}  ×${e.morning.reps.length}` : null))}
-        {block('Her move', e.midday?.action ? `${e.midday.done ? '✓ ' : ''}${e.midday.action}` : null)}
-        {block('Three good things', e.evening?.gratitude?.filter((x) => x.trim()).map((x) => `• ${x}`).join('\n'))}
-        {block('Something good I noticed', e.evening?.sign)}
+        {block('Small move', e.midday?.action ? `${e.midday.done ? '✓ ' : ''}${e.midday.action}` : null)}
+        {block('Good things', e.evening?.gratitude?.filter((x) => x.trim()).map((x) => `• ${x}`).join('\n'))}
+        {block('A sign I got closer', e.evening?.sign)}
         {block('Mood', e.evening?.mood ? MOODS[e.evening.mood - 1] : null)}
       </ScrollView>
     </Screen>

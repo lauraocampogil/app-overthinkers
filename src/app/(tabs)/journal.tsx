@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChevronIcon } from '@/components/icons';
-import { useAccent } from '@/lib/accent';
+import { okio as brand } from '@/theme';
 import { parse } from '@/lib/dates';
 import { fullDay } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
@@ -14,10 +14,9 @@ const MOODS = ['Heavy', 'Low', 'Okay', 'Good', 'Glowing'];
 /** Every day you wrote, newest first. Private: it never leaves the phone. */
 export default function Journal() {
   const s = useOkio();
-  const accent = useAccent();
   const days = Object.keys(s.entries).filter((d) => {
     const e = s.entries[d];
-    return e.morning?.text || e.evening?.gratitude?.some((x) => x.trim()) || e.midday?.done || e.morning?.reps?.length;
+    return e.morning?.text || e.evening?.sign || e.evening?.gratitude?.some((x) => x.trim()) || e.midday?.done || e.morning?.reps?.length;
   }).sort().reverse();
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -27,17 +26,17 @@ export default function Journal() {
         {days.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>Your first page is waiting.</Text>
-            <Text style={type.muted}>Write this morning's script or tonight's three good things and it lands here.</Text>
+            <Text style={type.muted}>Manifest a goal this morning or close the day tonight, and it lands here.</Text>
           </View>
         ) : (
           days.map((d) => {
             const e = s.entries[d];
-            const preview = e.morning?.text?.trim() || e.evening?.gratitude?.filter((x) => x.trim()).join(' · ') || e.midday?.action || 'Affirmation reps';
+            const preview = e.morning?.text?.trim() || e.evening?.sign?.trim() || e.evening?.gratitude?.filter((x) => x.trim()).join(' · ') || e.midday?.action || 'Affirmation reps';
             return (
               <Pressable key={d} accessibilityRole="button" onPress={() => router.push({ pathname: '/entry/[date]', params: { date: d } })} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-                <View style={[styles.date, fullDay(e, s.method) && { backgroundColor: accent.soft }]}>
-                  <Text style={[styles.dateNum, fullDay(e, s.method) && { color: accent.deep }]}>{parse(d).getDate()}</Text>
-                  <Text style={[styles.dateMon, fullDay(e, s.method) && { color: accent.deep }]}>{parse(d).toLocaleDateString('en-GB', { month: 'short' })}</Text>
+                <View style={[styles.date, fullDay(e, s.method) && { backgroundColor: brand.mist }]}>
+                  <Text style={[styles.dateNum, fullDay(e, s.method) && { color: brand.deep }]}>{parse(d).getDate()}</Text>
+                  <Text style={[styles.dateMon, fullDay(e, s.method) && { color: brand.deep }]}>{parse(d).toLocaleDateString('en-GB', { month: 'short' })}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={styles.title} numberOfLines={1}>{parse(d).toLocaleDateString('en-GB', { weekday: 'long' })}{e.evening?.mood ? ` · ${MOODS[e.evening.mood - 1]}` : ''}</Text>

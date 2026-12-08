@@ -2,14 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { CYCLE_DAYS, type AlterEgo, type MethodId, type Slot } from '../data/manifest';
+import { CYCLE_DAYS, type AreaId, type Goal, type MethodId, type Slot } from '../data/manifest';
 import { addDays, daysBetween, todayIso } from '../lib/dates';
 import { dayDone, type Entry } from '../lib/ritual';
 
 export type Plan = 'free' | 'monthly' | 'yearly' | 'founder';
 export const isPro = (p: Plan) => p !== 'free';
 
-export type VisionItem = { id: string; uri?: string; text?: string };
 export type Reminders = Record<Slot, { on: boolean; time: string }>;
 
 type State = {
@@ -21,31 +20,42 @@ type State = {
   /** Seeds the mascot: same seed, same Okio. */
   seed: string;
   plan: Plan;
-  ego: AlterEgo;
+  /** What you call your future self ("Future Laura"). */
+  futureName: string;
+  /** Short line shown on Today and in notifications. */
+  mantra: string;
+  /** Bold affirmations ("I am…") instead of believable ones ("I'm becoming…"). */
+  bold: boolean;
+  goals: Goal[];
   method: MethodId;
   reminders: Reminders;
   cycleStart: string;
   cyclesDone: number;
   entries: Record<string, Entry>;
-  vision: VisionItem[];
-  /** The paywall was shown once (after the first evening ritual). */
+  /** Contextual paywall already shown after the 3-day streak. */
   paywallSeen: boolean;
-  /** Last day that locked in (for the celebration). */
+  /** Last day of the free trial, so the promised reminder goes out two days before. */
+  trialEnd: string | null;
   lastLocked: string | null;
 };
 
+export type NewGoal = { area: AreaId; text: string; why?: string; affirmations: string[]; step?: string };
+
 type Actions = {
-  finishOnboarding: (p: { name: string; minor: boolean; ego: AlterEgo; method: MethodId; reminders: Reminders }) => void;
+  finishOnboarding: (p: { name: string; minor: boolean; futureName: string; mantra: string; bold: boolean; goal: NewGoal; reminders: Reminders }) => void;
   /** Update today's entry; returns true when this change made the day count. */
   write: (patch: (e: Entry) => Entry) => boolean;
-  setEgo: (ego: AlterEgo) => void;
+  addGoal: (g: NewGoal) => string;
+  updateGoal: (id: string, patch: Partial<Goal>) => void;
+  removeGoal: (id: string) => void;
+  setMantra: (m: string) => void;
+  setBold: (b: boolean) => void;
+  setFutureName: (n: string) => void;
   setMethod: (m: MethodId) => void;
   setReminders: (r: Reminders) => void;
   setAvatar: (uri: string | null) => void;
   setName: (n: string) => void;
-  setPlan: (p: Plan) => void;
-  addVision: (v: Omit<VisionItem, 'id'>) => void;
-  removeVision: (id: string) => void;
+  setPlan: (p: Plan, trialDays?: number) => void;
   markPaywallSeen: () => void;
   reset: () => void;
 };
@@ -56,6 +66,9 @@ export const DEFAULT_REMINDERS: Reminders = {
   evening: { on: false, time: '21:30' },
 };
 
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const makeGoal = (g: NewGoal): Goal => ({ id: newId(), createdAt: todayIso(), ...g, affirmations: g.affirmations.filter((a) => a.trim()) });
+
 const initial: State = {
   onboarded: false,
   name: '',
@@ -63,14 +76,17 @@ const initial: State = {
   avatar: null,
   seed: '',
   plan: 'free',
-  ego: { name: '', traits: [], areas: [], vision: '' },
+  futureName: '',
+  mantra: '',
+  bold: false,
+  goals: [],
   method: 'scripting',
   reminders: DEFAULT_REMINDERS,
   cycleStart: todayIso(),
   cyclesDone: 0,
   entries: {},
-  vision: [],
   paywallSeen: false,
+  trialEnd: null,
   lastLocked: null,
 };
 
@@ -78,8 +94,7 @@ export const useOkio = create<State & Actions>()(
   persist(
     (set, get) => ({
       ...initial,
-      finishOnboarding: ({ name, minor, ego, method, reminders }) =>
-        set({ onboarded: true, name, minor, ego, method, reminders, cycleStart: todayIso() }),
+      finishOnboarding: ({ goal, ...p }) => set({ onboarded: true, ...p, goals: [makeGoal(goal)], cycleStart: todayIso() }),
       write: (patch) => {
         const s = get();
         const t = todayIso();
@@ -89,7 +104,7 @@ export const useOkio = create<State & Actions>()(
         const locked = done && !prev.done;
         let cycleStart = s.cycleStart;
         let cyclesDone = s.cyclesDone;
-        // A finished cycle starts a new one the next day; Okio keeps a sparkle per cycle.
+        // A finished cycle starts a new one; Okio keeps a sparkle per cycle.
         if (daysBetween(s.cycleStart, t) >= CYCLE_DAYS) {
           cycleStart = t;
           cyclesDone += 1;
@@ -97,21 +112,40 @@ export const useOkio = create<State & Actions>()(
         set({ entries: { ...s.entries, [t]: { ...next, done } }, lastLocked: locked ? t : s.lastLocked, cycleStart, cyclesDone });
         return locked;
       },
-      setEgo: (ego) => set({ ego }),
+      addGoal: (g) => {
+        const goal = makeGoal(g);
+        set((s) => ({ goals: [...s.goals, goal] }));
+        return goal.id;
+      },
+      updateGoal: (id, patch) => set((s) => ({ goals: s.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
+      removeGoal: (id) => set((s) => ({ goals: s.goals.filter((g) => g.id !== id) })),
+      setMantra: (mantra) => set({ mantra }),
+      setBold: (bold) => set({ bold }),
+      setFutureName: (futureName) => set({ futureName }),
       setMethod: (method) => set({ method }),
       setReminders: (reminders) => set({ reminders }),
       setAvatar: (avatar) => set({ avatar }),
       setName: (name) => set({ name }),
-      setPlan: (plan) => set({ plan }),
-      addVision: (v) => set((s) => ({ vision: [{ id: `${Date.now()}`, ...v }, ...s.vision] })),
-      removeVision: (id) => set((s) => ({ vision: s.vision.filter((x) => x.id !== id) })),
+      setPlan: (plan, trialDays) => set({ plan, trialEnd: trialDays ? addDays(todayIso(), trialDays) : null }),
       markPaywallSeen: () => set({ paywallSeen: true }),
       reset: () => set({ ...initial, seed: get().seed, cycleStart: todayIso() }),
     }),
     {
       name: 'okio-journal',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 1,
+      version: 2,
+      // v1 had an "alter ego" (name, traits, vision): keep the name and turn the vision into a first goal.
+      migrate: (old, version) => {
+        const s = (old ?? {}) as Record<string, unknown> & { ego?: { name?: string; vision?: string }; method?: string };
+        if (version < 2) {
+          const vision = s.ego?.vision?.trim();
+          const goals: Goal[] = vision ? [{ id: newId(), area: 'selflove', text: vision, affirmations: ["I'm becoming someone who shows up for themselves."], createdAt: todayIso() }] : [];
+          const method = s.method === 'gratitude' ? 'scripting' : s.method;
+          const { ego, vision: _v, ...rest } = s as Record<string, unknown> & { ego?: { name?: string }; vision?: unknown };
+          return { ...rest, method, futureName: ego?.name ?? '', mantra: '', bold: false, goals } as unknown as State & Actions;
+        }
+        return s as unknown as State & Actions;
+      },
       onRehydrateStorage: () => (st) => {
         if (st && !st.seed) useOkio.setState({ seed: `okio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` });
       },

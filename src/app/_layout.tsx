@@ -23,15 +23,18 @@ export default function RootLayout() {
     if (loaded) void SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
 
-  // Re-plan the next two weeks of notes from her each time the app opens or her settings change.
-  const ego = useOkio((s) => s.ego);
+  // Re-plan the next two weeks of reminders each time the app opens or goals, mantra or times change.
+  const name = useOkio((s) => s.futureName);
+  const mantra = useOkio((s) => s.mantra);
+  const goals = useOkio((s) => s.goals);
+  const trialEnd = useOkio((s) => s.trialEnd);
   const reminders = useOkio((s) => s.reminders);
   const onboarded = useOkio((s) => s.onboarded);
   const cycleStart = useOkio((s) => s.cycleStart);
   const lastActive = useOkio((s) => Object.keys(s.entries).filter((d) => s.entries[d].done).sort().pop() ?? null);
   useEffect(() => {
-    if (onboarded) void scheduleReminders(ego, reminders, lastActive, cycleDay(cycleStart, todayIso())).catch(() => {});
-  }, [onboarded, ego, reminders, lastActive, cycleStart]);
+    if (onboarded) void scheduleReminders({ name, mantra, goals }, reminders, lastActive, cycleDay(cycleStart, todayIso()), trialEnd).catch(() => {});
+  }, [onboarded, name, mantra, goals, reminders, lastActive, cycleStart, trialEnd]);
   useEffect(() => onNotificationTap((slot) => router.push({ pathname: '/ritual/[slot]', params: { slot } })), []);
 
   if (!loaded) return null;
@@ -45,6 +48,8 @@ export default function RootLayout() {
         <Stack.Screen name="ritual/[slot]" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.94], animation: 'slide_from_bottom' }} />
         <Stack.Screen name="note" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.7], animation: 'slide_from_bottom' }} />
         <Stack.Screen name="entry/[date]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="goal/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="goal/new" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.94], animation: 'slide_from_bottom' }} />
         <Stack.Screen name="celebrate" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.8], animation: 'slide_from_bottom' }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>

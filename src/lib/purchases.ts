@@ -36,3 +36,14 @@ export async function purchase(plan: PlanId): Promise<boolean> {
     return false;
   }
 }
+
+/** "Restore purchases" (required by App Review): true when the "pro" entitlement comes back. */
+export async function restore(): Promise<boolean> {
+  if (!ready) return false;
+  try {
+    const info = await Purchases.restorePurchases();
+    return !!info.entitlements.active.pro;
+  } catch {
+    return false;
+  }
+}

@@ -1,6 +1,6 @@
 /**
- * Okio design tokens. A white, black and grey base; colour comes from each person's Okio (lib/accent.ts:
- * every app is tinted with its owner's mascot palette) and from the flame of the streak.
+ * Okio design tokens. A white, black and grey base; colour comes from Okio itself: sky blue, blue, violet,
+ * lilac and pink, used as soft gradients (see `okio` below). Same palette for everyone.
  * Spacing is on a 4-point grid (multiples of 8 for layout, 4 for fine steps).
  */
 export const colors = {
@@ -15,6 +15,20 @@ export const colors = {
   white: '#FFFFFF',
   fire: '#FF5B1F',
   danger: '#D93636',
+} as const;
+
+/** Okio's own colours, taken from the mascot: use them as gradients, never as flat pink. */
+export const okio = {
+  sky: '#A9E2F8',
+  blue: '#4E6CE6',
+  violet: '#8A79F3',
+  lilac: '#C7A9F7',
+  pink: '#F0B5E6',
+  deep: '#2F3D9E',
+  mist: '#F1F2FE',
+  /** Hero gradient (bright) and a soft one for cards. */
+  hero: ['#7FCBF2', '#4E6CE6', '#8A79F3', '#E7A6E1'] as const,
+  soft: ['#EAF6FD', '#EEF0FE', '#F7EEFC'] as const,
 } as const;
 
 export const fonts = {

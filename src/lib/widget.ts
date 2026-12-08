@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { affirmationFor, CYCLE_DAYS, SLOT_LABEL, SLOTS } from '../data/manifest';
+import { affirmationOfDay, CYCLE_DAYS, SLOT_LABEL, SLOTS } from '../data/manifest';
 import { useOkio } from '../store/okio';
 import type { ArcWidgetProps } from '../widgets/ArcWidget';
 import { todayIso } from './dates';
@@ -60,11 +60,11 @@ function snapshot(): ArcWidgetProps {
   const e = s.entries[t] ?? {};
   const day = cycleDay(s.cycleStart, t);
   return {
-    arc: s.ego.name || 'Okio',
+    arc: s.mantra || 'Okio',
     day,
     days: CYCLE_DAYS,
     streak: streak(s.entries, t),
-    rank: affirmationFor(s.ego, day),
+    rank: affirmationOfDay(s.goals, day),
     score: 0,
     left: slotsLeft(e, s.method),
     total: 3,
