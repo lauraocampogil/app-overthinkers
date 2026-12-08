@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AffirmationPicker, MantraPicker, OptionRow } from '@/components/goal';
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
+import { TimePicker } from '@/components/TimePicker';
 import { BlobBlock } from '@/components/blob';
 import { Ambient, Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
 import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
@@ -132,7 +133,7 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'area' ? (
-            <Ask title="What do you want to manifest first?">
+            <Ask title="What do you want to manifest first?" sub="Pick one. You can add more later.">
               <View style={styles.wrap}>
                 {AREAS.filter((a) => more || TOP_AREAS.includes(a.id) || a.id === area).map((a) => (
                   <Chip key={a.id} label={a.label} on={area === a.id} onPress={() => { setArea(a.id); setPicked([suggestAffirmations(a.id, bold)[0]]); }} />
@@ -143,7 +144,7 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'goal' ? (
-            <Ask title="Write it in your own words." sub="Short and specific.">
+            <Ask title="What's the goal, in your words?" sub="Okio turns it into your mantra, your affirmations and one small step a day. Short and specific works best.">
               <TextInput value={goal} onChangeText={setGoal} placeholder={kit?.example ?? 'My goal'} placeholderTextColor={colors.faint} style={[fieldStyle, styles.big, { minHeight: 120, textAlignVertical: 'top' }]} multiline autoFocus />
               {unsafe ? <Text style={styles.warn}>Okio keeps goals about how you feel, not numbers on a scale. Try "{KIT.body.example}".</Text> : null}
             </Ask>
@@ -156,7 +157,7 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'affirm' && area ? (
-            <Ask title="Pick the one that feels true.">
+            <Ask title="Pick the one that feels true." sub="You'll read it each morning. If it feels believable, your mind stops arguing with it.">
               <AffirmationPicker area={area} bold={bold} setBold={setBold} picked={picked} setPicked={setPicked} />
             </Ask>
           ) : null}
@@ -176,10 +177,8 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'remind' ? (
-            <Ask title="When should I send your mantra?">
-              {['07:30', '08:30', '09:30'].map((t) => (
-                <OptionRow key={t} label={t} on={morning === t} onPress={() => setMorning(t)} />
-              ))}
+            <Ask title="When should I send your mantra?" sub="One quiet note a day, at the time you choose.">
+              <TimePicker value={morning} onChange={setMorning} />
               <View style={styles.preview}>
                 <Text style={styles.previewApp}>OKIO · now</Text>
                 <Text style={styles.previewText} numberOfLines={2}>{mantra || 'Calm, clear, unstoppable'}. Today: {goal || 'your goal'}</Text>

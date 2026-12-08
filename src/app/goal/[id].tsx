@@ -70,7 +70,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 
   return (
     <Screen>
-      <BackBar title={areaLabel(goal.area)} />
+      <BackBar title="Your goal" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Pressable
@@ -92,6 +92,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
             )}
           </Pressable>
 
+          <Text style={[type.overline, { marginBottom: -12 }]}>{areaLabel(goal.area)} goal</Text>
           <TextInput value={text} onChangeText={setText} onEndEditing={() => text.trim().length >= 4 && save({ text: text.trim() })} style={styles.title} multiline accessibilityLabel="Goal" />
           <TextInput value={why} onChangeText={setWhy} onEndEditing={() => save({ why: why.trim() || undefined })} placeholder="Why it matters to you" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 48 }]} />
           <Text style={type.label}>{days} {days === 1 ? 'day' : 'days'} worked on{goal.achievedAt ? ` · achieved ${goal.achievedAt}` : ''}</Text>

@@ -45,12 +45,12 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="ritual/[slot]" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.94], animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="note" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.7], animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="ritual/[slot]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="note" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="entry/[date]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="goal/[id]" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="goal/new" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.94], animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="celebrate" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.8], animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="goal/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="celebrate" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>
     </SafeAreaProvider>

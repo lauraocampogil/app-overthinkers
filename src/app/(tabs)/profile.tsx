@@ -1,3 +1,4 @@
+import { TimePicker } from '@/components/TimePicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -7,7 +8,7 @@ import { MantraPicker } from '@/components/goal';
 import { BlobBlock } from '@/components/blob';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
-import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
+import { activeGoals, DISCLAIMER, METHODS, SLOT_TIME, SLOTS } from '@/data/manifest';
 import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { askPermission } from '@/lib/notifications';
@@ -130,10 +131,8 @@ export default function You() {
                   />
                 </Pressable>
                 {open === slot && r.on ? (
-                  <View style={[styles.wrap, { marginTop: 12 }]}>
-                    {REMINDER_TIMES[slot].map((t) => (
-                      <Chip key={t} label={t} on={r.time === t} onPress={() => s.setReminders({ ...s.reminders, [slot]: { on: true, time: t } })} />
-                    ))}
+                  <View style={{ marginTop: 12 }}>
+                    <TimePicker value={r.time} onChange={(t) => s.setReminders({ ...s.reminders, [slot]: { on: true, time: t } })} />
                   </View>
                 ) : null}
               </View>
