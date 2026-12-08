@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import * as StoreReview from 'expo-store-review';
 import { useEffect, useMemo } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -34,8 +35,16 @@ export default function Celebrate() {
   const arc = s.active ? arcById(s.active.arcId) : undefined;
   const okio = useMascot();
   const pieces = useMemo(() => Array.from({ length: PIECES }, (_, i) => i), []);
+  const n = arc && s.active ? dayNumber(arc, s.active.start, t) : 0;
+  // Ask for a rating at the moment of pride (day 3 and day 7), never after a failure.
+  useEffect(() => {
+    if (n !== 3 && n !== 7) return;
+    const timer = setTimeout(async () => {
+      if (await StoreReview.hasAction().catch(() => false)) StoreReview.requestReview().catch(() => {});
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [n]);
   if (!arc || !s.active) return null;
-  const n = dayNumber(arc, s.active.start, t);
   const last = n >= arc.days;
   const r = s.lastReward;
   const reward =

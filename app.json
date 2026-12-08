@@ -18,7 +18,13 @@
       "adaptiveIcon": {
         "backgroundColor": "#0A0A0A"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_HYDRATION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.WRITE_HYDRATION"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -27,10 +33,19 @@
         "expo-image-picker",
         {
           "cameraPermission": "Okio uses the camera when you take today's proof photo.",
-          "photosPermission": false,
+          "photosPermission": "Okio uses your photos only when you choose a profile picture.",
           "microphonePermission": false
         }
       ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Okio reads your steps, workouts and water so your arc rules count themselves.",
+          "NSHealthUpdateUsageDescription": "Okio saves the water you log so it shows in Apple Health too.",
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
       [
         "expo-notifications",
         {
@@ -66,6 +81,14 @@
           "backgroundColor": "#FFFFFF",
           "image": "./assets/splash-icon.png",
           "imageWidth": 180
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ],

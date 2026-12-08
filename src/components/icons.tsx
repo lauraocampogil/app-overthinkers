@@ -81,3 +81,62 @@ export const ArcMark = ({ size = 30 }: { size?: number }) => (
     <Circle cx={22} cy={21} r={2.2} fill={colors.fire} />
   </Svg>
 );
+
+const line = (color: string) => ({ stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' });
+
+export const HomeIcon = ({ size = 24, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" {...line(color)} />
+  </Svg>
+);
+export const GridIcon = ({ size = 24, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Rect x={4} y={4} width={6.5} height={6.5} rx={2} {...line(color)} />
+    <Rect x={13.5} y={4} width={6.5} height={6.5} rx={2} {...line(color)} />
+    <Rect x={4} y={13.5} width={6.5} height={6.5} rx={2} {...line(color)} />
+    <Rect x={13.5} y={13.5} width={6.5} height={6.5} rx={3.25} {...line(color)} />
+  </Svg>
+);
+export const StepsIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M8.5 3.5c1.8 0 2.7 2.2 2.4 4.6-.3 2.2-1 3.4-2.6 3.4S5.9 10 5.9 7.9C5.9 5.6 6.8 3.5 8.5 3.5zM6.3 14.2l4.4-.6.4 2.4c.3 1.6-.6 2.8-2 3s-2.4-.8-2.6-2.3z" {...line(color)} />
+    <Path d="M15.5 7.5c1.7 0 2.6 2.1 2.6 4.4 0 2.1-1.2 3.6-2.4 3.6-1.6 0-2.3-1.2-2.6-3.4-.3-2.4.6-4.6 2.4-4.6zM13.3 17.6l4.4.6-.2 1.9c-.2 1.5-1.2 2.4-2.6 2.2s-2.2-1.4-2-3z" {...line(color)} />
+  </Svg>
+);
+export const DumbbellIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M6.5 7.5v9M17.5 7.5v9M3.5 10v4M20.5 10v4M6.5 12h11" {...line(color)} />
+  </Svg>
+);
+export const DropIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" {...line(color)} />
+  </Svg>
+);
+export const BookIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M12 6.5C10.3 5.2 7.8 4.5 4 4.5v13c3.8 0 6.3.7 8 2 1.7-1.3 4.2-2 8-2v-13c-3.8 0-6.3.7-8 2zM12 6.5v13" {...line(color)} />
+  </Svg>
+);
+export const ForkIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M7 3.5v6.5a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3.5M9 12v8.5M16.5 20.5v-17c-2 1-3 3.5-3 6.5 0 2 1 3 3 3" {...line(color)} />
+  </Svg>
+);
+export const ClockIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Circle cx={12} cy={12} r={8.5} {...line(color)} />
+    <Path d="M12 7.5V12l3 2" {...line(color)} />
+  </Svg>
+);
+export const SunriseIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M7 16a5 5 0 0 1 10 0M3.5 19.5h17M12 4v4M5.5 8.5l1.8 1.8M18.5 8.5l-1.8 1.8M9.5 6.5L12 4l2.5 2.5" {...line(color)} />
+  </Svg>
+);
+export const HandIcon = ({ size = 22, color = colors.ink }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M12 3.5l7 3v5.2c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.5z" {...line(color)} />
+    <Path d="M9 12l2.2 2.2L15.5 10" {...line(color)} />
+  </Svg>
+);

@@ -1,4 +1,5 @@
 import { MISSIONS, type Arc } from '../data/arcs';
+import type { RuleLog } from './measure';
 
 /** Local dates as YYYY-MM-DD. Never toISOString (that is UTC). */
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -24,6 +25,8 @@ export type DayLog = {
   done: boolean;
   /** Covered by a streak freeze. */
   frozen?: boolean;
+  /** What was measured for each rule ('r0', 'r1'… and 'm' for the mission). */
+  log?: Record<string, RuleLog>;
 };
 
 export const emptyDay = (arc: Arc): DayLog => ({ rules: arc.rules.map(() => false), mission: false, proof: null, done: false });

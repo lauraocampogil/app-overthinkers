@@ -4,10 +4,9 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useArc } from '@/store/arc';
-import { colors, fonts, radius, shadow, type } from '@/theme';
+import { colors, fonts, radius, type } from '@/theme';
 
-import { BackIcon, CameraIcon, PlusIcon } from './icons';
+import { BackIcon } from './icons';
 
 export const tap = () => void Haptics.selectionAsync().catch(() => {});
 export const thump = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
@@ -69,44 +68,6 @@ export function Avatar({ name, size = 40, on = true }: { name: string; size?: nu
   );
 }
 
-/** "Today | Arcs | Squad" switch with the profile button, at the top of the main screens. */
-export function TopBar({ active }: { active: 'today' | 'arcs' | 'squad' }) {
-  const name = useArc((s) => s.name);
-  const tabs = [
-    { key: 'today' as const, label: 'Today', href: '/' as const },
-    { key: 'arcs' as const, label: 'Arcs', href: '/arcs' as const },
-    { key: 'squad' as const, label: 'Squad', href: '/squad' as const },
-  ];
-  return (
-    <View style={styles.top}>
-      <View style={styles.seg} accessibilityRole="tablist">
-        {tabs.map((t) => {
-          const on = t.key === active;
-          return (
-            <Pressable
-              key={t.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => {
-                if (on) return;
-                tap();
-                router.replace(t.href);
-              }}
-              style={[styles.segTab, on && styles.segOn]}
-              hitSlop={4}
-            >
-              <Text style={[styles.segText, on && { color: colors.white }]}>{t.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.push('/profile')} style={styles.me}>
-        <Text style={styles.meText}>{(name.trim()[0] ?? 'Y').toUpperCase()}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 export function BackBar({ title }: { title?: string }) {
   return (
     <View style={[styles.top, { justifyContent: 'flex-start', gap: 12 }]}>
@@ -114,38 +75,6 @@ export function BackBar({ title }: { title?: string }) {
         <BackIcon />
       </Pressable>
       {title ? <Text style={type.h2}>{title}</Text> : null}
-    </View>
-  );
-}
-
-/** Floating dock: join an arc (+) and today's proof (camera), the core action, biggest and in thumb reach. */
-export function Dock({ onProof }: { onProof?: () => void }) {
-  return (
-    <View style={styles.dock} pointerEvents="box-none">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Join an arc"
-        onPress={() => {
-          tap();
-          router.replace('/arcs');
-        }}
-        style={({ pressed }) => [styles.dockBtn, styles.dockW, pressed && { transform: [{ scale: 0.96 }] }]}
-      >
-        <PlusIcon />
-      </Pressable>
-      {onProof ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add today's proof"
-          onPress={() => {
-            thump();
-            onProof();
-          }}
-          style={({ pressed }) => [styles.dockBtn, styles.dockK, pressed && { transform: [{ scale: 0.96 }] }]}
-        >
-          <CameraIcon />
-        </Pressable>
-      ) : null}
     </View>
   );
 }
@@ -159,16 +88,7 @@ const styles = StyleSheet.create({
   av: { alignItems: 'center', justifyContent: 'center' },
   avText: { fontFamily: fonts.semibold },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, minHeight: 56 },
-  seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 22, backgroundColor: colors.card },
-  segTab: { minHeight: 36, paddingHorizontal: 15, borderRadius: 18, justifyContent: 'center' },
-  segOn: { backgroundColor: colors.ink },
-  segText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
   me: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  meText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  dock: { position: 'absolute', left: 0, right: 0, bottom: 28, flexDirection: 'row', gap: 14, justifyContent: 'center' },
-  dockBtn: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', ...shadow },
-  dockW: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  dockK: { backgroundColor: colors.ink },
 });
 
 export const ui = { radius };

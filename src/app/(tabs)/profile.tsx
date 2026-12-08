@@ -1,10 +1,14 @@
 import { router } from 'expo-router';
+import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Mascot } from '@/components/Mascot';
 import { useMascot } from '@/lib/mascot';
 import { ChevronIcon, FlameIcon } from '@/components/icons';
-import { Avatar, BackBar, Screen, SectionHead } from '@/components/ui';
+import { CameraIcon } from '@/components/icons';
+import { Avatar, Screen, SectionHead, tap } from '@/components/ui';
+import { useAccent } from '@/lib/accent';
+import { pickAvatar } from '@/lib/proof';
 import { arcById } from '@/data/arcs';
 import { addDays, daysBetween, parse, streak, todayIso } from '@/lib/arc-logic';
 import { GEMS, THEMES, rankFor } from '@/lib/progression';
@@ -31,15 +35,32 @@ export default function Profile() {
   const locked = Object.values(s.days).filter((d) => d.done).length;
   const rank = rankFor(locked);
   const okio = useMascot();
+  const accent = useAccent();
+  const changePhoto = () => {
+    tap();
+    const run = async (from: 'camera' | 'library') => {
+      const uri = await pickAvatar(from);
+      if (uri) s.setAvatar(uri);
+    };
+    const options = ['Take a photo', 'Choose from library', ...(s.avatar ? ['Remove photo'] : []), 'Cancel'];
+    const pick = (i: number) => (i === 0 ? run('camera') : i === 1 ? run('library') : options[i] === 'Remove photo' ? s.setAvatar(null) : undefined);
+    if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ options, cancelButtonIndex: options.length - 1, destructiveButtonIndex: s.avatar ? 2 : undefined }, pick);
+    else if (Platform.OS === 'web') void run('library');
+    else Alert.alert('Profile photo', undefined, options.slice(0, -1).map((text, i) => ({ text, onPress: () => pick(i) })).concat([{ text: 'Cancel', onPress: () => undefined }]));
+  };
   const fill = (THEMES.find((x) => x.id === s.theme) ?? THEMES[0]).fill;
   const shown = arc && s.active ? Math.max(15, Math.ceil((daysBetween(s.active.start, t) + 1) / 5) * 5) : 0;
 
   return (
     <Screen>
-      <BackBar />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.me}>
-          <Avatar name={s.name || 'You'} size={64} />
+          <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile photo" style={styles.avWrap}>
+            {s.avatar ? <Image source={{ uri: s.avatar }} style={styles.avImg} /> : <Avatar name={s.name || 'You'} size={72} />}
+            <View style={[styles.avBadge, { backgroundColor: accent.accent }]}>
+              <CameraIcon size={14} />
+            </View>
+          </Pressable>
           <View>
             <Text style={type.title}>{s.name || 'You'}</Text>
             <Text style={type.muted}>{isPro(s.plan) ? `Okio Pro · ${s.plan}` : 'Free plan'}</Text>
@@ -52,7 +73,7 @@ export default function Profile() {
             <Text style={type.label}>Rank {rank.index + 1} of 7</Text>
             <Text style={styles.rankName}>{rank.name}</Text>
             <View style={styles.bar}>
-              <View style={[styles.barFill, { width: `${Math.round(rank.progress * 100)}%`, backgroundColor: fill }]} />
+              <View style={[styles.barFill, { width: `${Math.round(rank.progress * 100)}%`, backgroundColor: accent.accent }]} />
             </View>
             <Text style={type.muted}>{rank.next ? `${rank.toNext} locked day${rank.toNext === 1 ? '' : 's'} to ${rank.next}` : 'Top rank. Legendary.'}</Text>
             {okio.arcDays && okio.arcLocked < okio.arcDays ? (
@@ -168,7 +189,10 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 20, paddingBottom: 60, gap: 22 },
-  me: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 4 },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  avWrap: { width: 72, height: 72 },
+  avImg: { width: 72, height: 72, borderRadius: 36 },
+  avBadge: { position: 'absolute', right: -2, bottom: -2, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg },
   stats: { flexDirection: 'row', gap: 8 },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: colors.card, borderRadius: 24, padding: 18 },
   rankName: { fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.8, color: colors.ink },

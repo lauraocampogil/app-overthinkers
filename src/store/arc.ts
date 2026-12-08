@@ -4,18 +4,34 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { arcById } from '../data/arcs';
 import { addDays, dayNumber, emptyDay, isComplete, rollReward, todayIso, type DayLog, type Reward } from '../lib/arc-logic';
+import type { DayHealth } from '../lib/health';
+import { measure, missionVerify, type RuleLog } from '../lib/measure';
+import { missionFor } from '../lib/arc-logic';
 import { EMBERS, FREEZE_PRICE, THEMES, gemForDay } from '../lib/progression';
 
 export type Mode = 'solo' | 'duo' | 'squad';
 export type Member = { id: string; name: string; doneToday: boolean; streak: number };
 export type Squad = { id: string | null; name: string; code: string; streak: number; members: Member[] };
 export type Plan = 'free' | 'monthly' | 'yearly' | 'founder';
+export type Active = { arcId: string; mode: Mode; start: string };
+/** An arc that is running but not the one on Today (you can run two at once). */
+export type Run = { active: Active; days: Record<string, DayLog>; handled: Record<string, true>; firstProofDay: string | null };
+/** Free: one arc at a time. Pro: two. */
+export const maxArcs = (p: Plan) => (p === 'free' ? 1 : 2);
 
 type State = {
   onboarded: boolean;
   name: string;
   plan: Plan;
-  active: { arcId: string; mode: Mode; start: string } | null;
+  active: Active | null;
+  /** Other running arcs (switch with switchArc). */
+  others: Run[];
+  /** Profile photo (local URI). */
+  avatar: string | null;
+  /** The person connected Apple Health / Health Connect once. */
+  healthLinked: boolean;
+  /** Hashes of proof photos already used, so one photo can't prove two days. */
+  proofHashes: string[];
   days: Record<string, DayLog>;
   /** Missed days the person has already answered (freeze, restart or keep going). */
   handled: Record<string, true>;
@@ -58,6 +74,19 @@ type Actions = {
   selectTheme: (id: string) => void;
   buyFreeze: () => boolean;
   setScreenHours: (h: number) => void;
+  /** Log something for a rule ('r0'… or 'm'), then re-measure the day. Returns true when the day locked in. */
+  logRule: (key: string, patch: Partial<RuleLog> | ((prev: RuleLog) => RuleLog)) => boolean;
+  /** New Health numbers came in: re-measure today. */
+  syncHealth: (h: DayHealth) => boolean;
+  /** Run another arc next to the current one (Pro). */
+  addArc: (arcId: string, mode: Mode) => void;
+  /** Show another running arc on Today. */
+  switchArc: (arcId: string) => void;
+  /** Stop an arc (the current one or another). */
+  leaveArc: (arcId: string) => void;
+  setAvatar: (uri: string | null) => void;
+  setHealthLinked: (v: boolean) => void;
+  rememberHash: (hash: string) => void;
   reset: () => void;
 };
 
@@ -74,6 +103,10 @@ const initial: State = {
   name: '',
   plan: 'free',
   active: null,
+  others: [],
+  avatar: null,
+  healthLinked: false,
+  proofHashes: [],
   days: {},
   handled: {},
   firstProofDay: null,
@@ -94,6 +127,21 @@ const initial: State = {
 };
 
 export const isPro = (p: Plan) => p !== 'free';
+
+/** Last Health numbers (not saved: they are read again from Health). */
+let health: DayHealth | null = null;
+
+/** Measure every rule and the mission from what was logged and from Health. */
+function remeasure(arcId: string, start: string, day: DayLog): DayLog {
+  const arc = arcById(arcId)!;
+  const log = day.log ?? {};
+  const n = dayNumber(arc, start, todayIso());
+  return {
+    ...day,
+    rules: arc.rules.map((r, i) => measure(r.verify, log[`r${i}`], health).done),
+    mission: measure(missionVerify(missionFor(arc, n)), log.m, health).done,
+  };
+}
 
 export const useArc = create<State & Actions>()(
   persist(
@@ -155,16 +203,16 @@ export const useArc = create<State & Actions>()(
             squad: mode === 'solo' ? s.squad : s.squad ?? newSquad(s.name || 'My'),
           });
         },
+        /** Honour rules only: everything else is measured (see logRule). */
         toggleRule: (i) => {
-          if (!get().active) return false;
-          const d = today();
-          const rules = d.rules.map((x, j) => (j === i ? !x : x));
-          return commit({ ...d, rules });
+          const now = new Date();
+          const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          return get().logRule(`r${i}`, (p) => ({ ...p, confirmedAt: p.confirmedAt ? undefined : at }));
         },
         toggleMission: () => {
-          if (!get().active) return false;
-          const d = today();
-          return commit({ ...d, mission: !d.mission });
+          const now = new Date();
+          const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          return get().logRule('m', (p) => ({ ...p, confirmedAt: p.confirmedAt ? undefined : at }));
         },
         setProof: (uri) => {
           if (!get().active) return false;
@@ -218,10 +266,58 @@ export const useArc = create<State & Actions>()(
           return true;
         },
         setScreenHours: (screenHours) => set({ screenHours }),
+        logRule: (key, patch) => {
+          const s = get();
+          if (!s.active) return false;
+          const d = today();
+          const prev = d.log?.[key] ?? {};
+          const next = typeof patch === 'function' ? patch(prev) : { ...prev, ...patch };
+          return commit(remeasure(s.active.arcId, s.active.start, { ...d, log: { ...d.log, [key]: next } }));
+        },
+        syncHealth: (h) => {
+          health = h;
+          const s = get();
+          if (!s.active) return false;
+          const d = today();
+          const next = remeasure(s.active.arcId, s.active.start, d);
+          if (next.rules.every((x, i) => x === d.rules[i]) && next.mission === d.mission) return false;
+          return commit(next);
+        },
+        addArc: (arcId, mode) => {
+          const s = get();
+          if (!s.active) return get().startArc(arcId, mode);
+          const parked: Run = { active: s.active, days: s.days, handled: s.handled, firstProofDay: s.firstProofDay };
+          const others = [...s.others.filter((r) => r.active.arcId !== arcId), parked].slice(-(maxArcs(s.plan) - 1));
+          set({ others });
+          get().startArc(arcId, mode);
+          set({ others });
+        },
+        switchArc: (arcId) => {
+          const s = get();
+          const target = s.others.find((r) => r.active.arcId === arcId);
+          if (!target || !s.active) return;
+          const parked: Run = { active: s.active, days: s.days, handled: s.handled, firstProofDay: s.firstProofDay };
+          set({
+            active: target.active,
+            days: target.days,
+            handled: target.handled,
+            firstProofDay: target.firstProofDay,
+            others: [...s.others.filter((r) => r.active.arcId !== arcId), parked],
+          });
+        },
+        leaveArc: (arcId) => {
+          const s = get();
+          if (s.active?.arcId !== arcId) return set({ others: s.others.filter((r) => r.active.arcId !== arcId) });
+          const [next, ...rest] = s.others;
+          set(next ? { active: next.active, days: next.days, handled: next.handled, firstProofDay: next.firstProofDay, others: rest } : { active: null, days: {}, handled: {}, firstProofDay: null });
+        },
+        setAvatar: (avatar) => set({ avatar }),
+        setHealthLinked: (healthLinked) => set({ healthLinked }),
+        rememberHash: (hash) => set((s) => ({ proofHashes: [...s.proofHashes, hash].slice(-500) })),
         reset: () => set(initial),
       };
     },
-    { name: 'okio', storage: createJSONStorage(() => AsyncStorage), version: 3,
+    { name: 'okio', storage: createJSONStorage(() => AsyncStorage), version: 4,
       migrate: (p) => ({ ...initial, ...(p as object) }),
       onRehydrateStorage: () => (st) => {
         if (st && !st.seed) useArc.setState({ seed: `okio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` });

@@ -16,6 +16,11 @@ const withoutPush: ConfigPlugin = (c) =>
   withEntitlementsPlist(c, (m) => {
     delete m.modResults['aps-environment'];
     delete m.modResults['com.apple.security.application-groups'];
+    // NO_HEALTH=1 npm run ios:free, if your free Apple ID refuses HealthKit.
+    if (process.env.NO_HEALTH === '1') {
+      delete m.modResults['com.apple.developer.healthkit'];
+      delete m.modResults['com.apple.developer.healthkit.access'];
+    }
     return m;
   });
 

@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { FlameIcon } from '@/components/icons';
-import { Avatar, Dock, PrimaryButton, Screen, SectionHead, TopBar, tap } from '@/components/ui';
+import { Avatar, PrimaryButton, Screen, SectionHead, tap } from '@/components/ui';
 import { arcById } from '@/data/arcs';
 import { dayNumber, streak, todayIso } from '@/lib/arc-logic';
-import { takeProof } from '@/lib/proof';
 import { isPro, useArc } from '@/store/arc';
 import { colors, fonts, type } from '@/theme';
 
@@ -19,7 +18,6 @@ export default function SquadScreen() {
   if (!s.active || s.active.mode === 'solo' || !s.squad) {
     return (
       <Screen>
-        <TopBar active="squad" />
         <View style={{ padding: 20 }}>
           <View style={styles.card}>
             <Text style={type.title}>Arcs hit harder together</Text>
@@ -40,14 +38,8 @@ export default function SquadScreen() {
   const link = `https://okio.app/j/${s.squad.code}`;
   const people = [...s.squad.members, { id: 'me', name: `${s.name} (you)`, doneToday: meDone, streak: streak(s.days, s.active.start, t), you: true }];
 
-  const proof = async () => {
-    const uri = await takeProof();
-    if (uri && s.setProof(uri)) router.push('/celebrate');
-  };
-
   return (
     <Screen>
-      <TopBar active="squad" />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, styles.streak]}>
           <View>
@@ -116,7 +108,6 @@ export default function SquadScreen() {
           </View>
         </View>
       </ScrollView>
-      <Dock onProof={proof} />
     </Screen>
   );
 }
@@ -124,7 +115,7 @@ export default function SquadScreen() {
 const styles = StyleSheet.create({
   pass: { backgroundColor: colors.ink, borderRadius: 24, padding: 18, gap: 6, marginBottom: 8 },
   passTitle: { fontFamily: fonts.displayHeavy, fontSize: 22, letterSpacing: -0.6, color: colors.white },
-  body: { paddingHorizontal: 20, paddingBottom: 150, gap: 18 },
+  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 24 },
   card: { backgroundColor: colors.card, borderRadius: 24, padding: 18 },
   streak: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   big: { fontFamily: fonts.num, fontSize: 84, lineHeight: 84, letterSpacing: -2, color: colors.ink, marginVertical: 6 },

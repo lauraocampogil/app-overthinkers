@@ -1,7 +1,7 @@
 /**
- * Okio design tokens: white, black and greys.
- * Colour belongs to two things only: your Okio (the mascot, grey on day one, its own colours as you lock in days)
- * and the flame of the streak.
+ * Okio design tokens. A white, black and grey base; colour comes from each person's Okio (lib/accent.ts:
+ * every app is tinted with its owner's mascot palette) and from the flame of the streak.
+ * Spacing is on a 4-point grid (multiples of 8 for layout, 4 for fine steps).
  */
 export const colors = {
   bg: '#FFFFFF',
@@ -27,8 +27,10 @@ export const fonts = {
   semibold: 'Geist_600SemiBold',
 } as const;
 
-export const radius = { sm: 12, md: 18, lg: 24, xl: 30, pill: 999 } as const;
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
+export const radius = { sm: 12, md: 16, lg: 24, xl: 32, pill: 999 } as const;
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 40, x5: 48 } as const;
+/** Side padding of every screen. */
+export const gutter = 20;
 
 export const type = {
   hero: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 37, letterSpacing: -1.4, color: colors.ink },

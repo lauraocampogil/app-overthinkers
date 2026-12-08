@@ -6,6 +6,31 @@ The widget shows Okio as still images per mood, swapped by the widget timeline (
 
 > The previous Okio to-do app lives on the `okio-legacy` branch.
 
+## Every rule is measured
+
+| Rule | How Okio measures it |
+|---|---|
+| Steps, workouts (45 min, outdoors) | Apple Health / Health Connect (Samsung Health, Fitbit, Google Fit sync there) |
+| Water | Health (smart bottles and water apps), or tap per glass; glasses logged in Okio are saved to Health |
+| Read N pages | Camera photo of a page + a summary in your own words, checked by Okio's AI |
+| Diet | Camera photo of each meal, checked against the arc's diet |
+| Planning, learning, deep work, mindfulness | In-app focus timer that pauses when you leave the app |
+| Wake-up | Camera photo, time-stamped, must be before the deadline |
+| No social media, no alcohol… | Honour: you confirm, your squad sees it |
+
+Photos come only from the camera (no gallery) and each one can prove one thing only (hashed). Logic: `src/lib/measure.ts`; Health: `src/lib/health.ts`.
+
+### Turn on the AI checker
+
+Without it, photo checks say "Counted, but not checked". To check for real:
+
+```bash
+supabase functions deploy verify-proof
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+```
+
+and set `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `.env`. The function is in `supabase/functions/verify-proof`.
+
 ## See it right now in a browser
 
 `npx expo start --web` opens the app in your browser (camera, widgets and payments are simulated or hidden there).
@@ -17,7 +42,7 @@ Expo Go can't run this app (widgets, RevenueCat and the dev client are native), 
 1. `npm install --legacy-peer-deps`
 2. `cp .env.example .env` (keys are optional: without RevenueCat keys, purchases are simulated in dev)
 3. Pick one:
-   - **Free Apple ID (Personal Team), phone plugged in:** `npm run ios:free`. Builds "Okio Dev" without push notifications and the widget, which a free account can't sign.
+   - **Free Apple ID (Personal Team), phone plugged in:** `npm run ios:free`. Builds "Okio Dev" without push notifications and the widget, which a free account can't sign. If signing refuses HealthKit too, run `NO_HEALTH=1 npm run ios:free`.
    - **Paid Apple Developer account, phone plugged in:** `npx expo run:ios --device`
    - **Without Xcode (cloud):** `npx eas-cli@latest init` (first time), then `npx eas-cli@latest build --profile development --platform ios` and install the QR link on your phone (register it first with `npx eas-cli@latest device:create`).
 4. Then `npx expo start` and open the app: it connects to your dev server.

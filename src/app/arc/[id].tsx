@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { RuleRow } from '@/components/arc';
+import { HOW } from '@/components/measured';
 import { ModePicker } from '@/components/ModePicker';
 import { PrimaryButton, SectionHead } from '@/components/ui';
 import { arcById } from '@/data/arcs';
 import { dayNumber, todayIso } from '@/lib/arc-logic';
-import { isPro, useArc, type Mode } from '@/store/arc';
+import { isPro, maxArcs, useArc, type Mode } from '@/store/arc';
 import { colors, fonts, type } from '@/theme';
 
 export default function ArcDetail() {
@@ -18,20 +19,26 @@ export default function ArcDetail() {
   const [confirm, setConfirm] = useState(false);
   if (!arc) return null;
   const pro = isPro(s.plan);
-  const live = s.active?.arcId === arc.id;
+  const live = s.active?.arcId === arc.id || s.others.some((r) => r.active.arcId === arc.id);
+  const running = (s.active ? 1 : 0) + s.others.length;
+  const canStack = pro && running < maxArcs(s.plan);
 
-  const join = () => {
+  const go = (how: 'replace' | 'add') => {
     if ((arc.pro || mode !== 'solo') && !pro) {
       router.push({ pathname: '/paywall', params: { arc: arc.id, mode } });
       return;
     }
+    if (how === 'add') s.addArc(arc.id, mode);
+    else s.startArc(arc.id, mode);
+    router.dismissAll();
+    router.navigate('/');
+  };
+  const join = () => {
     if (s.active && !live && !confirm) {
       setConfirm(true);
       return;
     }
-    s.startArc(arc.id, mode);
-    router.dismissAll();
-    router.replace('/');
+    go('replace');
   };
 
   return (
@@ -47,7 +54,7 @@ export default function ArcDetail() {
         <View style={styles.list}>
           {arc.rules.map((r, i) => (
             <View key={r.title} style={i > 0 && styles.sep}>
-              <RuleRow title={r.title} detail={r.detail} on={false} />
+              <RuleRow title={r.title} detail={[r.detail, HOW[r.verify.kind]].filter(Boolean).join(' · ')} on={false} />
             </View>
           ))}
           <View style={styles.sep}>
@@ -56,12 +63,19 @@ export default function ArcDetail() {
         </View>
       </View>
       {live ? (
-        <PrimaryButton variant="ghost" label={`You're on day ${dayNumber(arc, s.active!.start, todayIso())}`} onPress={() => router.back()} />
+        <PrimaryButton variant="ghost" label={s.active?.arcId === arc.id ? `You're on day ${dayNumber(arc, s.active.start, todayIso())}` : 'Running · switch to it on Today'} onPress={() => router.back()} />
       ) : (
         <>
           <ModePicker value={mode} onChange={setMode} pro={pro} />
+          {s.active && canStack ? (
+            <PrimaryButton label={`Run it next to ${arcById(s.active.arcId)?.name}`} onPress={() => go('add')} />
+          ) : null}
+          {s.active && !pro ? (
+            <PrimaryButton variant="ghost" label="Run two arcs at once with Pro" onPress={() => router.push({ pathname: '/paywall', params: { arc: arc.id, mode } })} />
+          ) : null}
           <PrimaryButton
-            label={confirm ? `Replace ${arcById(s.active!.arcId)?.name}? Tap again` : arc.startsOn ? 'Join the January Arc' : 'Start day 1 today'}
+            variant={s.active && canStack ? 'ghost' : 'dark'}
+            label={confirm ? `Replace ${arcById(s.active!.arcId)?.name}? Tap again` : s.active ? `Replace ${arcById(s.active.arcId)?.name}` : arc.startsOn ? 'Join the January Arc' : 'Start day 1 today'}
             onPress={join}
           />
         </>
