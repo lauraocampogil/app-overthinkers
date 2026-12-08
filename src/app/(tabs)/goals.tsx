@@ -30,7 +30,7 @@ export default function Goals() {
         <Text style={styles.h1}>Goals</Text>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
           <View style={styles.mantra}>
-            <Text style={type.overline}>Your mantra</Text>
+            <Text style={[type.overline, { color: okio.lilac }]}>Your mantra</Text>
             <Text style={styles.mantraText}>{s.mantra || 'Choose a mantra'}</Text>
           </View>
         </Pressable>
@@ -42,8 +42,8 @@ export default function Goals() {
               <Text style={type.muted}>Write it down. Okio keeps it in sight.</Text>
             </View>
           ) : null}
-          {active.map((g) => (
-            <GoalCard key={g.id} goal={g} days={daysOnGoal(s.entries, g.id)} onPress={() => open(g.id)} />
+          {active.map((g, i) => (
+            <GoalCard key={g.id} goal={g} index={i} days={daysOnGoal(s.entries, g.id)} onPress={() => open(g.id)} />
           ))}
           <Pressable accessibilityRole="button" onPress={add} style={styles.add}>
             <PlusIcon />
@@ -82,11 +82,11 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
   h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
-  mantra: { borderRadius: radius.lg, padding: 20, gap: 4, borderWidth: 1.5, borderColor: okio.lilac, backgroundColor: colors.white },
-  mantraText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
-  empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: okio.mist },
-  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },
+  mantra: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.ink },
+  mantraText: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.white },
+  empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.card },
+  add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.pill, backgroundColor: colors.card },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   sign: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
-  signDate: { fontFamily: fonts.semibold, fontSize: fs.caption, color: okio.blue, width: 48 },
+  signDate: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink, width: 48 },
 });

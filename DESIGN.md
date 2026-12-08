@@ -4,11 +4,22 @@ The one source of truth for how Okio looks and behaves. Read it before building 
 screen, and check your work against it. Tokens live in `src/theme.ts`, components in
 `src/components/ui.tsx` and `src/components/goal.tsx`. Owner: Laura.
 
+## Visual direction (decided 8 Dec, from Laura's references)
+
+Bold, worked-on, never pale. Like the best wellness and productivity apps:
+- **Light grey canvas** (`bg #F2F2F4`) with **white cards** (`card`) for inputs, rows and lists.
+- **Solid, saturated colour blocks** in Okio's palette (violet hero, sky, pink, lilac) with **black
+  text** on them. No gradients anywhere, no pale tints, no aurora.
+- **Okio steps out of its block** (mascot overlapping the top-right corner) or sits on a solid circle.
+- **Big numbers as design** (days worked on, stacked records on You, the trial day).
+- **Black for contrast**: primary buttons, the mantra card on Goals, the active day, the nav pill;
+  links are black and underlined.
+- **Nav**: black pill, 264 wide, 64 high, icons only; the active tab sits in a white circle.
+
 ## Point of view (the one idea)
 
-**You fill with colour as you show up.** Okio starts soft and greyish, and so does the app: the
-aurora and every Okio gradient bloom with the days you showed up this cycle (`useBloom`, never below
-55% so Okio's tones always show) and reach full colour on day 30. Every screen honours that idea:
+**You fill with colour as you show up.** Okio itself starts soft and greyish and gains its colours
+with every day you show up this cycle, reaching full colour on day 30 (the app's blocks stay bold). Every screen honours that idea:
 the celebration says Okio got more colour, achieved goals make it sparkle, the paywall shows the
 full-colour version of what's ahead.
 

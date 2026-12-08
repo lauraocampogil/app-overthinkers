@@ -90,9 +90,9 @@ export function HoldButton({ label, onDone, disabled, ms = 1200 }: { label: stri
 
 const styles = StyleSheet.create({
   breath: { width: 176, height: 176, borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  breathNum: { fontFamily: fonts.num, fontSize: fs.number, letterSpacing: -1.6, color: colors.white },
-  breathOf: { fontFamily: fonts.medium, fontSize: fs.caption, color: onGradient.soft },
-  breathLabel: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.deep },
+  breathNum: { fontFamily: fonts.num, fontSize: fs.number, letterSpacing: -1.6, color: colors.ink },
+  breathOf: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink },
+  breathLabel: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
   hold: { height: 56, borderRadius: radius.pill, backgroundColor: colors.ink, overflow: 'hidden', justifyContent: 'center' },
   holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
   holdText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.white, textAlign: 'center', lineHeight: 56 },

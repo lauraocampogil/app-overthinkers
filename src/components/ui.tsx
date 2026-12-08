@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
@@ -7,20 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, fonts, fs, okio, radius, type } from '@/theme';
 
-import { useBloom } from '@/lib/mascot';
-
 import { BackIcon } from './icons';
-import { greyed } from './Mascot';
 
 export const tap = () => void Haptics.selectionAsync().catch(() => {});
 export const thump = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
 export const success = () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
 /** The calm Okio aurora behind a screen: blue to lilac at the top, fading into white. */
-export function Ambient({ height = 420 }: { height?: number }) {
-  const b = useBloom();
-  const c = okio.aurora.map((x) => greyed(x, (1 - b) * 0.8)) as [string, string, string];
-  return <LinearGradient pointerEvents="none" colors={c} locations={[0, 0.45, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height }} />;
+export function Ambient(_: { height?: number }) {
+  // The light grey background does the work now; kept so screens don't need to change.
+  return null;
 }
 
 export function Screen({ children, style, edges = ['top'] }: { children: ReactNode; style?: ViewStyle; edges?: ('top' | 'bottom')[] }) {

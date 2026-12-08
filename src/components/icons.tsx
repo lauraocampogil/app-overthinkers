@@ -140,3 +140,16 @@ export const HandIcon = ({ size = 22, color = colors.ink }: P) => (
     <Path d="M9 12l2.2 2.2L15.5 10" {...line(color)} />
   </Svg>
 );
+
+export const SoundIcon = ({ size = 18, color = colors.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M4 10v4h3.5L12 18V6L7.5 10H4z" fill={color} />
+    <Path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+  </Svg>
+);
+
+export const ArrowIcon = ({ size = 18, color = colors.white }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M5 12h13M13 6l6 6-6 6" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);

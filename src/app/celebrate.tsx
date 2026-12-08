@@ -70,9 +70,9 @@ export default function Celebrate() {
         {full ? 'You manifested it, made a move and closed the day. That is how it becomes real.' : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
       </Text>
       <View style={styles.stats}>
-        <View style={[styles.stat, { backgroundColor: brand.mist }]}>
-          <Text style={[styles.statNum, { color: brand.deep }]}>{run}</Text>
-          <Text style={[type.label, { color: brand.deep }]}>days in a row</Text>
+        <View style={[styles.stat, { backgroundColor: brand.violet }]}>
+          <Text style={[styles.statNum, { color: colors.ink }]}>{run}</Text>
+          <Text style={[type.label, { color: colors.ink }]}>days in a row</Text>
         </View>
         <View style={styles.stat}>
           <Text style={styles.statNum}>{Math.round((locked / CYCLE_DAYS) * 100)}%</Text>

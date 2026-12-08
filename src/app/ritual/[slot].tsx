@@ -88,8 +88,8 @@ function Morning({ e, save, reps, affirmation, accent, focus }: P) {
       <TextInput value={text} onChangeText={setText} multiline autoFocus placeholder="It's done. I…" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 200, textAlignVertical: 'top' }]} accessibilityLabel="Your manifestation for today" />
       {goal?.plan ? (
         <View style={styles.planBox}>
-          <Text style={[type.label, { color: okio.deep }]}>And if it gets hard</Text>
-          <Text style={[type.body, { color: okio.deep }]}>{goal.plan}</Text>
+          <Text style={[type.label, { color: colors.ink }]}>And if it gets hard</Text>
+          <Text style={[type.body, { color: colors.ink }]}>{goal.plan}</Text>
         </View>
       ) : null}
       <HoldButton label={words < 8 ? `${8 - words} more words` : 'Hold to seal it'} disabled={words < 8} onDone={() => {
@@ -200,11 +200,11 @@ const styles = StyleSheet.create({
   moods: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mood: { height: 40, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, justifyContent: 'center' },
   moodText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
-  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
   pick: { height: 36, maxWidth: 220, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, justifyContent: 'center' },
   pickText: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink },
-  goalLine: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, color: okio.deep, backgroundColor: okio.mist, padding: 16, borderRadius: radius.md, overflow: 'hidden' },
-  planBox: { padding: 16, borderRadius: radius.md, backgroundColor: okio.mist, gap: 4 },
+  goalLine: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, color: colors.ink, backgroundColor: okio.lilac, padding: 16, borderRadius: radius.md, overflow: 'hidden' },
+  planBox: { padding: 16, borderRadius: radius.md, backgroundColor: okio.lilac, gap: 4 },
   rep: { width: 160, height: 160, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   repNum: { fontFamily: fonts.num, fontSize: fs.number, lineHeight: 60, letterSpacing: -2 },
   repOf: { fontFamily: fonts.semibold, fontSize: fs.caption },

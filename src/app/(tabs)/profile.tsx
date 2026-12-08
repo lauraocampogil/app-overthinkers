@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Glow, MantraPicker } from '@/components/goal';
+import { MantraPicker } from '@/components/goal';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
 import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
@@ -11,7 +11,7 @@ import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { askPermission } from '@/lib/notifications';
 import { pickAvatar } from '@/lib/proof';
-import { cycleDay } from '@/lib/ritual';
+import { cycleDay, signs } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
 import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/theme';
 
@@ -47,14 +47,24 @@ export default function You() {
           </View>
         </View>
 
-        <View style={styles.okio}>
-          <Glow size={120}>
-            <Mascot seed={m.seed} size={72} mood={m.mood} color={m.color} bond={m.bond} />
-          </Glow>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={type.overline}>Your Okio</Text>
-            <Text style={styles.okioText}>{Math.round(m.earned * 100)}% coloured</Text>
-          </View>
+        {/* Your records: stacked colour blocks with big numbers. */}
+        <View>
+          {[
+            { n: m.locked, label: 'Days you showed up', bg: okio.violet },
+            { n: signs(s.entries).length, label: 'Signs you got closer', bg: okio.sky },
+            { n: s.goals.filter((g) => g.achievedAt).length, label: 'Goals achieved', bg: okio.pink },
+            { n: Math.round(m.earned * 100), label: 'Okio’s colour, %', bg: okio.lilac },
+          ].map((r, i) => (
+            <View key={r.label} style={[styles.record, { backgroundColor: r.bg, marginTop: i ? -20 : 0, zIndex: i }]}>
+              <Text style={styles.recordNum}>{r.n}</Text>
+              <Text style={styles.recordLabel}>{r.label}</Text>
+              {i === 3 ? (
+                <View style={styles.recordMascot} pointerEvents="none">
+                  <Mascot seed={m.seed} size={110} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
+                </View>
+              ) : null}
+            </View>
+          ))}
         </View>
 
         <View style={styles.section}>
@@ -92,7 +102,7 @@ export default function You() {
                   <Text style={type.bodyStrong}>{x.name}</Text>
                   <Text style={[type.muted, { fontSize: fs.small }]}>{x.blurb}</Text>
                 </View>
-                {locked ? <Text style={styles.pro}>PRO</Text> : <View style={[styles.radio, on && { borderColor: okio.blue, borderWidth: 7 }]} />}
+                {locked ? <Text style={styles.pro}>PRO</Text> : <View style={[styles.radio, on && { borderColor: colors.ink, borderWidth: 7 }]} />}
               </Pressable>
             );
           })}
@@ -111,7 +121,7 @@ export default function You() {
                   </View>
                   <Switch
                     value={r.on}
-                    trackColor={{ true: okio.blue, false: colors.line }}
+                    trackColor={{ true: colors.ink, false: colors.line }}
                     onValueChange={async (on) => {
                       // Free: one reminder a day. Pro: up to three.
                       if (on && onCount >= 1 && !pro) return router.push({ pathname: '/paywall', params: { from: 'reminders' } });
@@ -162,21 +172,23 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 64, height: 64, borderRadius: radius.pill },
-  avatarEmpty: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  avatarEmpty: { backgroundColor: okio.pink, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.ink },
   name: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
-  okio: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.lg, paddingRight: 20, backgroundColor: colors.card },
-  okioText: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
+  record: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 88, paddingHorizontal: 20, paddingTop: 4, borderRadius: radius.lg },
+  recordNum: { fontFamily: fonts.num, fontSize: fs.number, lineHeight: 52, letterSpacing: -1.6, color: colors.ink, minWidth: 64 },
+  recordLabel: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, flex: 1 },
+  recordMascot: { position: 'absolute', right: 0, top: -24 },
   section: { gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
-  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
-  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.6, color: okio.deep, backgroundColor: okio.mist, padding: 20, borderRadius: radius.md, overflow: 'hidden' },
-  seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.md, padding: 4 },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.white, backgroundColor: colors.ink, padding: 20, borderRadius: radius.md, overflow: 'hidden' },
+  seg: { flexDirection: 'row', backgroundColor: colors.cardDeep, borderRadius: radius.pill, padding: 4 },
   segBtn: { flex: 1, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.white, shadowColor: okio.deep, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
-  method: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line },
+  method: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.card, backgroundColor: colors.card },
   radio: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   remind: { padding: 16, borderRadius: radius.md, backgroundColor: colors.card },

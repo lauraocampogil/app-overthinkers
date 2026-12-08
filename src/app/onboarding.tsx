@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AffirmationPicker, Glow, MantraPicker, OptionRow } from '@/components/goal';
+import { AffirmationPicker, MantraPicker, OptionRow } from '@/components/goal';
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
@@ -191,10 +191,10 @@ export default function Onboarding() {
           {step === 'reveal' ? (
             <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 24 }}>
               <View style={styles.reveal}>
-                <Glow size={240} full>
-                  <Mascot seed={seed} size={140} mood="happy" color={0.6} bond={0.3} />
-                </Glow>
-                <Text style={type.overline}>Your mantra</Text>
+                <View style={styles.revealMascot} pointerEvents="none">
+                  <Mascot seed={seed} size={150} mood="happy" color={0.6} bond={0.3} />
+                </View>
+                <Text style={[type.overline, { color: colors.ink, opacity: 0.6 }]}>Your mantra</Text>
                 <Text style={styles.revealMantra}>{mantra}</Text>
               </View>
               <View style={styles.sum}>
@@ -265,7 +265,7 @@ function Building({ name }: { name: string }) {
       <View style={{ gap: 12, alignSelf: 'stretch' }}>
         {lines.map((l, i) => (
           <View key={l} style={styles.buildRow}>
-            <View style={[styles.buildDot, i < n && { backgroundColor: okio.blue, borderColor: okio.blue }]}>{i < n ? <CheckIcon size={12} /> : null}</View>
+            <View style={[styles.buildDot, i < n && { backgroundColor: colors.ink, borderColor: colors.ink }]}>{i < n ? <CheckIcon size={12} /> : null}</View>
             <Text style={[type.bodyStrong, { color: i < n ? colors.ink : colors.faint }]}>{l}</Text>
           </View>
         ))}
@@ -279,8 +279,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: gutter, height: 48 },
   backBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   back: { fontFamily: fonts.medium, fontSize: fs.title, lineHeight: 32, color: colors.ink },
-  track: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.card, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: radius.pill, backgroundColor: okio.blue },
+  track: { flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.cardDeep, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.ink },
   body: { paddingHorizontal: gutter, paddingTop: 16, paddingBottom: 32, gap: 16 },
   h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
@@ -288,15 +288,16 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   warn: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 20, color: colors.danger },
   how: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.md, backgroundColor: colors.card },
-  howNum: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
-  howNumText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
+  howNum: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: okio.violet, alignItems: 'center', justifyContent: 'center' },
+  howNumText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
   preview: { marginTop: 8, borderRadius: radius.md, padding: 16, backgroundColor: colors.system, gap: 4 },
   previewApp: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.muted },
   previewText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 20, color: colors.ink },
   buildRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
   buildDot: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  reveal: { alignItems: 'center', gap: 4 },
-  revealMantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, textAlign: 'center' },
+  reveal: { borderRadius: radius.lg, backgroundColor: okio.violet, padding: 24, paddingTop: 96, marginTop: 48, gap: 6 },
+  revealMascot: { position: 'absolute', right: 12, top: -56 },
+  revealMantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   sum: { borderRadius: radius.lg, padding: 20, backgroundColor: colors.card, gap: 2 },
   sumText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink },
   foot: { paddingHorizontal: gutter, paddingBottom: 8, paddingTop: 8 },

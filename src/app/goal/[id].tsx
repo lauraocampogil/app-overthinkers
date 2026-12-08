@@ -85,7 +85,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
               <Image source={{ uri: goal.photo }} style={styles.photo} />
             ) : (
               <View style={[styles.photo, styles.photoEmpty]}>
-                <Text style={[type.bodyStrong, { color: okio.deep }]}>+ Add a photo</Text>
+                <Text style={[type.bodyStrong, { color: colors.ink }]}>+ Add a photo</Text>
               </View>
             )}
           </Pressable>
@@ -161,9 +161,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
   q: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, marginTop: 4 },
-  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
-  aff: { padding: 16, borderRadius: radius.md, backgroundColor: okio.mist },
-  affText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: okio.deep },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
+  aff: { padding: 16, borderRadius: radius.md, backgroundColor: okio.violet },
+  affText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sugg: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, backgroundColor: colors.card, maxWidth: '100%' },
   suggOn: { backgroundColor: colors.ink },

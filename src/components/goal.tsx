@@ -1,50 +1,30 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal } from '@/data/manifest';
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
-import { useBloom } from '@/lib/mascot';
-
 import { CheckIcon } from './icons';
-import { greyed } from './Mascot';
 import { fieldStyle, tap } from './ui';
 
 /**
  * Okio's gradient, for heroes and the mantra card. It blooms with the person's progress (see
  * useBloom): softer on day 1, full colour on day 30. `full` skips that (paywall, onboarding reveal).
  */
-export function OkioGradient({ children, style, soft, full }: { children?: React.ReactNode; style?: ViewStyle | ViewStyle[]; soft?: boolean; full?: boolean }) {
-  const b = useBloom();
-  const base = soft ? okio.soft : okio.hero;
-  const c = full ? [...base] : base.map((x) => greyed(x, (1 - b) * 0.8));
-  return (
-    <LinearGradient colors={c as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={style}>
-      {children}
-    </LinearGradient>
-  );
+export function OkioGradient({ children, style, soft }: { children?: React.ReactNode; style?: ViewStyle | ViewStyle[]; soft?: boolean; full?: boolean }) {
+  // Solid Okio violet (soft = mist). Pale gradients made the app look generic.
+  return <View style={[{ backgroundColor: soft ? okio.mist : okio.violet }, style as ViewStyle]}>{children}</View>;
 }
 
 /**
  * A soft halo of Okio's colours behind the mascot: light, not a box. It blooms with progress.
  * Use this instead of putting the mascot on a gradient card.
  */
-export function Glow({ size, children, full }: { size: number; children?: React.ReactNode; full?: boolean }) {
-  const b = full ? 1 : useBloom(); // eslint-disable-line react-hooks/rules-of-hooks
+export function Glow({ size, children, color = okio.lilac }: { size: number; children?: React.ReactNode; full?: boolean; color?: string }) {
+  // A bold solid circle of Okio colour behind the mascot (like an illustration on a colour block).
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id="okioGlow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={okio.lilac} stopOpacity={0.15 + 0.5 * b} />
-            <Stop offset="0.5" stopColor={okio.sky} stopOpacity={0.3 * b} />
-            <Stop offset="1" stopColor={colors.white} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#okioGlow)" />
-      </Svg>
+      <View style={{ position: 'absolute', width: size * 0.86, height: size * 0.86, borderRadius: size, backgroundColor: color }} />
       {children}
     </View>
   );
@@ -125,17 +105,22 @@ export function MantraPicker({ area, value, onChange }: { area?: AreaId; value: 
   );
 }
 
-/** A goal at a glance: area, your words, the first affirmation and how many days you worked on it. */
-export function GoalCard({ goal, days, onPress, compact, style }: { goal: Goal; days: number; onPress?: () => void; compact?: boolean; style?: ViewStyle }) {
+/** A goal as a bold colour block: area, your words, and the days you worked on it as a big number. */
+export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { goal: Goal; days: number; onPress?: () => void; compact?: boolean; style?: ViewStyle; index?: number }) {
   const done = !!goal.achievedAt;
+  const bg = done ? colors.ink : okio.blocks[index % okio.blocks.length];
+  const fg = done ? colors.white : colors.ink;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.goal, compact && styles.goalCompact, style, pressed && { opacity: 0.85 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.goal, { backgroundColor: bg }, compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
       <View style={styles.goalTop}>
-        <Text style={styles.area}>{areaLabel(goal.area)}</Text>
-        {done ? <Text style={styles.achieved}>Achieved</Text> : <Text style={styles.days}>{days} {days === 1 ? 'day' : 'days'}</Text>}
+        <Text style={[styles.area, { color: fg }]}>{areaLabel(goal.area)}</Text>
+        {done ? <Text style={styles.achieved}>Achieved</Text> : null}
       </View>
-      <Text style={[styles.goalText, compact && { fontSize: fs.body, lineHeight: 22 }]} numberOfLines={compact ? 3 : 4}>{goal.text}</Text>
-      {goal.affirmations[0] ? <Text style={styles.goalAff} numberOfLines={2}>“{goal.affirmations[0]}”</Text> : null}
+      <Text style={[styles.goalText, { color: fg }, compact && { fontSize: fs.body, lineHeight: 22 }]} numberOfLines={compact ? 3 : 2}>{goal.text}</Text>
+      <View style={styles.goalFoot}>
+        <Text style={[styles.goalNum, { color: fg }]}>{days}</Text>
+        <Text style={[styles.goalNumLabel, { color: fg }]}>{days === 1 ? 'day' : 'days'}{'\n'}worked on</Text>
+      </View>
     </Pressable>
   );
 }
@@ -147,19 +132,20 @@ const styles = StyleSheet.create({
   check: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.white, borderColor: colors.white },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 24, paddingTop: 8 },
-  textLink: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
+  textLink: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
   seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.md, padding: 4 },
   segBtn: { flex: 1, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.white, shadowColor: okio.deep, shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
   add: { height: 56, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.ink, justifyContent: 'center' },
   addText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
-  goal: { borderRadius: radius.lg, padding: 16, gap: 8, overflow: 'hidden', minHeight: 132, backgroundColor: colors.card },
-  goalCompact: { width: 232, minHeight: 156 },
+  goal: { borderRadius: radius.lg, padding: 20, gap: 8, overflow: 'hidden', minHeight: 176 },
+  goalCompact: { width: 220, minHeight: 176 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  area: { fontFamily: fonts.semibold, fontSize: fs.caption, letterSpacing: 0.3, color: okio.deep, textTransform: 'uppercase' },
-  days: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted },
-  achieved: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white, backgroundColor: okio.blue, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.xs, overflow: 'hidden' },
-  goalText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, letterSpacing: -0.4, color: colors.ink },
-  goalAff: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 19, color: okio.deep },
+  area: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', opacity: 0.7 },
+  achieved: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.ink, backgroundColor: okio.lilac, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
+  goalText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5 },
+  goalFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 'auto' },
+  goalNum: { fontFamily: fonts.num, fontSize: fs.number, lineHeight: 50, letterSpacing: -1.6 },
+  goalNumLabel: { fontFamily: fonts.medium, fontSize: fs.caption, lineHeight: 16, opacity: 0.7, paddingBottom: 8 },
 });

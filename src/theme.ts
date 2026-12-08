@@ -1,17 +1,19 @@
 /**
- * Okio design tokens. A white, black and grey base; colour comes from Okio itself: sky blue, blue, violet,
- * lilac and pink, used as soft gradients (see `okio` below). Same palette for everyone.
+ * Okio design tokens. A light grey base with white cards, black for contrast, and Okio's colours as
+ * bold SOLID blocks (violet, sky, pink, blue) with black text on them. No pale gradients.
  * Spacing is on a 4-point grid (multiples of 8 for layout, 4 for fine steps).
  */
 export const colors = {
-  bg: '#FFFFFF',
-  card: '#F4F4F4',
-  cardDeep: '#EDEDED',
+  /** Screen background: light grey, so white cards and colour blocks pop. */
+  bg: '#F2F2F4',
+  /** Cards, inputs and option rows. */
+  card: '#FFFFFF',
+  cardDeep: '#E7E7EB',
   ink: '#0A0A0A',
   inkSoft: '#1C1C1C',
   muted: '#6E6E6E',
   faint: '#A6A6A6',
-  line: '#E6E6E6',
+  line: '#E3E3E8',
   white: '#FFFFFF',
   fire: '#FF5B1F',
   danger: '#D93636',
@@ -22,17 +24,19 @@ export const colors = {
 } as const;
 
 /**
- * Okio's own colours, taken from the mascot: sky, blue, violet, lilac, pink. Calm but premium:
- * always as slow, soft gradients on white, never flat or neon.
+ * Okio's own colours, taken from the mascot, used as SOLID, saturated blocks with black text
+ * (like the best wellness apps): violet is the hero, sky and pink the companions, blue for accents.
  */
 export const okio = {
-  sky: '#A9E2F8',
-  blue: '#5A72E8',
-  violet: '#8C7EF2',
-  lilac: '#C7A9F7',
-  pink: '#EDB6E3',
-  deep: '#2F3D9E',
-  mist: '#F2F3FE',
+  sky: '#8ECDFF',
+  blue: '#4D63F5',
+  violet: '#9D8BFA',
+  lilac: '#C9B8FF',
+  pink: '#F8AEDF',
+  deep: '#2B2F8C',
+  mist: '#ECEBFF',
+  /** Block colours in order, for goal cards and stacked records. */
+  blocks: ['#9D8BFA', '#8ECDFF', '#F8AEDF', '#C9B8FF'] as const,
   /** Hero cards (mantra, paywall): deep enough for white text, soft at the edges. */
   hero: ['#86C9F0', '#5A72E8', '#8C7EF2', '#E3A9DE'] as const,
   /** Cards and tints. */

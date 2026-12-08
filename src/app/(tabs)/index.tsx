@@ -1,24 +1,28 @@
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Linking } from 'react-native';
 import * as Speech from 'expo-speech';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Board } from '@/components/arc';
-import { GoalCard, Glow } from '@/components/goal';
-import { CheckIcon, ChevronIcon, FlameIcon, PlusIcon } from '@/components/icons';
+import { GoalCard } from '@/components/goal';
+import { ArrowIcon, CheckIcon, ChevronIcon, FlameIcon, PlusIcon, SoundIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
-import { Ambient, success, tap } from '@/components/ui';
-import { activeGoals, affirmationOfDay, CYCLE_DAYS, FREE_GOALS, goalOfDay, greeting, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
-import { notificationsAllowed } from '@/lib/notifications';
+import { success, tap } from '@/components/ui';
+import { activeGoals, affirmationOfDay, FREE_GOALS, goalOfDay, greeting, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
 import { addDays, todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
+import { notificationsAllowed } from '@/lib/notifications';
 import { cycleDay, daysOnGoal, slotDone, slotNow, streak } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter, motion, okio, onGradient, radius, type } from '@/theme';
+import { colors, fonts, fs, gutter, motion, okio, radius, type } from '@/theme';
 
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/**
+ * Today, built like the best wellness apps: a light grey canvas, one bold violet block for the mantra
+ * with Okio stepping out of it, a week strip, one coloured "minute" card, colourful goal cards.
+ */
 export default function Today() {
   const s = useOkio();
   const m = useMascot();
@@ -26,7 +30,6 @@ export default function Today() {
   const [toast, setToast] = useState<string | null>(null);
   const [now, setNow] = useState(new Date());
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  // The day has a clock: the note opens at the morning time, a new one comes tomorrow.
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000);
     void notificationsAllowed().then(setAllowed);
@@ -48,33 +51,34 @@ export default function Today() {
   const focus = goalOfDay(s.goals, day);
   const affirmation = affirmationOfDay(s.goals, day);
   const move = e.midday?.action ?? moveFor(focus, day);
-  const doneIdx = new Set<number>();
-  for (let i = 0; i < CYCLE_DAYS; i++) if (s.entries[addDays(s.cycleStart, i)]?.done && addDays(s.cycleStart, i) !== t) doneIdx.add(i);
-  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const hi = greeting(s.name, day, now.getHours());
+
+  // The day has a clock: the note opens at the morning time, a new one comes tomorrow.
   const noteAt = s.reminders.morning.on ? s.reminders.morning.time : '08:00';
   const [nh, nm] = noteAt.split(':').map(Number);
   const opensIn = nh * 60 + nm - (now.getHours() * 60 + now.getMinutes());
   const noteLocked = opensIn > 0 && s.noteSeen !== t;
   const noteRead = s.noteSeen === t;
-  const noteLabel = noteLocked
-    ? `Your note opens in ${opensIn >= 60 ? `${Math.floor(opensIn / 60)}h ${opensIn % 60}m` : `${opensIn} min`}`
-    : noteRead
-      ? `Read again · a new one tomorrow at ${noteAt}`
-      : `${s.futureName || 'Future you'} left you a note`;
+  const noteLabel = noteLocked ? `Note opens in ${opensIn >= 60 ? `${Math.floor(opensIn / 60)}h ${opensIn % 60}m` : `${opensIn} min`}` : noteRead ? 'Read today’s note again' : `Note from ${s.futureName || 'future you'}`;
+
+  // This week, Monday first.
+  const dow = (now.getDay() + 6) % 7;
+  const week = WEEK.map((label, i) => {
+    const d = addDays(t, i - dow);
+    return { label, num: Number(d.slice(8)), today: i === dow, done: !!s.entries[d]?.done };
+  });
 
   const sub: Record<Slot, string> = {
-    morning: slotDone(e, 'morning', s.method) ? 'Done. It already feels a bit more real.' : focus ? `Write “${focus.text}” as if it already happened.` : 'Write today as if it already went well.',
+    morning: focus ? `Write “${focus.text}” as if it already happened.` : 'Write today as if it already went well.',
     midday: move,
-    evening: slotDone(e, 'evening', s.method) ? 'Done. Sleep well.' : 'One good thing, and one sign you got closer.',
+    evening: 'One good thing, and one sign you got closer.',
   };
-  // One ritual is enough: put the one that fits the time of day first, the rest underneath.
   const featured = SLOTS.find((x) => x === slot && !slotDone(e, x, s.method)) ?? SLOTS.find((x) => !slotDone(e, x, s.method));
   const others = SLOTS.filter((x) => x !== featured);
 
-  const openSlot = (slot: Slot) => {
+  const openSlot = (x: Slot) => {
     tap();
-    router.push({ pathname: '/ritual/[slot]', params: { slot } });
+    router.push({ pathname: '/ritual/[slot]', params: { slot: x } });
   };
   const tickMove = () => {
     const locked = s.write((x) => ({ ...x, midday: { ...x.midday, goalId: focus?.id, action: move, done: true } }));
@@ -94,84 +98,55 @@ export default function Today() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <Ambient />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        {/* Header: avatar, greeting, streak */}
         <View style={styles.header}>
+          <Pressable onPress={() => router.navigate('/profile')} style={styles.avatar} accessibilityLabel="You">
+            {s.avatar ? <Image source={{ uri: s.avatar }} style={StyleSheet.absoluteFill} /> : <Text style={styles.initial}>{(s.name || 'Y')[0].toUpperCase()}</Text>}
+          </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={type.overline}>{date}</Text>
-            <Text style={styles.h1}>{hi.title}</Text>
-            <Text style={[type.muted, { marginTop: 2 }]}>{hi.line}</Text>
+            <Text style={type.muted}>{hi.title.split(',')[0]},</Text>
+            <Text style={styles.name}>{s.name || 'you'}</Text>
           </View>
           <View style={styles.streak} accessibilityLabel={`${st} days in a row`}>
-            <FlameIcon size={16} color={okio.violet} />
+            <FlameIcon size={16} color={colors.ink} />
             <Text style={styles.streakText}>{st}</Text>
           </View>
         </View>
 
-        {/* Mantra: the first thing you see, every time. */}
+        {/* The mantra: one bold violet block, Okio stepping out of it. */}
         <Animated.View entering={FadeInDown.duration(motion.enter)}>
-        <View style={styles.hero}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Your mantra: ${s.mantra}. Tap to hear it.`}
             onPress={() => { tap(); Speech.stop(); Speech.speak(s.mantra, { rate: 0.85 }); }}
-            style={styles.heroTop}
+            style={styles.hero}
           >
-            <Glow size={200}>
-              <Mascot seed={m.seed} size={170} mood={m.mood} color={m.color} bond={m.bond} />
-            </Glow>
-            <Text style={[type.overline, { marginTop: -24 }]}>Your mantra</Text>
+            <View style={styles.heroMascot} pointerEvents="none">
+              <Mascot seed={m.seed} size={150} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
+            </View>
+            <Text style={styles.heroLabel}>Your mantra</Text>
             <Text style={styles.mantra}>{s.mantra || 'One step at a time'}</Text>
+            <Pressable accessibilityRole="button" disabled={noteLocked} onPress={() => { tap(); router.push('/note'); }} style={[styles.notePill, noteLocked && { opacity: 0.6 }]}>
+              <Text style={styles.notePillText} numberOfLines={1}>{noteLabel}</Text>
+              <View style={styles.noteGo}><ArrowIcon size={14} /></View>
+            </Pressable>
           </Pressable>
-          <Pressable accessibilityRole="button" disabled={noteLocked} onPress={() => { tap(); router.push('/note'); }} style={({ pressed }) => [styles.noteBtn, noteLocked && { opacity: 0.7 }, pressed && { opacity: 0.85 }]}>
-            <View style={[styles.noteDot, (noteLocked || noteRead) && { backgroundColor: colors.faint }]} />
-            <Text style={styles.noteBtnText} numberOfLines={1}>{noteLabel}</Text>
-            <ChevronIcon color={colors.ink} />
-          </Pressable>
-        </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(120).duration(motion.enter)}>
-          <Text style={styles.section}>{featured ? 'Your minute today' : 'All done today'}</Text>
-          {featured ? (
-            <View style={styles.featuredWrap}>
-              <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.featured}>
-                <View style={{ flex: 1, gap: 8 }}>
-                  <Text style={styles.featuredLabel}>{SLOT_TIME[featured].toUpperCase()} · 1 MIN</Text>
-                  <Text style={styles.featuredTitle}>{SLOT_LABEL[featured]}</Text>
-                  <Text style={type.muted} numberOfLines={3}>{sub[featured]}</Text>
-                </View>
-                {featured === 'midday' ? (
-                  <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.box} />
-                ) : (
-                  <View style={styles.go}><ChevronIcon color={colors.white} /></View>
-                )}
-              </Pressable>
+        {/* Week strip */}
+        <View style={styles.week}>
+          {week.map((d) => (
+            <View key={d.label} style={[styles.day, d.today && styles.dayToday]}>
+              <Text style={[styles.dayLabel, d.today && { color: colors.white }]}>{d.label}</Text>
+              <Text style={[styles.dayNum, d.today && { color: colors.white }]}>{d.num}</Text>
+              <View style={[styles.dayDot, d.done && { backgroundColor: d.today ? okio.lilac : okio.violet }]} />
             </View>
-          ) : null}
-          {others.length ? (
-            <Pressable onPress={() => { tap(); setShowMore(!showMore); }} hitSlop={8} style={{ paddingVertical: 12, alignItems: 'center' }}>
-              <Text style={styles.link}>{showMore ? 'Hide' : 'More for today'}</Text>
-            </Pressable>
-          ) : null}
-          {showMore ? <View style={{ gap: 8 }}>
-            {others.map((slot) => {
-              const done = slotDone(e, slot, s.method);
-              return (
-                <Pressable key={slot} accessibilityRole="button" accessibilityLabel={`${SLOT_LABEL[slot]}. ${sub[slot]}${done ? '. Done' : ''}`} onPress={() => openSlot(slot)} style={({ pressed }) => [styles.ritual, done && styles.ritualDone, pressed && { opacity: 0.8 }]}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.ritualTitle}>{SLOT_LABEL[slot]}</Text>
-                    <Text style={[type.muted, { fontSize: fs.small }]} numberOfLines={1}>{sub[slot]}</Text>
-                  </View>
-                  {done ? <View style={styles.tick}><CheckIcon size={13} /></View> : slot === 'midday' ? <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.boxSmall} /> : <ChevronIcon />}
-                </Pressable>
-              );
-            })}
-          </View> : null}
-        </Animated.View>
+          ))}
+        </View>
 
         {allowed === false && SLOTS.some((x) => s.reminders[x].on) ? (
-          <Pressable accessibilityRole="button" onPress={() => { tap(); void Linking.openSettings(); }} style={styles.planNudge}>
+          <Pressable accessibilityRole="button" onPress={() => { tap(); void Linking.openSettings(); }} style={styles.row}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={type.bodyStrong}>Reminders are off on this phone</Text>
               <Text style={type.muted}>Turn them on to get your mantra.</Text>
@@ -180,26 +155,80 @@ export default function Today() {
           </Pressable>
         ) : null}
 
-        {/* Goals: always in sight. */}
+        {/* Your minute: one action */}
+        <Animated.View entering={FadeInDown.delay(100).duration(motion.enter)}>
+          <Text style={styles.section}>{featured ? 'Your minute' : 'All done today'}</Text>
+          {featured ? (
+            <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.minute}>
+              <View style={styles.chips}>
+                <Text style={styles.chip}>{SLOT_TIME[featured]}</Text>
+                <Text style={styles.chip}>1 min</Text>
+              </View>
+              <Text style={styles.minuteTitle}>{SLOT_LABEL[featured]}</Text>
+              <Text style={styles.minuteSub} numberOfLines={2}>{sub[featured]}</Text>
+              <View style={styles.minuteFoot}>
+                {featured === 'midday' ? (
+                  <Pressable accessibilityRole="button" onPress={tickMove} style={styles.blackPill}>
+                    <Text style={styles.blackPillText}>Done</Text>
+                    <CheckIcon size={14} />
+                  </Pressable>
+                ) : (
+                  <View style={styles.blackPill}>
+                    <Text style={styles.blackPillText}>Start</Text>
+                    <ArrowIcon size={14} />
+                  </View>
+                )}
+              </View>
+            </Pressable>
+          ) : (
+            <View style={[styles.minute, { backgroundColor: okio.pink }]}>
+              <Text style={styles.minuteTitle}>Okio is glowing.</Text>
+              <Text style={styles.minuteSub}>You did all three. See you tomorrow.</Text>
+            </View>
+          )}
+          {others.length ? (
+            <Pressable onPress={() => { tap(); setShowMore(!showMore); }} hitSlop={8} style={{ paddingTop: 12, alignItems: 'center' }}>
+              <Text style={styles.link}>{showMore ? 'Hide' : 'More for today'}</Text>
+            </Pressable>
+          ) : null}
+          {showMore ? (
+            <View style={{ gap: 8, marginTop: 8 }}>
+              {others.map((x) => {
+                const done = slotDone(e, x, s.method);
+                return (
+                  <Pressable key={x} accessibilityRole="button" onPress={() => openSlot(x)} style={styles.row}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={type.bodyStrong}>{SLOT_LABEL[x]}</Text>
+                      <Text style={[type.muted, { fontSize: fs.caption }]} numberOfLines={1}>{done ? 'Done' : sub[x]}</Text>
+                    </View>
+                    {done ? <View style={styles.tick}><CheckIcon size={12} /></View> : <ChevronIcon />}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </Animated.View>
+
+        {/* Goals: colourful, always in sight */}
         <View>
           <View style={styles.sectionRow}>
             <Text style={styles.section}>Your goals</Text>
             <Pressable onPress={() => { tap(); router.navigate('/goals'); }} hitSlop={8}><Text style={styles.link}>See all</Text></Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: gutter }} style={{ marginHorizontal: -gutter }}>
-            {goals.map((g) => (
-              <GoalCard key={g.id} goal={g} days={daysOnGoal(s.entries, g.id)} compact onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })} />
+            {goals.map((g, i) => (
+              <GoalCard key={g.id} goal={g} index={i} days={daysOnGoal(s.entries, g.id)} compact onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })} />
             ))}
             <Pressable accessibilityRole="button" accessibilityLabel="New goal" onPress={newGoal} style={styles.addGoal}>
-              <PlusIcon />
+              <View style={styles.plus}><PlusIcon color={colors.white} /></View>
               <Text style={type.bodyStrong}>New goal</Text>
             </Pressable>
           </ScrollView>
         </View>
 
         {needsPlan(focus, day) && focus ? (
-          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push({ pathname: '/goal/[id]', params: { id: focus.id, plan: '1' } }); }} style={styles.planNudge}>
-            <View style={{ flex: 1, gap: 4 }}>
+          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push({ pathname: '/goal/[id]', params: { id: focus.id, plan: '1' } }); }} style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
               <Text style={type.bodyStrong}>Make a backup plan</Text>
               <Text style={type.muted}>One tap. It makes reaching your goal more likely.</Text>
             </View>
@@ -207,37 +236,20 @@ export default function Today() {
           </Pressable>
         ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Today's affirmation: ${affirmation}. Tap to hear it.`}
-          onPress={() => { tap(); Speech.stop(); Speech.speak(affirmation, { rate: 0.9 }); }}
-          style={styles.aff}
-        >
-          <Text style={type.label}>Today's affirmation · tap to hear it</Text>
-          <Text style={styles.affText}>“{affirmation}”</Text>
-        </Pressable>
-
-        <View style={styles.card}>
-          <View style={styles.boardTop}>
-            <Text style={styles.section}>Day {day} of {CYCLE_DAYS}</Text>
-            <Text style={type.label}>{m.locked} days shown up</Text>
+        {/* Affirmation */}
+        <Pressable accessibilityRole="button" accessibilityLabel={`Today's affirmation: ${affirmation}. Tap to hear it.`} onPress={() => { tap(); Speech.stop(); Speech.speak(affirmation, { rate: 0.9 }); }} style={styles.aff}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={type.overline}>Today’s affirmation</Text>
+            <Text style={styles.affText}>“{affirmation}”</Text>
           </View>
-          <Board total={CYCLE_DAYS} doneIdx={doneIdx} todayIdx={day - 1} todayDone={!!e.done} fill={okio.blue} />
-          <View style={{ height: 8 }} />
-        </View>
+          <View style={styles.sound}><SoundIcon size={18} /></View>
+        </Pressable>
       </ScrollView>
+
       {toast ? (
         <Animated.View entering={FadeInDown.duration(motion.quick)} style={styles.toast}>
           <Text style={styles.toastText}>{toast}</Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => {
-              tap();
-              s.write((x) => ({ ...x, midday: { ...x.midday, done: false } }));
-              setToast(null);
-            }}
-          >
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => { tap(); s.write((x) => ({ ...x, midday: { ...x.midday, done: false } })); setToast(null); }}>
             <Text style={styles.toastUndo}>Undo</Text>
           </Pressable>
         </Animated.View>
@@ -249,37 +261,44 @@ export default function Today() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: okio.mist },
-  streakText: { fontFamily: fonts.semibold, fontSize: fs.body, color: okio.deep },
-  hero: { alignItems: 'center', gap: 4 },
-  heroTop: { alignItems: 'center', gap: 4, marginTop: -16 },
-  mantra: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, textAlign: 'center', paddingHorizontal: 24 },
-  noteBtn: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card, marginTop: 16 },
-  noteDot: { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: okio.violet },
-  noteBtnText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: okio.pink, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  initial: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.ink },
+  name: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 26, letterSpacing: -0.5, color: colors.ink },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.card },
+  streakText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  hero: { borderRadius: radius.lg, backgroundColor: okio.violet, padding: 24, minHeight: 220, overflow: 'visible' },
+  heroMascot: { position: 'absolute', right: -16, top: -28 },
+  heroLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.ink, opacity: 0.6 },
+  mantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 8, maxWidth: '62%' },
+  notePill: { marginTop: 'auto', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 12, height: 44, paddingLeft: 16, paddingRight: 4, borderRadius: radius.pill, backgroundColor: colors.white, maxWidth: '100%' },
+  notePillText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, flexShrink: 1 },
+  noteGo: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  week: { flexDirection: 'row', gap: 6 },
+  day: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  dayToday: { backgroundColor: colors.ink, borderColor: colors.ink },
+  dayLabel: { fontFamily: fonts.medium, fontSize: fs.label, color: colors.muted },
+  dayNum: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  dayDot: { width: 5, height: 5, borderRadius: radius.pill, backgroundColor: 'transparent', marginTop: 2 },
+  section: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  section: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 24, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
-  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.blue },
-  addGoal: { width: 120, minHeight: 156, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  planNudge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: okio.mist },
-  aff: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 20, gap: 8 },
-  affText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, letterSpacing: -0.6, color: colors.ink },
-  featuredWrap: { borderRadius: radius.lg, borderWidth: 1.5, borderColor: okio.lilac, overflow: 'hidden' },
-  featured: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, backgroundColor: colors.white },
-  featuredLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1, color: okio.blue },
-  featuredTitle: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },
-  go: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  box: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.ink },
-  ritual: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 16, borderRadius: radius.md, backgroundColor: colors.card },
-  ritualDone: { backgroundColor: okio.mist },
-  ritualTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
-  boxSmall: { width: 26, height: 26, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
-  tick: { width: 26, height: 26, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.blue },
-  toast: { position: 'absolute', left: 20, right: 20, bottom: 112, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 52, borderRadius: radius.pill, backgroundColor: colors.ink },
+  link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
+  minute: { borderRadius: radius.lg, backgroundColor: okio.sky, padding: 20, gap: 8 },
+  chips: { flexDirection: 'row', gap: 6 },
+  chip: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink, backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
+  minuteTitle: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },
+  minuteSub: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 22, color: colors.ink, opacity: 0.75 },
+  minuteFoot: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
+  blackPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.ink },
+  blackPillText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 16, borderRadius: radius.md, backgroundColor: colors.card },
+  tick: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  addGoal: { width: 140, minHeight: 176, borderRadius: radius.lg, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  plus: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  aff: { flexDirection: 'row', alignItems: 'center', gap: 16, borderRadius: radius.lg, padding: 20, backgroundColor: colors.card },
+  affText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 24, color: colors.ink },
+  sound: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  toast: { position: 'absolute', left: 20, right: 20, bottom: 104, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 52, borderRadius: radius.pill, backgroundColor: colors.ink },
   toastText: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.white },
   toastUndo: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.lilac },
-  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16 },
-  boardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 16 },
 });

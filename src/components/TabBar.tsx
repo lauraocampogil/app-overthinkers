@@ -11,7 +11,6 @@ import { colors, fonts, fs, radius } from '@/theme';
 import { tap } from './ui';
 
 /** No colours on the bar: white for the current tab, grey for the rest. */
-const ON = colors.white;
 const OFF = colors.tabOff;
 const TABS: Record<string, (p: { color: string }) => React.JSX.Element> = {
   index: TodayBlob,
@@ -20,7 +19,7 @@ const TABS: Record<string, (p: { color: string }) => React.JSX.Element> = {
   profile: YouBlob,
 };
 
-/** Floating black tab bar with soft, filled icons. The current tab is white and a little bigger. */
+/** Floating black pill; the current tab sits in a white circle with a black icon (no labels, like the best apps). */
 export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
@@ -52,17 +51,16 @@ function Tab({ name, title, on, onPress }: { name: string; title: string; on: bo
     scale.value = withSpring(on ? 1 : 0.9, { damping: 12, stiffness: 220 });
   }, [on, scale]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const color = on ? ON : OFF;
+  const color = on ? colors.ink : OFF;
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={title} onPress={onPress} style={styles.tab} hitSlop={4}>
-      <Animated.View style={[styles.icon, pop]}>
+      <Animated.View style={[styles.icon, on && styles.iconOn, pop]}>
         {name === 'profile' && avatar ? (
           <Image source={{ uri: avatar }} style={[styles.avatar, { borderColor: color }]} />
         ) : (
           <Icon color={color} />
         )}
       </Animated.View>
-      <Text style={[styles.label, { color }]} numberOfLines={1}>{title}</Text>
     </Pressable>
   );
 }
@@ -99,9 +97,9 @@ function YouBlob({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
-  bar: { flexDirection: 'row', width: 300, backgroundColor: colors.ink, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  icon: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', width: 264, height: 64, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 6, shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 52, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  iconOn: { backgroundColor: colors.white },
   avatar: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5 },
-  label: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.2 },
 });
