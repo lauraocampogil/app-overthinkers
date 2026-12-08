@@ -5,13 +5,22 @@ import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 're
 import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal } from '@/data/manifest';
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
+import { useBloom } from '@/lib/mascot';
+
 import { CheckIcon } from './icons';
+import { greyed } from './Mascot';
 import { fieldStyle, tap } from './ui';
 
-/** Okio's gradient, for heroes and the mantra card. */
-export function OkioGradient({ children, style, soft }: { children?: React.ReactNode; style?: ViewStyle | ViewStyle[]; soft?: boolean }) {
+/**
+ * Okio's gradient, for heroes and the mantra card. It blooms with the person's progress (see
+ * useBloom): softer on day 1, full colour on day 30. `full` skips that (paywall, onboarding reveal).
+ */
+export function OkioGradient({ children, style, soft, full }: { children?: React.ReactNode; style?: ViewStyle | ViewStyle[]; soft?: boolean; full?: boolean }) {
+  const b = useBloom();
+  const base = soft ? okio.soft : okio.hero;
+  const c = full ? [...base] : base.map((x) => greyed(x, (1 - b) * 0.8));
   return (
-    <LinearGradient colors={soft ? [...okio.soft] : [...okio.hero]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={style}>
+    <LinearGradient colors={c as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={style}>
       {children}
     </LinearGradient>
   );

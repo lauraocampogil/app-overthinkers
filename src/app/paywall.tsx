@@ -76,7 +76,7 @@ export default function Paywall() {
     setError('');
     const ok = await purchase(plan);
     setBusy(false);
-    if (!ok) return setError('The purchase did not go through. You have not been charged.');
+    if (!ok) return setError('It didn’t go through, and nothing was charged. Try again or tap Restore.');
     s.setPlan(plan, p.trial);
     leave();
   };
@@ -89,7 +89,7 @@ export default function Paywall() {
           {first ? (
             <>
               <Text style={styles.primeTitle}>Try Okio for free.</Text>
-              <OkioGradient style={styles.primeArt}>
+              <OkioGradient full style={styles.primeArt}>
                 <Mascot seed={m.seed} size={170} mood="happy" color={0.9} bond={0.6} />
                 {s.mantra ? <Text style={styles.mantra}>{s.mantra}</Text> : null}
               </OkioGradient>
@@ -98,7 +98,7 @@ export default function Paywall() {
             <>
               <Text style={styles.primeTitle}>We’ll remind you before it ends.</Text>
               <View style={styles.bellWrap}>
-                <OkioGradient style={styles.bell}><Text style={styles.bellText}>{trial}</Text></OkioGradient>
+                <OkioGradient full style={styles.bell}><Text style={styles.bellText}>{trial}</Text></OkioGradient>
                 <View style={styles.notif}>
                   <Text style={styles.notifApp}>OKIO · day {trial - 1} of {trial}</Text>
                   <Text style={styles.notifText}>Your free trial ends tomorrow.</Text>
@@ -125,7 +125,7 @@ export default function Paywall() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <OkioGradient style={styles.hero}>
+        <OkioGradient full style={styles.hero}>
           {ALLOW_FREE ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => { tap(); leave(); }} style={styles.close} hitSlop={8}>
               <CloseIcon size={14} color={colors.white} />

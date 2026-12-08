@@ -19,7 +19,11 @@ export default function Note() {
   const [speaking, setSpeaking] = useState(false);
   const day = cycleDay(s.cycleStart, todayIso());
   const note = noteFromFuture(s.futureName, s.mantra, goalOfDay(s.goals, day), affirmationOfDay(s.goals, day), day);
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => {
+    s.seeNote();
+    return () => void Speech.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <Ambient height={320} />

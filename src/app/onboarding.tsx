@@ -190,7 +190,7 @@ export default function Onboarding() {
 
           {step === 'reveal' ? (
             <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 24 }}>
-              <OkioGradient style={styles.reveal}>
+              <OkioGradient full style={styles.reveal}>
                 <Mascot seed={seed} size={140} mood="happy" color={0.6} bond={0.3} />
                 <Text style={styles.revealLabel}>YOUR MANTRA</Text>
                 <Text style={styles.revealMantra}>{mantra}</Text>

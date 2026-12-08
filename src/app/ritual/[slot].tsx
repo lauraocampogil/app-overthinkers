@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 import { CheckIcon } from '@/components/icons';
+import { BreathButton, HoldButton } from '@/components/ritual';
 import { Ambient, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
 import { activeGoals, affirmationOfDay, goalOfDay, morningPrompt, moveFor, repsFor, SLOT_LABEL, type Goal, type Slot } from '@/data/manifest';
 import { useAccent, type Accent } from '@/lib/accent';
@@ -91,8 +92,7 @@ function Morning({ e, save, reps, affirmation, accent, focus }: P) {
           <Text style={[type.body, { color: okio.deep }]}>{goal.plan}</Text>
         </View>
       ) : null}
-      <Text style={[styles.counter, words >= 8 && { color: accent.deep }]}>{words >= 8 ? 'Enough to count. Keep going if you like.' : `${8 - words} more words to count`}</Text>
-      <PrimaryButton label="Save" disabled={words < 8} onPress={() => {
+      <HoldButton label={words < 8 ? `${8 - words} more words` : 'Hold to seal it'} disabled={words < 8} onDone={() => {
         const locked = save((x) => ({ ...x, morning: { ...x.morning, goalId: goal?.id, text, at: hhmm() } }));
         if (!locked) router.back();
       }} />
@@ -184,23 +184,7 @@ function Reps({ label, need, have, accent, onChange }: { label: string; need: nu
     <View style={{ gap: 12 }}>
       <Text style={styles.q}>Write it once</Text>
       <TextInput value={typed} onChangeText={setTyped} placeholder={label} placeholderTextColor={colors.faint} style={fieldStyle} multiline accessibilityLabel="Your affirmation" />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Repeat. ${count} of ${need}`}
-        disabled={!ready || count >= need}
-        onPress={() => {
-          tap();
-          scale.value = withSequence(withSpring(0.94, { damping: 12, stiffness: 400 }), withSpring(1));
-          onChange([...have, typed.trim()]);
-        }}
-        style={{ alignSelf: 'center', opacity: ready ? 1 : 0.4 }}
-      >
-        <Animated.View style={[styles.rep, { backgroundColor: count >= need ? accent.accent : accent.soft }, pop]}>
-          <Text style={[styles.repNum, { color: count >= need ? colors.white : accent.deep }]}>{count}</Text>
-          <Text style={[styles.repOf, { color: count >= need ? colors.white : accent.deep }]}>{count >= need ? 'done' : `of ${need} · tap`}</Text>
-        </Animated.View>
-      </Pressable>
-      <Text style={[type.muted, { textAlign: 'center' }]}>Say it in your head each time you tap.</Text>
+      <BreathButton count={count} need={need} disabled={!ready} onBreath={() => onChange([...have, typed.trim()])} />
     </View>
   );
 }

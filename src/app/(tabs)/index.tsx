@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Linking } from 'react-native';
 import * as Speech from 'expo-speech';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -10,7 +11,8 @@ import { GoalCard, OkioGradient } from '@/components/goal';
 import { CheckIcon, ChevronIcon, FlameIcon, PlusIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, success, tap } from '@/components/ui';
-import { activeGoals, affirmationOfDay, CYCLE_DAYS, FREE_GOALS, goalOfDay, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
+import { activeGoals, affirmationOfDay, CYCLE_DAYS, FREE_GOALS, goalOfDay, greeting, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
+import { notificationsAllowed } from '@/lib/notifications';
 import { addDays, todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay, daysOnGoal, slotDone, slotNow, streak } from '@/lib/ritual';
@@ -21,20 +23,45 @@ export default function Today() {
   const s = useOkio();
   const m = useMascot();
   const [showMore, setShowMore] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [now, setNow] = useState(new Date());
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  // The day has a clock: the note opens at the morning time, a new one comes tomorrow.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    void notificationsAllowed().then(setAllowed);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(id);
+  }, [toast]);
   if (!s.onboarded) return <Redirect href="/onboarding" />;
 
   const t = todayIso();
   const e = s.entries[t] ?? {};
   const day = cycleDay(s.cycleStart, t);
   const st = streak(s.entries, t);
-  const now = slotNow();
+  const slot = slotNow(now);
   const goals = activeGoals(s.goals);
   const focus = goalOfDay(s.goals, day);
   const affirmation = affirmationOfDay(s.goals, day);
   const move = e.midday?.action ?? moveFor(focus, day);
   const doneIdx = new Set<number>();
   for (let i = 0; i < CYCLE_DAYS; i++) if (s.entries[addDays(s.cycleStart, i)]?.done && addDays(s.cycleStart, i) !== t) doneIdx.add(i);
-  const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const hi = greeting(s.name, day, now.getHours());
+  const noteAt = s.reminders.morning.on ? s.reminders.morning.time : '08:00';
+  const [nh, nm] = noteAt.split(':').map(Number);
+  const opensIn = nh * 60 + nm - (now.getHours() * 60 + now.getMinutes());
+  const noteLocked = opensIn > 0 && s.noteSeen !== t;
+  const noteRead = s.noteSeen === t;
+  const noteLabel = noteLocked
+    ? `Your note opens in ${opensIn >= 60 ? `${Math.floor(opensIn / 60)}h ${opensIn % 60}m` : `${opensIn} min`}`
+    : noteRead
+      ? `Read again · a new one tomorrow at ${noteAt}`
+      : `${s.futureName || 'Future you'} left you a note`;
 
   const sub: Record<Slot, string> = {
     morning: slotDone(e, 'morning', s.method) ? 'Done. It already feels a bit more real.' : focus ? `Write “${focus.text}” as if it already happened.` : 'Write today as if it already went well.',
@@ -42,7 +69,7 @@ export default function Today() {
     evening: slotDone(e, 'evening', s.method) ? 'Done. Sleep well.' : 'One good thing, and one sign you got closer.',
   };
   // One ritual is enough: put the one that fits the time of day first, the rest underneath.
-  const featured = SLOTS.find((x) => x === now && !slotDone(e, x, s.method)) ?? SLOTS.find((x) => !slotDone(e, x, s.method));
+  const featured = SLOTS.find((x) => x === slot && !slotDone(e, x, s.method)) ?? SLOTS.find((x) => !slotDone(e, x, s.method));
   const others = SLOTS.filter((x) => x !== featured);
 
   const openSlot = (slot: Slot) => {
@@ -54,7 +81,10 @@ export default function Today() {
     if (locked) {
       success();
       router.push('/celebrate');
-    } else tap();
+    } else {
+      tap();
+      setToast('Move done');
+    }
   };
   const newGoal = () => {
     tap();
@@ -68,8 +98,9 @@ export default function Today() {
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={type.label}>{date}</Text>
-            <Text style={styles.h1}>Hi {s.name || 'there'}</Text>
+            <Text style={type.overline}>{date}</Text>
+            <Text style={styles.h1}>{hi.title}</Text>
+            <Text style={[type.muted, { marginTop: 2 }]}>{hi.line}</Text>
           </View>
           <View style={styles.streak} accessibilityLabel={`${st} days in a row`}>
             <FlameIcon size={16} color={okio.violet} />
@@ -92,9 +123,9 @@ export default function Today() {
               <Text style={styles.mantra}>{s.mantra || 'One step at a time'}</Text>
             </View>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/note'); }} style={({ pressed }) => [styles.noteBtn, pressed && { opacity: 0.85 }]}>
-            <View style={styles.noteDot} />
-            <Text style={styles.noteBtnText} numberOfLines={1}>{s.futureName || 'Future you'} left you a note</Text>
+          <Pressable accessibilityRole="button" disabled={noteLocked} onPress={() => { tap(); router.push('/note'); }} style={({ pressed }) => [styles.noteBtn, noteLocked && { opacity: 0.7 }, pressed && { opacity: 0.85 }]}>
+            <View style={[styles.noteDot, (noteLocked || noteRead) && { backgroundColor: colors.faint }]} />
+            <Text style={styles.noteBtnText} numberOfLines={1}>{noteLabel}</Text>
             <ChevronIcon color={colors.ink} />
           </Pressable>
         </OkioGradient>
@@ -138,6 +169,16 @@ export default function Today() {
             })}
           </View> : null}
         </Animated.View>
+
+        {allowed === false && SLOTS.some((x) => s.reminders[x].on) ? (
+          <Pressable accessibilityRole="button" onPress={() => { tap(); void Linking.openSettings(); }} style={styles.planNudge}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={type.bodyStrong}>Reminders are off on this phone</Text>
+              <Text style={type.muted}>Turn them on to get your mantra.</Text>
+            </View>
+            <ChevronIcon />
+          </Pressable>
+        ) : null}
 
         {/* Goals: always in sight. */}
         <View>
@@ -185,6 +226,22 @@ export default function Today() {
           <View style={{ height: 8 }} />
         </View>
       </ScrollView>
+      {toast ? (
+        <Animated.View entering={FadeInDown.duration(motion.quick)} style={styles.toast}>
+          <Text style={styles.toastText}>{toast}</Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => {
+              tap();
+              s.write((x) => ({ ...x, midday: { ...x.midday, done: false } }));
+              setToast(null);
+            }}
+          >
+            <Text style={styles.toastUndo}>Undo</Text>
+          </Pressable>
+        </Animated.View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -221,6 +278,9 @@ const styles = StyleSheet.create({
   ritualTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   boxSmall: { width: 26, height: 26, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
   tick: { width: 26, height: 26, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.blue },
+  toast: { position: 'absolute', left: 20, right: 20, bottom: 112, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 52, borderRadius: radius.pill, backgroundColor: colors.ink },
+  toastText: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.white },
+  toastUndo: { fontFamily: fonts.semibold, fontSize: fs.small, color: okio.lilac },
   card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16 },
   boardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 16 },
 });

@@ -284,6 +284,13 @@ function fill(t: string, c: NoteCtx, g?: Goal) {
     .replace(/\{n\}/g, c.name || 'Future you');
 }
 
+/** Human greeting by time of day, with a different line each day. */
+const LINES = ['Future you is already proud.', 'Small steps still count.', 'Soft and steady wins.', 'You are closer than you think.', 'One minute is enough today.', 'Today is yours.', 'Breathe. Then begin.'];
+export function greeting(name: string, day: number, hour = new Date().getHours()) {
+  const part = hour < 5 ? 'Late night' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+  return { title: `${part}, ${name || 'you'}.`, line: LINES[day % LINES.length] };
+}
+
 /** Length of one cycle: Okio is fully coloured on its last day. */
 export const CYCLE_DAYS = 30;
 

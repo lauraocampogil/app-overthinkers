@@ -36,6 +36,8 @@ type State = {
   paywallSeen: boolean;
   /** Last day of the free trial, so the promised reminder goes out the day before. */
   trialEnd: string | null;
+  /** Day the morning note was last opened (it opens at the morning time; a new one comes each day). */
+  noteSeen: string | null;
   lastLocked: string | null;
 };
 
@@ -57,6 +59,7 @@ type Actions = {
   setName: (n: string) => void;
   setPlan: (p: Plan, trialDays?: number) => void;
   markPaywallSeen: () => void;
+  seeNote: () => void;
   reset: () => void;
 };
 
@@ -87,6 +90,7 @@ const initial: State = {
   entries: {},
   paywallSeen: false,
   trialEnd: null,
+  noteSeen: null,
   lastLocked: null,
 };
 
@@ -128,6 +132,7 @@ export const useOkio = create<State & Actions>()(
       setName: (name) => set({ name }),
       setPlan: (plan, trialDays) => set({ plan, trialEnd: trialDays ? addDays(todayIso(), trialDays) : null }),
       markPaywallSeen: () => set({ paywallSeen: true }),
+      seeNote: () => set({ noteSeen: todayIso() }),
       reset: () => set({ ...initial, seed: get().seed, cycleStart: todayIso() }),
     }),
     {

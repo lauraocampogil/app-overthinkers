@@ -27,3 +27,13 @@ export function useMascot() {
   const locked = lockedInCycle(s.entries, s.cycleStart);
   return { seed: s.seed || 'okio', locked, ...mascotState(locked, !!today.done, fullDay(today, s.method), s.cyclesDone, s.goals.filter((g) => g.achievedAt).length) };
 }
+
+/**
+ * Okio's point of view: the app fills with colour as you show up. Gradients start soft (but never
+ * grey: the floor keeps Okio's tones visible) and reach full colour on the last day of the cycle.
+ */
+export const bloomFor = (earned: number) => 0.55 + 0.45 * Math.min(1, Math.max(0, earned));
+export function useBloom() {
+  const s = useOkio();
+  return bloomFor(lockedInCycle(s.entries, s.cycleStart) / CYCLE_DAYS);
+}

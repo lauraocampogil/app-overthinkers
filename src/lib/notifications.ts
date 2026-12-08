@@ -26,6 +26,12 @@ export async function askPermission(): Promise<boolean> {
   return !!res.granted;
 }
 
+/** Whether this phone lets Okio send reminders (null on web or without the module). */
+export async function notificationsAllowed(): Promise<boolean | null> {
+  if (!N) return null;
+  return !!(await N.getPermissionsAsync()).granted;
+}
+
 /** How many days ahead to schedule. iOS keeps at most 64 pending; 3 a day × 14 days stays under it. */
 const DAYS_AHEAD = 14;
 

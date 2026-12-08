@@ -4,6 +4,20 @@ The one source of truth for how Okio looks and behaves. Read it before building 
 screen, and check your work against it. Tokens live in `src/theme.ts`, components in
 `src/components/ui.tsx` and `src/components/goal.tsx`. Owner: Laura.
 
+## Point of view (the one idea)
+
+**You fill with colour as you show up.** Okio starts soft and greyish, and so does the app: the
+aurora and every Okio gradient bloom with the days you showed up this cycle (`useBloom`, never below
+55% so Okio's tones always show) and reach full colour on day 30. Every screen honours that idea:
+the celebration says Okio got more colour, achieved goals make it sparkle, the paywall shows the
+full-colour version of what's ahead.
+
+**Function matches the goal.** An affirmation is felt, not tapped: each repetition is one breath
+(2s in, 2s out). A manifestation is sealed, not saved: press and hold. Small ceremonies, never chores.
+
+**The day has a clock.** The note from your future self opens at the morning time and a new one comes
+tomorrow; the affirmation and the move change every day. Something is always waiting, without guilt.
+
 ## The feel
 
 **Calm, but premium.** A manifestation app should lower the heart rate: white space, soft light,
@@ -58,6 +72,16 @@ New screens borrow from these three:
 - **Field**: card fill, radius md, 56 min height, Regular 17; focused or custom = 1.5 ink border.
 - **Ambient**: aurora gradient behind every main screen and sheet.
 - **TabBar**: floating black pill, 4 tabs, white active, grey inactive, no colours.
+
+## States (where premium is proven)
+
+Every flow must answer three questions: what just happened, can I take it back, what do I do next.
+- Feedback: every tap has a pressed state and a haptic; saves confirm (toast, seal, celebration).
+- Undo: ticking a move shows "Move done · Undo" for 4 seconds.
+- Empty: every list has a warm first-time state with one action (goals, journal, signs).
+- Off: reminders allowed in the app but blocked by the phone show a card that opens Settings.
+- Errors: a failed purchase says nothing was charged and offers Try again and Restore.
+- Voice: greetings by time of day ("Morning, Laura."), short and human, never generic.
 
 ## Before anything ships (the gate)
 

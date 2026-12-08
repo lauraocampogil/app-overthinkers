@@ -36,6 +36,12 @@ export default function Goals() {
         </Pressable>
 
         <View style={{ gap: 12 }}>
+          {active.length === 0 ? (
+            <View style={styles.empty}>
+              <Text style={type.bodyStrong}>What do you want to manifest next?</Text>
+              <Text style={type.muted}>Write it down. Okio keeps it in sight.</Text>
+            </View>
+          ) : null}
           {active.map((g) => (
             <GoalCard key={g.id} goal={g} days={daysOnGoal(s.entries, g.id)} onPress={() => open(g.id)} />
           ))}
@@ -79,6 +85,7 @@ const styles = StyleSheet.create({
   mantra: { borderRadius: radius.lg, padding: 24, gap: 8 },
   mantraLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, color: onGradient.soft },
   mantraText: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 32, letterSpacing: -0.9, color: colors.white },
+  empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: okio.mist },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   sign: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
