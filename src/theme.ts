@@ -52,6 +52,9 @@ export const okio = {
   aurora: ['#E9F3FD', '#F1EEFD', '#FFFFFF'] as const,
 } as const;
 
+/** Frosted glass over Okio's aura: sheets, cards and the input on the aura screens. */
+export const glass = { sheet: 'rgba(255,255,255,0.62)', card: 'rgba(255,255,255,0.78)', blur: 50 } as const;
+
 /** Text and fills on top of an Okio gradient. */
 export const onGradient = { text: '#FFFFFF', soft: 'rgba(255,255,255,0.82)', glass: 'rgba(255,255,255,0.22)', panel: 'rgba(255,255,255,0.92)' } as const;
 

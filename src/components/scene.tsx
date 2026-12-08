@@ -27,13 +27,18 @@ export function Room({ color, style, children }: { color: string; style?: ViewSt
   );
 }
 
-/** What Okio says: one line, big, centred, like a subtitle. No history, no bubbles. */
+/** What Okio says: one line, big, centred, appearing word by word as Okio speaks. No history. */
 export function Subtitle({ text, sub }: { text: string; sub?: string }) {
+  const words = text.split(' ');
   return (
-    <Animated.View key={text} entering={FadeInDown.duration(500)} style={{ gap: 6, paddingHorizontal: 8 }}>
-      <Text style={styles.subtitle}>{text}</Text>
-      {sub ? <Text style={styles.subtitleSub}>{sub}</Text> : null}
-    </Animated.View>
+    <View key={text} style={{ gap: 6, paddingHorizontal: 8 }}>
+      <View style={styles.words}>
+        {words.map((w, i) => (
+          <Animated.Text key={`${i}${w}`} entering={FadeIn.delay(i * 70).duration(260)} style={styles.subtitle}>{w}{i < words.length - 1 ? ' ' : ''}</Animated.Text>
+        ))}
+      </View>
+      {sub ? <Animated.Text entering={FadeIn.delay(words.length * 70 + 150).duration(400)} style={styles.subtitleSub}>{sub}</Animated.Text> : null}
+    </View>
   );
 }
 
@@ -57,12 +62,20 @@ export function OkioBody({ seed, size, mood, color, bond, breathing, eat }: { se
 }
 
 /** A thought as a soft cloud that floats gently. */
-export function Cloud({ text, i, active, onPress }: { text: string; i: number; active?: boolean; onPress?: () => void }) {
+export function Cloud({ text, i, active, onPress, fly }: { text: string; i: number; active?: boolean; onPress?: () => void; fly?: { x: number; y: number } | null }) {
   const y = useSharedValue(0);
+  const f = useSharedValue(0);
   useEffect(() => {
     y.value = withDelay(i * 300, withRepeat(withTiming(1, { duration: 2400 + (i % 3) * 500, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [i, y]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: -6 * y.value }, { scale: active ? 1.06 : 1 }] }));
+  // Flies to where it was sorted (Okio's pocket, Today or your goals), shrinking as it goes.
+  useEffect(() => {
+    if (fly) f.value = withTiming(1, { duration: 520, easing: Easing.in(Easing.cubic) });
+  }, [fly, f]);
+  const st = useAnimatedStyle(() => ({
+    opacity: 1 - f.value * 0.9,
+    transform: [{ translateX: (fly?.x ?? 0) * f.value }, { translateY: -6 * y.value + (fly?.y ?? 0) * f.value }, { scale: (active ? 1.06 : 1) * (1 - 0.75 * f.value) }],
+  }));
   return (
     <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.cloud, active && styles.cloudActive, st]}>
       <Text style={[styles.cloudText, active && { fontSize: fs.body }]} numberOfLines={active ? 3 : 1} onPress={onPress}>{text}</Text>
@@ -96,19 +109,45 @@ export function Jar({ n, size = 120 }: { n: number; size?: number }) {
   );
 }
 
+const starPath = (r: number) => `M${r} 0 C${r * 1.18} ${r * 0.82} ${r * 1.18} ${r * 0.82} ${r * 2} ${r} C${r * 1.18} ${r * 1.18} ${r * 1.18} ${r * 1.18} ${r} ${r * 2} C${r * 0.82} ${r * 1.18} ${r * 0.82} ${r * 1.18} 0 ${r} C${r * 0.82} ${r * 0.82} ${r * 0.82} ${r * 0.82} ${r} 0 Z`;
+
+/** One star that slowly twinkles; a new one pops in. */
+function Star({ x, y, r, k }: { x: number; y: number; r: number; k: number }) {
+  const o = useSharedValue(1);
+  useEffect(() => {
+    o.value = withDelay((k * 377) % 2000, withRepeat(withSequence(withTiming(0.35, { duration: 1400 + (k % 4) * 300 }), withTiming(1, { duration: 1400 })), -1));
+  }, [k, o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return (
+    <Animated.View entering={ZoomIn.springify().damping(8)} style={[{ position: 'absolute', left: x - r, top: y - r }, st]}>
+      <Svg width={r * 2} height={r * 2}><Path d={starPath(r)} fill={colors.white} /></Svg>
+    </Animated.View>
+  );
+}
+
 /** Okio's sky: a star for every good thing and every manifestation. */
 export function Stars({ n, width = 300, height = 120 }: { n: number; width?: number; height?: number }) {
   const count = Math.min(n, 60);
-  const star = (x: number, y: number, r: number) => `M${x} ${y - r} C${x + r * 0.18} ${y - r * 0.18} ${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} C${x + r * 0.18} ${y + r * 0.18} ${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} C${x - r * 0.18} ${y + r * 0.18} ${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} C${x - r * 0.18} ${y - r * 0.18} ${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r} Z`;
   return (
-    <Svg width={width} height={height}>
-      {Array.from({ length: count }, (_, k) => {
-        const x = ((k * 73) % 97) / 97 * (width - 24) + 12;
-        const y = ((k * 41) % 89) / 89 * (height - 24) + 12;
-        return <Path key={k} d={star(x, y, 5 + (k % 3) * 3)} fill={colors.white} />;
-      })}
-    </Svg>
+    <View style={{ width, height }}>
+      {Array.from({ length: count }, (_, k) => (
+        <Star key={k} k={k} x={((k * 73) % 97) / 97 * (width - 24) + 12} y={((k * 41) % 89) / 89 * (height - 24) + 12} r={5 + (k % 3) * 3} />
+      ))}
+    </View>
   );
+}
+
+/** A pebble that leaves the worry and drops into the proof jar. */
+export function FlyingPebble({ dx, dy, color }: { dx: number; dy: number; color: string }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withTiming(1, { duration: 800, easing: Easing.inOut(Easing.cubic) });
+  }, [p]);
+  const st = useAnimatedStyle(() => ({
+    opacity: p.value < 0.92 ? 1 : (1 - p.value) * 12,
+    transform: [{ translateX: dx * p.value }, { translateY: dy * p.value - Math.sin(p.value * Math.PI) * 80 }, { scale: 1 - 0.4 * p.value }],
+  }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: color, borderWidth: 2, borderColor: colors.ink }, st]} />;
 }
 
 /** A slip of paper for tomorrow's list. */
@@ -135,6 +174,7 @@ export function DestIcon({ kind, size = 28 }: { kind: 'let' | 'act' | 'want'; si
 }
 
 const styles = StyleSheet.create({
+  words: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   subtitle: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 29, letterSpacing: -0.4, color: colors.ink, textAlign: 'center' },
   subtitleSub: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 21, color: colors.ink, opacity: 0.65, textAlign: 'center' },
   cloud: { backgroundColor: colors.white, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 220, shadowColor: colors.ink, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },

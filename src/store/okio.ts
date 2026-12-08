@@ -16,6 +16,10 @@ type State = {
   onboarded: boolean;
   /** Chosen language; null follows the phone. */
   lang: Lang | null;
+  /** Nature sound and room sounds. */
+  sound: boolean;
+  /** Okio reads its lines out loud. */
+  voice: boolean;
   /** Worries Okio keeps (postponed), and whether they happened when Okio asked later. */
   worries: Worry[];
   /** Things you said you want while emptying your head: one tap turns them into goals. */
@@ -65,6 +69,8 @@ type Actions = {
   setMethod: (m: MethodId) => void;
   setJournalTime: (t: 'morning' | 'evening' | 'both') => void;
   setLang: (l: Lang | null) => void;
+  setSound: (on: boolean) => void;
+  setVoice: (on: boolean) => void;
   keepWorries: (texts: string[]) => void;
   addWishes: (texts: string[]) => void;
   removeWish: (id: string) => void;
@@ -90,6 +96,8 @@ const makeGoal = (g: NewGoal): Goal => ({ id: newId(), createdAt: todayIso(), ..
 const initial: State = {
   onboarded: false,
   lang: null,
+  sound: true,
+  voice: true,
   worries: [],
   wishes: [],
   name: '',
@@ -148,6 +156,8 @@ export const useOkio = create<State & Actions>()(
       setMethod: (method) => set({ method }),
       setJournalTime: (journalTime) => set({ journalTime }),
       setLang: (lang) => set({ lang }),
+      setSound: (sound) => set({ sound }),
+      setVoice: (voice) => set({ voice }),
       // Okio asks again in 3 days: long enough for most worries to resolve (LaFreniere & Newman's worry outcome journal).
       keepWorries: (texts) => set((s) => ({ worries: [...s.worries, ...texts.map((text) => ({ id: newId(), text, keptOn: todayIso(), askOn: addDays(todayIso(), 3) }))] })),
       addWishes: (texts) => set((s) => ({ wishes: [...s.wishes, ...texts.map((text) => ({ id: newId(), text, on: todayIso() }))] })),

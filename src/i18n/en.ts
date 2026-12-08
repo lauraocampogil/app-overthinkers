@@ -374,6 +374,9 @@ export const en = {
   "goals.wishes": "Wishes Okio caught",
   "goals.makeGoal": "Make it a goal",
   "goal.stars": "{n} stars",
+  "you.sounds": "Sound",
+  "you.voice": "Okio reads out loud",
+  "you.sound": "Rain and sea while you write",
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

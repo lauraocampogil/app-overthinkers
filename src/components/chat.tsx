@@ -49,14 +49,16 @@ export function Chips({ items, onPick }: { items: { key: string; label: string; 
 }
 
 /** Write or talk to Okio. Speech becomes text on the phone; you send it like a message. */
-export function Composer({ onSend, placeholder }: { onSend: (text: string) => void; placeholder?: string }) {
+export function Composer({ onSend, placeholder, onLevel }: { onSend: (text: string) => void; placeholder?: string; onLevel?: (level: number) => void }) {
   const t = useT();
   const [text, setText] = useState('');
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const base = useRef('');
   useSpeechRecognitionEvent('start', () => setListening(true));
-  useSpeechRecognitionEvent('end', () => setListening(false));
+  useSpeechRecognitionEvent('end', () => { setListening(false); onLevel?.(0); });
+  // Your voice makes Okio's aura swell (volume is -2..10).
+  useSpeechRecognitionEvent('volumechange', (e) => onLevel?.(Math.max(0, Math.min(1, e.value / 10))));
   useSpeechRecognitionEvent('result', (e) => {
     const said = e.results[0]?.transcript ?? '';
     setText([base.current, said].filter(Boolean).join(' '));
@@ -74,7 +76,7 @@ export function Composer({ onSend, placeholder }: { onSend: (text: string) => vo
       const p = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!p.granted) return setError(t('voice.noMic'));
       base.current = text;
-      ExpoSpeechRecognitionModule.start({ lang: t.locale, interimResults: true, continuous: true, addsPunctuation: true });
+      ExpoSpeechRecognitionModule.start({ lang: t.locale, interimResults: true, continuous: true, addsPunctuation: true, volumeChangeEventOptions: { enabled: true, intervalMillis: 120 } });
     } catch {
       setError(t('voice.unavailable'));
     }

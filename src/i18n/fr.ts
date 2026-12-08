@@ -375,4 +375,7 @@ export const fr: Dict = {
   "goals.wishes": "Souhaits attrapés par Okio",
   "goals.makeGoal": "En faire un objectif",
   "goal.stars": "{n} étoiles",
+  "you.sounds": "Son",
+  "you.voice": "Okio lit à voix haute",
+  "you.sound": "Pluie et mer pendant que tu écris",
 };

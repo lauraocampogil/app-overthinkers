@@ -5,7 +5,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CheckIcon, ChevronIcon } from '@/components/icons';
-import { Jar, OkioBody, Room, roomColor, Subtitle } from '@/components/scene';
+import { Aura } from '@/components/Aura';
+import { Jar, OkioBody, Subtitle } from '@/components/scene';
 import { soft, success, tap } from '@/components/ui';
 import { useT } from '@/i18n';
 import { todayIso } from '@/lib/dates';
@@ -58,7 +59,7 @@ export default function Today() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-        <Room color={roomColor(hour)} style={styles.room}>
+        <Aura seed={m.seed} bloom={Math.max(0.6, m.color)} style={styles.room}>
           <SafeAreaView edges={['top']} style={{ gap: 4, paddingHorizontal: gutter, paddingTop: 8 }}>
             <Text style={styles.greet}>{greet}</Text>
             <Text style={styles.name} numberOfLines={1}>{s.name}</Text>
@@ -79,7 +80,7 @@ export default function Today() {
               </Pressable>
             )}
           </View>
-        </Room>
+        </Aura>
 
         <View style={styles.below}>
           {step ? (

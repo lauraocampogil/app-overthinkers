@@ -194,3 +194,17 @@ A chat thread looked like ChatGPT. Okio is a character, not a chatbot:
 - **Okio breathes**: it grows (4 s) and shrinks (6 s) three times, you breathe with it.
 - **Journal** = Okio's collection (proof jar + sky). **Goals** = Okio's sky (stars per goal, wishes Okio
   caught → one tap to make them goals). **Today** = the room, one line from Okio, one button.
+
+## Aura, sound and motion (decided 8 Dec, v6)
+
+- **Aura** (`components/Aura.tsx`) replaces the solid room on Okio's screens (Today's top, your page):
+  the drifting mesh gradient from Okio's old voice screen, in **this person's Okio colours**, under
+  frosted glass. It swells with your voice while you talk (speech volume) and while Okio breathes.
+- **Glass** tokens (`theme.glass`): sheets, cards and inputs on the aura are frosted white
+  (sheet 62%, card 78%, blur 50). Never a solid grey sheet on the aura.
+- **Okio speaks**: each line appears word by word and is read out loud with the most natural voice on the
+  phone (Premium → Enhanced → default), rate 0.92 (`lib/sound.ts`). Switch in You.
+- **Nature sound**: a soft rain-and-sea loop fades in under your page (`assets/sounds`, generated, no
+  licence issues); small sounds: pop (worry into Okio's pocket), stamp (didn't happen), chime (star).
+- **Motion with meaning**: clouds fly to the tile you choose and shrink; Okio gulps a worry; a pebble
+  arcs from the stamped worry into the proof jar; stars pop in and twinkle; Okio grows 4 s / shrinks 6 s.

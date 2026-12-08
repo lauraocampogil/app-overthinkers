@@ -74,6 +74,12 @@
           "microphonePermission": "Okio uses the microphone only when you choose to say your journal out loud instead of typing.",
           "speechRecognitionPermission": "Okio turns what you say into text for your journal. Your words stay on your phone."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Okio uses the microphone only when you choose to say your journal out loud instead of typing."
+        }
       ]
     ],
     "experiments": {

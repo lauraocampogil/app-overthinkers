@@ -375,4 +375,7 @@ export const nl: Dict = {
   "goals.wishes": "Wensen die Okio opving",
   "goals.makeGoal": "Maak er een doel van",
   "goal.stars": "{n} sterren",
+  "you.sounds": "Geluid",
+  "you.voice": "Okio leest voor",
+  "you.sound": "Regen en zee terwijl je schrijft",
 };

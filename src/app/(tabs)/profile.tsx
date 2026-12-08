@@ -116,6 +116,22 @@ export default function You() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.h2}>{t('you.sounds')}</Text>
+          <View style={styles.remind}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={[type.bodyStrong, { flex: 1 }]}>{t('you.voice')}</Text>
+              <Switch value={s.voice} trackColor={{ true: colors.ink, false: colors.line }} onValueChange={s.setVoice} />
+            </View>
+          </View>
+          <View style={styles.remind}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={[type.bodyStrong, { flex: 1 }]}>{t('you.sound')}</Text>
+              <Switch value={s.sound} trackColor={{ true: colors.ink, false: colors.line }} onValueChange={s.setSound} />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.h2}>{t('you.language')}</Text>
           <View style={styles.wrap}>
             <Chip label={t('you.langAuto')} on={s.lang === null} onPress={() => s.setLang(null)} />

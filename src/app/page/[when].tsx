@@ -5,7 +5,11 @@ import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Composer } from '@/components/chat';
-import { Cloud, DestIcon, Jar, OkioBody, Room, roomColor, Slip, Stamp, Stars, Subtitle } from '@/components/scene';
+import { BlurView } from 'expo-blur';
+
+import { Aura } from '@/components/Aura';
+import { Cloud, DestIcon, FlyingPebble, Jar, OkioBody, Slip, Stamp, Stars, Subtitle } from '@/components/scene';
+import { okioQuiet, okioSays, play, useAmbient } from '@/lib/sound';
 import { PrimaryButton, soft, success, tap } from '@/components/ui';
 import { FEELINGS } from '@/data/feelings';
 import { goalOfDay, moveFor } from '@/data/manifest';
@@ -15,7 +19,7 @@ import { useMascot } from '@/lib/mascot';
 import { cycleDay, dueWorries, starCount, worryStats, type JournalWhen, type Thought, type ThoughtKind } from '@/lib/ritual';
 import { guessKind } from '@/lib/think';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter, okio, radius } from '@/theme';
+import { colors, fonts, fs, glass, gutter, okio, radius } from '@/theme';
 
 type Step = 'feel' | 'dump' | 'sort' | 'step' | 'when' | 'manifest' | 'check' | 'tomorrow' | 'good' | 'breathe' | 'close';
 const WHENS: Key[] = ['when.morning', 'when.lunch', 'when.afternoon', 'when.evening'];
@@ -39,7 +43,7 @@ export default function PageScene() {
   const day = cycleDay(s.cycleStart, today);
   const goal = goalOfDay(s.goals, day);
   const due = useMemo(() => dueWorries(s.worries, today), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const bg = useMemo(() => roomColor(), []);
+  useAmbient(true);
 
   const [step, setStep] = useState<Step>('feel');
   const [line, setLine] = useState<string | null>(null);
@@ -59,6 +63,10 @@ export default function PageScene() {
   const [gulp, setGulp] = useState(0);
   const [breaths, setBreaths] = useState(0);
   const [locked, setLocked] = useState(false);
+  const [level, setLevel] = useState(0);
+  const [flying, setFlying] = useState<{ x: number; y: number } | null>(null);
+  const [pebble, setPebble] = useState(0);
+  const [stageH, setStageH] = useState(400);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
@@ -118,12 +126,22 @@ export default function PageScene() {
 
   const guess = thoughts[at] ? guessKind(thoughts[at].text) : 'let';
   const sortOne = (k: ThoughtKind) => {
+    if (flying) return;
     tap();
-    if (k === 'let') setGulp((g) => g + 1);
-    const list = thoughts.map((x, i) => (i === at ? { ...x, kind: k } : x));
-    setThoughts(list);
-    if (at + 1 < list.length) setAt(at + 1);
-    else afterSort(list);
+    // The cloud flies down to the tile you chose; a worry goes into Okio's pocket with a soft "pop".
+    const idx = ['let', 'act', 'want'].indexOf(k);
+    setFlying({ x: (idx - 1) * 118, y: stageH * 0.55 });
+    later(520, () => {
+      if (k === 'let') {
+        setGulp((g) => g + 1);
+        play('pop');
+      }
+      setFlying(null);
+      const list = thoughts.map((x, i) => (i === at ? { ...x, kind: k } : x));
+      setThoughts(list);
+      if (at + 1 < list.length) setAt(at + 1);
+      else afterSort(list);
+    });
   };
 
   const answerWorry = (o: 'no' | 'better' | 'yes') => {
@@ -131,10 +149,12 @@ export default function PageScene() {
     useOkio.getState().answerWorry(w.id, o);
     if (o !== 'yes') {
       success();
+      play('stamp');
       setStamped(true);
-      setJar((n) => n + 1);
+      later(450, () => setPebble((n) => n + 1));
+      later(1250, () => setJar((n) => n + 1));
     } else soft();
-    later(o === 'yes' ? 300 : 1300, () => {
+    later(o === 'yes' ? 300 : 1500, () => {
       setStamped(false);
       react(t(`okio.check.${o}` as Key), () => {
         if (checkAt + 1 < due.length) setCheckAt(checkAt + 1);
@@ -159,10 +179,15 @@ export default function PageScene() {
     breathe: [t('scene.breathe'), s.mantra ? `“${s.mantra}”` : undefined],
     close: [t(when === 'morning' ? 'chat.closeMorning' : 'chat.closeEvening')],
   };
+  const spoken = line ?? say[step][0];
+  useEffect(() => {
+    void okioSays(spoken);
+  }, [spoken]);
+  useEffect(() => () => { void okioQuiet(); }, []);
   const mood = step === 'close' || stamped || (feeling && HAPPY.includes(feeling)) ? 'happy' : feeling === 'tired' ? 'tired' : 'calm';
 
   return (
-    <Room color={bg} style={{ flex: 1 }}>
+    <Aura seed={m.seed} bloom={Math.max(0.6, m.color)} level={step === 'breathe' ? 0.4 : level} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.top}>
@@ -171,10 +196,10 @@ export default function PageScene() {
           </View>
 
           {/* The room: what floats around Okio, Okio, and what it says. */}
-          <View style={styles.stage}>
+          <View style={styles.stage} onLayout={(e) => setStageH(e.nativeEvent.layout.height)}>
             <View style={styles.float} pointerEvents="none">
               {step === 'dump' ? thoughts.map((x, i) => <Cloud key={`${i}${x.text}`} text={x.text} i={i} />) : null}
-              {step === 'sort' && thoughts[at] ? <Cloud key={`a${at}`} text={thoughts[at].text} i={0} active /> : null}
+              {step === 'sort' && thoughts[at] ? <Cloud key={`a${at}`} text={thoughts[at].text} i={0} active fly={flying} /> : null}
               {step === 'sort' ? <Text style={styles.left}>{t('page.sortCount', { i: at + 1, n: thoughts.length })}</Text> : null}
               {step === 'tomorrow' ? <View style={styles.slips}>{slips.map((x, i) => <Slip key={`${i}${x}`} text={x} i={i} />)}</View> : null}
               {stars > 0 && (step === 'breathe' || step === 'close' || line) ? (
@@ -184,6 +209,7 @@ export default function PageScene() {
                 <View style={styles.jarRow}><Jar n={jar} size={64} /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
               ) : null}
             </View>
+            {pebble ? <View key={pebble} style={styles.pebbleStart}><FlyingPebble dx={-90} dy={-(stageH - 120)} color={okio.pink} /></View> : null}
             <OkioBody seed={m.seed} size={step === 'breathe' ? 210 : 170} mood={mood} color={Math.max(0.55, m.color)} bond={m.bond} breathing={step === 'breathe'} eat={gulp} />
             <View style={styles.subtitle}>
               {line ? <Subtitle text={line} /> : <Subtitle text={say[step][0]} sub={say[step][1]} />}
@@ -194,6 +220,7 @@ export default function PageScene() {
           {/* What you can touch. */}
           {!line ? (
             <Animated.View key={`${step}${at}${checkAt}`} entering={FadeInUp.duration(400)} exiting={FadeOut.duration(150)} style={styles.sheet}>
+              <BlurView intensity={glass.blur} tint="light" style={StyleSheet.absoluteFill} />
               <ScrollView contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 {step === 'feel' ? (
                   <View style={styles.wrap}>
@@ -207,7 +234,7 @@ export default function PageScene() {
 
                 {step === 'dump' ? (
                   <>
-                    <Composer onSend={(v) => { soft(); setThoughts((x) => [...x, { text: v }]); }} placeholder={t('page.dumpPh').split('\n')[0]} />
+                    <Composer onLevel={setLevel} onSend={(v) => { soft(); setThoughts((x) => [...x, { text: v }]); }} placeholder={t('page.dumpPh').split('\n')[0]} />
                     <PrimaryButton
                       variant={thoughts.length ? 'dark' : 'ghost'}
                       label={thoughts.length ? t('chip.thatsAll') : t('chip.nothing')}
@@ -259,6 +286,7 @@ export default function PageScene() {
                       onPress={() => {
                         if (!manifest.trim()) return go('breathe');
                         success();
+                        play('chime');
                         setStars((n) => n + 1);
                         react(t('scene.starManifest'), () => go('breathe'), 2400);
                       }}
@@ -282,7 +310,7 @@ export default function PageScene() {
 
                 {step === 'tomorrow' ? (
                   <>
-                    <Composer onSend={(v) => { soft(); setSlips((x) => [...x, v]); }} placeholder={t('page.tomorrowPh').split('\n')[0]} />
+                    <Composer onLevel={setLevel} onSend={(v) => { soft(); setSlips((x) => [...x, v]); }} placeholder={t('page.tomorrowPh').split('\n')[0]} />
                     <PrimaryButton
                       variant={slips.length ? 'dark' : 'ghost'}
                       label={slips.length ? t('chip.thatsAll') : t('chip.nothing')}
@@ -303,6 +331,7 @@ export default function PageScene() {
                       onPress={() => {
                         if (!good.trim()) return go('breathe');
                         success();
+                        play('chime');
                         setStars((n) => n + 1);
                         react(t('scene.star'), () => go('breathe'), 2000);
                       }}
@@ -317,7 +346,7 @@ export default function PageScene() {
           ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </Room>
+    </Aura>
   );
 }
 
@@ -341,7 +370,8 @@ const styles = StyleSheet.create({
   jarText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
   subtitle: { minHeight: 90, justifyContent: 'center', alignItems: 'center', gap: 6 },
   count: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink, opacity: 0.6 },
-  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: gutter, paddingTop: 20, paddingBottom: 12, maxHeight: '52%' },
+  pebbleStart: { position: 'absolute', bottom: 10, left: '50%' },
+  sheet: { overflow: 'hidden', backgroundColor: glass.sheet, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: gutter, paddingTop: 20, paddingBottom: 12, maxHeight: '52%' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   pebble: { paddingHorizontal: 20, height: 52, borderRadius: radius.pill, justifyContent: 'center' },
   pebbleText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
@@ -350,14 +380,14 @@ const styles = StyleSheet.create({
   destGuess: { borderColor: colors.ink },
   destText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textAlign: 'center' },
   destTag: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.white, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  choice: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16 },
+  choice: { backgroundColor: glass.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16 },
   choiceSmall: { paddingVertical: 12, borderRadius: radius.pill },
   choiceOn: { backgroundColor: colors.ink },
   choiceText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 22, color: colors.ink },
-  input: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16, fontFamily: fonts.regular, fontSize: fs.body, color: colors.ink },
+  input: { backgroundColor: glass.card, borderRadius: radius.lg, paddingHorizontal: 20, paddingVertical: 16, fontFamily: fonts.regular, fontSize: fs.body, color: colors.ink },
   today: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: okio.sky, borderRadius: radius.lg, padding: 18 },
   todayText: { flex: 1, fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
   aff: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink, textAlign: 'center', paddingHorizontal: 8 },
-  worryCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 24, minHeight: 90, justifyContent: 'center' },
+  worryCard: { backgroundColor: glass.card, borderRadius: radius.lg, padding: 24, minHeight: 90, justifyContent: 'center' },
   worryText: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 28, color: colors.ink },
 });
