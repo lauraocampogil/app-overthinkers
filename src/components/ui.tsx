@@ -92,3 +92,41 @@ const styles = StyleSheet.create({
 });
 
 export const ui = { radius };
+
+/** Selectable chip (single or multi select). */
+export function Chip({ label, on, onPress, badge }: { label: string; on: boolean; onPress: () => void; badge?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: on }}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => [chip.base, on && chip.on, pressed && { transform: [{ scale: 0.97 }] }]}
+    >
+      <Text style={[chip.text, on && { color: colors.white }]}>{label}</Text>
+      {badge ? <Text style={[chip.badge, on && { color: colors.white, borderColor: colors.white }]}>{badge}</Text> : null}
+    </Pressable>
+  );
+}
+
+const chip = StyleSheet.create({
+  base: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.card },
+  on: { backgroundColor: colors.ink },
+  text: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  badge: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 0.4, color: colors.muted, borderWidth: 1, borderColor: colors.faint, borderRadius: 6, paddingHorizontal: 4, overflow: 'hidden' },
+});
+
+/** Big, soft text field used for journaling. */
+export const fieldStyle = {
+  minHeight: 56,
+  borderRadius: 20,
+  backgroundColor: colors.card,
+  paddingHorizontal: 16,
+  paddingVertical: 16,
+  fontFamily: fonts.regular,
+  fontSize: 17,
+  lineHeight: 24,
+  color: colors.ink,
+} as const;

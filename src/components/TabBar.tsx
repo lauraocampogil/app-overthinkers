@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { useArc } from '@/store/arc';
+import { useOkio } from '@/store/okio';
 import { fonts } from '@/theme';
 
 import { tap } from './ui';
@@ -13,8 +13,8 @@ import { tap } from './ui';
 /** Each tab has its own colour, like stickers on a black pill. */
 const TABS: Record<string, { color: string; Icon: (p: { color: string }) => React.JSX.Element }> = {
   index: { color: '#A98BFF', Icon: TodayBlob },
-  arcs: { color: '#4CD964', Icon: ArcsBlob },
-  squad: { color: '#FF5B3A', Icon: SquadBlob },
+  journal: { color: '#4CD964', Icon: JournalBlob },
+  vision: { color: '#FF5B3A', Icon: VisionBlob },
   profile: { color: '#FFC83D', Icon: YouBlob },
 };
 
@@ -44,7 +44,7 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
 
 function Tab({ name, title, on, onPress }: { name: string; title: string; on: boolean; onPress: () => void }) {
   const tab = TABS[name] ?? TABS.index;
-  const avatar = useArc((s) => s.avatar);
+  const avatar = useOkio((s) => s.avatar);
   const scale = useSharedValue(on ? 1 : 0.9);
   useEffect(() => {
     scale.value = withSpring(on ? 1 : 0.9, { damping: 12, stiffness: 220 });
@@ -73,17 +73,17 @@ function TodayBlob({ color }: { color: string }) {
     </Svg>
   );
 }
-function ArcsBlob({ color }: { color: string }) {
+function JournalBlob({ color }: { color: string }) {
   return (
     <Svg width={30} height={30} viewBox="0 0 32 32">
-      <Path fill={color} d="M9.5 4.5h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM20.8 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM9.5 17.5h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM18.8 17.5h4a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" />
+      <Path fill={color} d="M9 3.5h12.5a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H9a3 3 0 0 1-3-3v-19a3 3 0 0 1 3-3zm2.5 6.5a1.3 1.3 0 0 0 0 2.6h8a1.3 1.3 0 0 0 0-2.6zm0 5a1.3 1.3 0 0 0 0 2.6h5a1.3 1.3 0 0 0 0-2.6z" />
     </Svg>
   );
 }
-function SquadBlob({ color }: { color: string }) {
+function VisionBlob({ color }: { color: string }) {
   return (
     <Svg width={30} height={30} viewBox="0 0 32 32">
-      <Path fill={color} d="M11.5 5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zM21.5 7a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6zM11.5 16c4.6 0 8.3 2.9 8.3 6.6 0 2.4-1.7 3.4-4 3.4H7.2c-2.3 0-4-1-4-3.4 0-3.7 3.7-6.6 8.3-6.6zM21.8 16.6c3.9 0 7 2.5 7 5.6 0 2-1.4 3-3.3 3h-3.2c.6-.8.9-1.7.9-2.8 0-2.3-1-4.3-2.7-5.7.4 0 .8-.1 1.3-.1z" />
+      <Path fill={color} d="M16 3c1.2 0 1.9 1 2.4 2.6l1.3 4.1 4.3.2c1.7.1 2.8.6 3.1 1.7.4 1.1-.3 2.1-1.6 3.1l-3.4 2.6 1.2 4.2c.5 1.6.4 2.8-.5 3.5-.9.7-2.1.4-3.5-.5L16 22l-3.3 2.5c-1.4.9-2.6 1.2-3.5.5-.9-.7-1-1.9-.5-3.5l1.2-4.2-3.4-2.6c-1.3-1-2-2-1.6-3.1.3-1.1 1.4-1.6 3.1-1.7l4.3-.2 1.3-4.1C14.1 4 14.8 3 16 3z" />
     </Svg>
   );
 }

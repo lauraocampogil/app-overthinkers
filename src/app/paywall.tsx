@@ -1,44 +1,41 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { arcById } from '@/data/arcs';
-import { addDays, parse, todayIso } from '@/lib/arc-logic';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { PrimaryButton, Screen, tap } from '@/components/ui';
+import { useAccent } from '@/lib/accent';
+import { addDays, parse, todayIso } from '@/lib/dates';
 import { purchase, type PlanId } from '@/lib/purchases';
-import { useArc, type Mode } from '@/store/arc';
+import { useOkio } from '@/store/okio';
 import { colors, fonts, type } from '@/theme';
 
 const PLANS: { id: PlanId; title: string; sub: string; price: string; trial: number; badge?: string }[] = [
   { id: 'yearly', title: 'Yearly', sub: '7 days free, then €2.50 a month', price: '€29.99', trial: 7, badge: 'Best value' },
-  { id: 'monthly', title: 'Monthly', sub: '3 days free, cancel anytime', price: '€4.99', trial: 3 },
+  { id: 'monthly', title: 'Monthly', sub: '3 days free, cancel anytime', price: '€6.99', trial: 3 },
 ];
-const PERKS = ['All 8 arcs, including 75 Hard and Monk Mode', 'Duo and squad streaks with nudges', 'Home screen and Lock Screen widgets', 'Arc Reveal cards for your story'];
 
+/** Shown once, after the first evening ritual, and whenever she taps something Pro. Never blocks the free ritual. */
 export default function Paywall() {
-  const params = useLocalSearchParams<{ arc?: string; mode?: Mode }>();
+  const s = useOkio();
+  const accent = useAccent();
   const [plan, setPlanId] = useState<PlanId>('yearly');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const s = useArc();
   const p = PLANS.find((x) => x.id === plan)!;
+  const her = s.ego.name || 'Her';
+  const perks = [
+    'All 4 methods: 369, 55×5, scripting and gratitude',
+    `Up to 3 notes a day from ${her}`,
+    `Listen to ${her}'s notes, read out loud`,
+    `A weekly letter from ${her} (coming soon)`,
+  ];
   const fmt = (n: number) => parse(addDays(todayIso(), n)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const timeline = [
-    ['Today', 'Every arc, squads and widgets unlock. Day 1 starts.'],
+    ['Today', 'Every method and every note unlocks.'],
     [`Day ${p.trial - 1} · ${fmt(p.trial - 1)}`, "We'll remind you before your trial ends."],
     [`Day ${p.trial} · ${fmt(p.trial)}`, `You're charged ${p.price}. Cancel before and you pay nothing.`],
   ];
-
-  const free = () => {
-    tap();
-    if (params.arc) {
-      const a = arcById(params.arc);
-      s.startArc(a && !a.pro ? a.id : '75soft', 'solo');
-    }
-    router.dismissAll();
-    router.replace('/');
-  };
 
   const buy = async () => {
     setBusy(true);
@@ -50,9 +47,7 @@ export default function Paywall() {
       return;
     }
     s.setPlan(plan);
-    if (params.arc) s.startArc(params.arc, params.mode ?? 'solo');
-    router.dismissAll();
-    router.replace('/');
+    router.back();
   };
 
   return (
@@ -63,13 +58,15 @@ export default function Paywall() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={type.hero}>Lock in for real</Text>
-        <Text style={[type.muted, { fontSize: 16, lineHeight: 22 }]}>Every arc, duos and squads, widgets and the Arc Reveal.</Text>
+        <Text style={type.hero}>Hear more from {her}</Text>
+        <Text style={[type.muted, { fontSize: 16, lineHeight: 22 }]}>Your free ritual stays free. Pro gives her more ways to show up.</Text>
         <View style={{ gap: 12, marginVertical: 8 }}>
-          {PERKS.map((p) => (
-            <View key={p} style={styles.perk}>
-              <CheckIcon size={18} color={colors.ink} />
-              <Text style={type.bodyStrong}>{p}</Text>
+          {perks.map((x) => (
+            <View key={x} style={styles.perk}>
+              <View style={[styles.tick, { backgroundColor: accent.accent }]}>
+                <CheckIcon size={14} color={colors.white} />
+              </View>
+              <Text style={[type.bodyStrong, { flex: 1 }]}>{x}</Text>
             </View>
           ))}
         </View>
@@ -77,10 +74,10 @@ export default function Paywall() {
           {timeline.map(([t, d], i) => (
             <View key={t} style={styles.tlRow}>
               <View style={{ alignItems: 'center' }}>
-                <View style={[styles.tlDot, i === 0 && { backgroundColor: colors.fire, borderColor: colors.fire }]} />
+                <View style={[styles.tlDot, i === 0 && { backgroundColor: accent.accent, borderColor: accent.accent }]} />
                 {i < timeline.length - 1 ? <View style={styles.tlLine} /> : null}
               </View>
-              <View style={{ flex: 1, paddingBottom: i < timeline.length - 1 ? 14 : 0 }}>
+              <View style={{ flex: 1, paddingBottom: i < timeline.length - 1 ? 16 : 0 }}>
                 <Text style={type.bodyStrong}>{t}</Text>
                 <Text style={type.muted}>{d}</Text>
               </View>
@@ -116,8 +113,8 @@ export default function Paywall() {
       </ScrollView>
       <View style={styles.foot}>
         <PrimaryButton label={busy ? 'One moment…' : `Start ${p.trial}-day free trial`} onPress={buy} disabled={busy} />
-        <Pressable onPress={free} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
-          <Text style={[type.bodyStrong, { color: colors.muted }]}>Continue with the free plan</Text>
+        <Pressable onPress={() => { tap(); router.back(); }} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
+          <Text style={[type.bodyStrong, { color: colors.muted }]}>Continue free</Text>
         </Pressable>
         <Text style={[type.muted, { textAlign: 'center', fontSize: 12 }]}>No payment now. Cancel anytime in your App Store settings.</Text>
       </View>
@@ -128,13 +125,14 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   close: { alignItems: 'flex-end', paddingHorizontal: 16, paddingTop: 4 },
   closeBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: 20, gap: 10 },
-  perk: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  plan: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, borderRadius: 24, borderWidth: 1.5, borderColor: colors.line },
-  badge: { backgroundColor: colors.ink, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+  body: { padding: 20, gap: 12 },
+  perk: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tick: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 24, borderWidth: 1.5, borderColor: colors.line },
+  badge: { backgroundColor: colors.ink, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
   badgeText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.white },
-  tl: { backgroundColor: colors.card, borderRadius: 24, padding: 18, marginVertical: 6 },
-  tlRow: { flexDirection: 'row', gap: 14 },
+  tl: { backgroundColor: colors.card, borderRadius: 24, padding: 20, marginVertical: 8 },
+  tlRow: { flexDirection: 'row', gap: 16 },
   tlDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.card, marginTop: 4 },
   tlLine: { flex: 1, width: 2, backgroundColor: colors.line, marginTop: 4 },
   price: { fontFamily: fonts.num, fontSize: 22, color: colors.ink },

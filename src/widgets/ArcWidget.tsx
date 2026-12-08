@@ -38,7 +38,7 @@ const ArcWidget = (props: ArcWidgetProps, env: WidgetEnvironment) => {
 
   if (!props.arc) {
     return (
-      <VStack spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('okio://arcs')]}>
+      <VStack spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('okio://note')]}>
         {okio ? face(70) : null}
         <Text modifiers={[font({ size: 15, weight: 'bold' }), foregroundStyle(ink)]}>Pick an arc</Text>
       </VStack>

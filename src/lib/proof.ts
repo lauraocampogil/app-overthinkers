@@ -1,14 +1,13 @@
-import * as Crypto from 'expo-crypto';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-export type Photo = { uri: string; base64: string; at: string; hash: string };
+export type Photo = { uri: string; base64: string; at: string };
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /**
  * Opens the camera (camera only: a photo taken now, never one from the gallery) and returns a compressed
- * photo with its time and a hash, so the same photo can't be used twice. Null if cancelled or refused.
+ * photo with its time. Null if cancelled or refused.
  */
 export async function takePhoto(width = 1080): Promise<Photo | null> {
   const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -21,22 +20,16 @@ export async function takePhoto(width = 1080): Promise<Photo | null> {
     base64: true,
   });
   const base64 = small.base64 ?? '';
-  const hash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, base64);
-  return { uri: small.uri, base64, at: hhmm(new Date()), hash };
+  return { uri: small.uri, base64, at: hhmm(new Date()) };
 }
 
-/** Today's shared proof photo (the one the squad sees). */
-export async function takeProof(): Promise<string | null> {
-  return (await takePhoto())?.uri ?? null;
-}
-
-/** Profile photo: camera or library, square crop. */
-export async function pickAvatar(from: 'camera' | 'library'): Promise<string | null> {
+/** A photo for her avatar or the vision board: camera or library, cropped (square by default). */
+export async function pickAvatar(from: 'camera' | 'library', aspect: [number, number] = [1, 1]): Promise<string | null> {
   const perm = from === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) return null;
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 };
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.8 };
   const res = from === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled || !res.assets[0]) return null;
-  const small = await ImageManipulator.manipulateAsync(res.assets[0].uri, [{ resize: { width: 512 } }], { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG });
+  const small = await ImageManipulator.manipulateAsync(res.assets[0].uri, [{ resize: { width: aspect[0] === aspect[1] ? 512 : 900 } }], { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG });
   return small.uri;
 }

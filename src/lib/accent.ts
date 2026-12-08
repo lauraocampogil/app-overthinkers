@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { mascotTraits } from '@/components/Mascot';
-import { useArc } from '@/store/arc';
+import { useOkio } from '@/store/okio';
 
 /**
  * Each person's app takes the colour of their own Okio: the same palette its mascot will light up in.
@@ -14,6 +14,6 @@ export function accentFor(seed: string) {
 export type Accent = ReturnType<typeof accentFor>;
 
 export function useAccent(): Accent {
-  const seed = useArc((s) => s.seed);
+  const seed = useOkio((s) => s.seed);
   return useMemo(() => accentFor(seed), [seed]);
 }

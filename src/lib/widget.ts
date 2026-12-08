@@ -3,11 +3,11 @@ import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { arcById } from '../data/arcs';
-import { useArc } from '../store/arc';
+import { affirmationFor, CYCLE_DAYS, SLOT_LABEL, SLOTS } from '../data/manifest';
+import { useOkio } from '../store/okio';
 import type { ArcWidgetProps } from '../widgets/ArcWidget';
-import { arcScore, rankFor } from './progression';
-import { dayNumber, emptyDay, stepsLeft, streak, todayIso } from './arc-logic';
+import { todayIso } from './dates';
+import { cycleDay, slotDone, slotsLeft, streak } from './ritual';
 
 /**
  * Keeps the home-screen widget in step with today, and brings back rules ticked on the widget.
@@ -48,59 +48,42 @@ export function setOkioImages(next: OkioImages) {
   listeners.forEach((l) => l());
 }
 
-/** Hour after which an unlocked day puts Okio (and the widget) in its tired mood. */
-export const RISK_HOUR = 20;
-
-/**
- * Timeline like Duolingo's widget: the right Okio now, and if today isn't locked in yet,
- * a tired Okio scheduled for the evening, so the widget changes even if the app stays closed.
- */
+/** The widget shows a calm Okio, and a happy one once today counts (no sad or tired faces). */
 export function timeline(props: ArcWidgetProps, now = new Date()) {
-  const done = props.arc !== '' && props.left === 0;
-  const risk = new Date(now);
-  risk.setHours(RISK_HOUR, 0, 0, 0);
-  const late = now >= risk;
-  const entries = [{ date: now, props: { ...props, okio: (done ? images.happy : late ? images.tired : images.calm) ?? '', okioDone: images.happy ?? '' } }];
-  if (!done && !late && props.arc) entries.push({ date: risk, props: { ...props, okio: images.tired ?? '', okioDone: images.happy ?? '' } });
-  return entries;
+  const done = props.arc !== '' && props.left < props.total;
+  return [{ date: now, props: { ...props, okio: (done ? images.happy : images.calm) ?? '', okioDone: images.happy ?? '' } }];
 }
 
 function snapshot(): ArcWidgetProps {
-  const s = useArc.getState();
+  const s = useOkio.getState();
   const t = todayIso();
-  if (!s.active) return { arc: '', day: 0, days: 0, streak: 0, rank: '', score: 0, left: 0, total: 0, rules: [], okio: images.calm ?? '', okioDone: '' };
-  const arc = arcById(s.active.arcId)!;
-  const d = s.days[t] ?? emptyDay(arc);
+  const e = s.entries[t] ?? {};
+  const day = cycleDay(s.cycleStart, t);
   return {
-    arc: arc.name,
-    day: dayNumber(arc, s.active.start, t),
-    days: arc.days,
-    streak: streak(s.days, s.active.start, t),
-    rank: rankFor(Object.values(s.days).filter((x) => x.done).length).name,
-    score: arcScore(d, streak(s.days, s.active.start, t), arc.days),
-    left: stepsLeft(d),
-    total: arc.rules.length + 2,
-    rules: arc.rules.map((r, i) => ({ i, title: r.title, done: d.rules[i] })),
+    arc: s.ego.name || 'Okio',
+    day,
+    days: CYCLE_DAYS,
+    streak: streak(s.entries, t),
+    rank: affirmationFor(s.ego, day),
+    score: 0,
+    left: slotsLeft(e, s.method),
+    total: 3,
+    rules: SLOTS.map((slot, i) => ({ i, title: SLOT_LABEL[slot], done: slotDone(e, slot, s.method) })),
     okio: '',
     okioDone: '',
   };
 }
 
+/** The only ritual that can be ticked from the widget is the midday action. */
 async function pullWidgetTicks() {
   if (!widget) return;
   try {
     const entries = await widget.getTimeline();
-    // The entry showing now (later ones are scheduled, e.g. the evening one).
     const now = Date.now();
-    const last = entries.filter((e) => new Date(e.date).getTime() <= now).pop() ?? entries[0];
-    if (!last) return;
-    const s = useArc.getState();
-    if (!s.active) return;
-    const arc = arcById(s.active.arcId)!;
-    const d = s.days[todayIso()] ?? emptyDay(arc);
-    last.props.rules.forEach((r) => {
-      if (d.rules[r.i] !== r.done) s.toggleRule(r.i);
-    });
+    const last = entries.filter((x) => new Date(x.date).getTime() <= now).pop() ?? entries[0];
+    const mid = last?.props.rules.find((r) => r.i === 1);
+    const s = useOkio.getState();
+    if (mid?.done && !s.entries[todayIso()]?.midday?.done) s.write((x) => ({ ...x, midday: { ...x.midday, done: true } }));
   } catch {
     // widget timeline unavailable: nothing to bring back
   }
@@ -117,7 +100,7 @@ export function useWidgetSync() {
       }
     };
     void pullWidgetTicks().then(push);
-    const unsub = useArc.subscribe(push);
+    const unsub = useOkio.subscribe(push);
     listeners.add(push);
     const sub = AppState.addEventListener('change', (st) => st === 'active' && void pullWidgetTicks().then(push));
     return () => {

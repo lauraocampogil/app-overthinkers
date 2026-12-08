@@ -1,219 +1,208 @@
 import { router } from 'expo-router';
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/Mascot';
-import { useMascot } from '@/lib/mascot';
-import { ChevronIcon, FlameIcon } from '@/components/icons';
-import { CameraIcon } from '@/components/icons';
-import { Avatar, Screen, SectionHead, tap } from '@/components/ui';
+import { Chip, fieldStyle, tap } from '@/components/ui';
+import { affirmationFor, DISCLAIMER, isUnsafeGoal, METHODS, REMINDER_TIMES, SLOT_LABEL, SLOTS, TRAITS } from '@/data/manifest';
 import { useAccent } from '@/lib/accent';
+import { todayIso } from '@/lib/dates';
+import { useMascot } from '@/lib/mascot';
+import { askPermission } from '@/lib/notifications';
 import { pickAvatar } from '@/lib/proof';
-import { arcById } from '@/data/arcs';
-import { addDays, daysBetween, parse, streak, todayIso } from '@/lib/arc-logic';
-import { GEMS, THEMES, rankFor } from '@/lib/progression';
-import { isPro, useArc } from '@/store/arc';
-import { colors, fonts, type } from '@/theme';
+import { cycleDay } from '@/lib/ritual';
+import { isPro, useOkio } from '@/store/okio';
+import { colors, fonts, gutter, type } from '@/theme';
 
-function Row({ title, sub, onPress }: { title: string; sub: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={styles.row} accessibilityRole="button">
-      <View style={{ flex: 1 }}>
-        <Text style={type.bodyStrong}>{title}</Text>
-        <Text style={type.muted}>{sub}</Text>
-      </View>
-      <ChevronIcon />
-    </Pressable>
-  );
-}
+const PLAN_LABEL = { free: 'Free', monthly: 'Pro · monthly', yearly: 'Pro · yearly', founder: 'Founder' } as const;
 
-export default function Profile() {
-  const s = useArc();
-  const t = todayIso();
-  const arc = s.active ? arcById(s.active.arcId) : undefined;
-  const st = s.active ? streak(s.days, s.active.start, t) : 0;
-  const locked = Object.values(s.days).filter((d) => d.done).length;
-  const rank = rankFor(locked);
-  const okio = useMascot();
+/** "Her": who you're becoming, how Okio talks to you, and your plan. */
+export default function Her() {
+  const s = useOkio();
   const accent = useAccent();
-  const changePhoto = () => {
+  const okio = useMascot();
+  const pro = isPro(s.plan);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(s.ego);
+  const [open, setOpen] = useState<string | null>(null);
+  const day = cycleDay(s.cycleStart, todayIso());
+  const unsafe = isUnsafeGoal(draft.vision);
+
+  const photo = async () => {
     tap();
-    const run = async (from: 'camera' | 'library') => {
-      const uri = await pickAvatar(from);
-      if (uri) s.setAvatar(uri);
-    };
-    const options = ['Take a photo', 'Choose from library', ...(s.avatar ? ['Remove photo'] : []), 'Cancel'];
-    const pick = (i: number) => (i === 0 ? run('camera') : i === 1 ? run('library') : options[i] === 'Remove photo' ? s.setAvatar(null) : undefined);
-    if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ options, cancelButtonIndex: options.length - 1, destructiveButtonIndex: s.avatar ? 2 : undefined }, pick);
-    else if (Platform.OS === 'web') void run('library');
-    else Alert.alert('Profile photo', undefined, options.slice(0, -1).map((text, i) => ({ text, onPress: () => pick(i) })).concat([{ text: 'Cancel', onPress: () => undefined }]));
+    const uri = await pickAvatar('library');
+    if (uri) s.setAvatar(uri);
   };
-  const fill = (THEMES.find((x) => x.id === s.theme) ?? THEMES[0]).fill;
-  const shown = arc && s.active ? Math.max(15, Math.ceil((daysBetween(s.active.start, t) + 1) / 5) * 5) : 0;
+  const save = () => {
+    if (!draft.name.trim() || unsafe) return;
+    tap();
+    s.setEgo({ ...draft, name: draft.name.trim(), vision: draft.vision.trim() });
+    setEditing(false);
+  };
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <View style={styles.me}>
-          <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile photo" style={styles.avWrap}>
-            {s.avatar ? <Image source={{ uri: s.avatar }} style={styles.avImg} /> : <Avatar name={s.name || 'You'} size={72} />}
-            <View style={[styles.avBadge, { backgroundColor: accent.accent }]}>
-              <CameraIcon size={14} />
-            </View>
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View style={styles.head}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Change your photo" onPress={photo}>
+            {s.avatar ? <Image source={{ uri: s.avatar }} style={styles.avatar} /> : <View style={[styles.avatar, { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }]}><Text style={styles.initial}>{(s.name || 'Y')[0].toUpperCase()}</Text></View>}
           </Pressable>
-          <View>
-            <Text style={type.title}>{s.name || 'You'}</Text>
-            <Text style={type.muted}>{isPro(s.plan) ? `Okio Pro · ${s.plan}` : 'Free plan'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{s.name || 'You'}</Text>
+            <Text style={type.muted}>Becoming {s.ego.name} · day {day} of 30</Text>
           </View>
         </View>
 
-        <Pressable style={styles.rank} onPress={() => router.push('/shop')} accessibilityLabel={`Rank ${rank.name}`}>
-          <Mascot seed={okio.seed} size={96} mood={okio.mood} color={okio.color} bond={okio.bond} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={type.label}>Rank {rank.index + 1} of 7</Text>
-            <Text style={styles.rankName}>{rank.name}</Text>
-            <View style={styles.bar}>
-              <View style={[styles.barFill, { width: `${Math.round(rank.progress * 100)}%`, backgroundColor: accent.accent }]} />
+        {/* Her card */}
+        <View style={[styles.card, { backgroundColor: accent.soft }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Mascot seed={okio.seed} size={64} mood="happy" color={okio.color} bond={okio.bond} />
+            <View style={{ flex: 1 }}>
+              <Text style={[type.label, { color: accent.deep }]}>Your alter ego</Text>
+              <Text style={[styles.egoName, { color: accent.deep }]}>{s.ego.name}</Text>
             </View>
-            <Text style={type.muted}>{rank.next ? `${rank.toNext} locked day${rank.toNext === 1 ? '' : 's'} to ${rank.next}` : 'Top rank. Legendary.'}</Text>
-            {okio.arcDays && okio.arcLocked < okio.arcDays ? (
-              <Text style={[type.muted, { fontSize: 13 }]}>Okio is {Math.round(okio.earned * 100)}% lit. Fully lit on day {okio.arcDays}.</Text>
-            ) : null}
+            <Pressable accessibilityRole="button" onPress={() => { tap(); setDraft(s.ego); setEditing(!editing); }} style={styles.editBtn}>
+              <Text style={styles.editText}>{editing ? 'Cancel' : 'Edit'}</Text>
+            </Pressable>
           </View>
+          {editing ? (
+            <View style={{ gap: 12 }}>
+              <TextInput value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} placeholder="Her name" placeholderTextColor={colors.faint} style={[fieldStyle, { backgroundColor: colors.white }]} />
+              <Text style={[type.label, { color: accent.deep }]}>Up to 3 traits</Text>
+              <View style={styles.wrap}>
+                {TRAITS.map((t) => {
+                  const on = draft.traits.includes(t);
+                  return <Chip key={t} label={t} on={on} onPress={() => setDraft({ ...draft, traits: on ? draft.traits.filter((x) => x !== t) : draft.traits.length < 3 ? [...draft.traits, t] : draft.traits })} />;
+                })}
+              </View>
+              <TextInput value={draft.vision} onChangeText={(vision) => setDraft({ ...draft, vision })} placeholder="The life she lives, in one sentence" placeholderTextColor={colors.faint} multiline style={[fieldStyle, { backgroundColor: colors.white, minHeight: 88 }]} />
+              {unsafe ? <Text style={[type.muted, { color: colors.danger }]}>Keep it about how she feels, not a number on a scale.</Text> : null}
+              <Pressable accessibilityRole="button" onPress={save} style={[styles.save, { opacity: draft.name.trim() && !unsafe ? 1 : 0.4 }]}>
+                <Text style={styles.saveText}>Save her</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <Text style={[styles.aff, { color: accent.deep }]}>“{affirmationFor(s.ego, day)}”</Text>
+              <View style={styles.wrap}>
+                {s.ego.traits.map((t) => (
+                  <View key={t} style={styles.tag}><Text style={[styles.tagText, { color: accent.deep }]}>{t}</Text></View>
+                ))}
+              </View>
+              {s.ego.vision ? <Text style={[type.body, { color: accent.deep }]}>{s.ego.vision}</Text> : null}
+            </>
+          )}
+        </View>
+
+        {/* Method */}
+        <View style={{ gap: 12 }}>
+          <Text style={styles.h2}>Morning method</Text>
+          {METHODS.map((m) => {
+            const locked = m.pro && !pro;
+            const on = s.method === m.id;
+            return (
+              <Pressable
+                key={m.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                onPress={() => { tap(); if (locked) router.push('/paywall'); else s.setMethod(m.id); }}
+                style={[styles.row, on && { borderColor: colors.ink }]}
+              >
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={type.bodyStrong}>{m.name}</Text>
+                  <Text style={type.muted}>{m.blurb}</Text>
+                </View>
+                {locked ? <Text style={styles.pro}>PRO</Text> : <View style={[styles.radio, on && { borderColor: colors.ink, borderWidth: 7 }]} />}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Reminders */}
+        <View style={{ gap: 12 }}>
+          <Text style={styles.h2}>Notes from her</Text>
+          <Text style={[type.muted, { marginTop: -4 }]}>One a day is plenty. She never nags.</Text>
+          {SLOTS.map((slot) => {
+            const r = s.reminders[slot];
+            return (
+              <View key={slot} style={styles.remind}>
+                <Pressable style={{ flexDirection: 'row', alignItems: 'center' }} onPress={() => r.on && setOpen(open === slot ? null : slot)}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={type.bodyStrong}>{SLOT_LABEL[slot]}</Text>
+                    <Text style={type.muted}>{r.on ? `${r.time} · tap to change` : 'Off'}</Text>
+                  </View>
+                  <Switch
+                    value={r.on}
+                    trackColor={{ true: colors.ink, false: colors.line }}
+                    onValueChange={async (on) => {
+                      if (on) await askPermission();
+                      s.setReminders({ ...s.reminders, [slot]: { ...r, on } });
+                    }}
+                  />
+                </Pressable>
+                {open === slot && r.on ? (
+                  <View style={[styles.wrap, { marginTop: 12 }]}>
+                    {REMINDER_TIMES[slot].map((t) => (
+                      <Chip key={t} label={t} on={r.time === t} onPress={() => s.setReminders({ ...s.reminders, [slot]: { on: true, time: t } })} />
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+
+        {/* Plan */}
+        <Pressable accessibilityRole="button" onPress={() => { tap(); if (!pro) router.push('/paywall'); }} style={[styles.planCard, { backgroundColor: colors.ink }]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[type.label, { color: colors.faint }]}>Plan</Text>
+            <Text style={styles.planText}>{PLAN_LABEL[s.plan]}</Text>
+          </View>
+          {!pro ? <View style={[styles.planBtn, { backgroundColor: accent.accent }]}><Text style={styles.planBtnText}>Try Pro</Text></View> : null}
         </Pressable>
 
-        <View style={styles.stats}>
-          {[
-            [st, 'Current streak'],
-            [locked, 'Days locked in'],
-            [s.history.length, 'Arcs finished'],
-          ].map(([v, l]) => (
-            <View key={String(l)} style={styles.stat}>
-              <Text style={styles.statNum}>{v}</Text>
-              <Text style={type.muted}>{l}</Text>
-            </View>
-          ))}
-        </View>
-
-        {arc && s.active ? (
-          <View>
-            <SectionHead title="Your arc album" right={`${Object.values(s.days).filter((d) => d.proof).length}/${arc.days} photos`} />
-            <View style={styles.album}>
-              {Array.from({ length: Math.min(shown, arc.days) }, (_, i) => {
-                const d = s.days[addDays(s.active!.start, i)];
-                return (
-                  <View key={i} style={styles.albumCellWrap}>
-                    <View style={[styles.albumCell, d?.done && !d.proof && { backgroundColor: colors.cardDeep }]}>
-                      {d?.proof ? <Image source={{ uri: d.proof }} style={StyleSheet.absoluteFill} accessibilityLabel={`Day ${i + 1} proof`} /> : null}
-                      <Text style={[styles.albumNum, d?.proof && { color: colors.white }]}>{i + 1}</Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-            <Text style={[type.muted, { marginTop: 8, marginHorizontal: 4, fontSize: 13 }]}>Every proof lands here, from day 1 to day {arc.days}.</Text>
-          </View>
-        ) : null}
-
-        {arc ? (
-          <View>
-            <SectionHead title="Gems" right={`${GEMS.filter((g) => s.gems.includes(`${arc.id}:${g.name}`)).length}/${GEMS.filter((g) => g.day <= arc.days).length}`} />
-            <View style={styles.gems}>
-              {GEMS.filter((g) => g.day <= arc.days).map((g) => {
-                const got = s.gems.includes(`${arc.id}:${g.name}`);
-                return (
-                  <View key={g.name} style={styles.gemCell} accessibilityLabel={`${g.name} gem, day ${g.day}${got ? ', collected' : ', locked'}`}>
-                    <View style={[styles.gem, got ? { backgroundColor: colors.ink } : null]}>
-                      <View style={[styles.gemCore, { backgroundColor: got ? colors.fire : colors.cardDeep }]} />
-                    </View>
-                    <Text style={[styles.gemName, !got && { color: colors.faint }]}>{g.name}</Text>
-                    <Text style={styles.gemDay}>Day {g.day}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
-
-        <View>
-          <SectionHead title="Badges" right={String(s.badges.length)} />
-          <View style={styles.badges}>
-            {s.badges.length ? (
-              s.badges.map((b) => (
-                <View key={b} style={styles.badge}>
-                  <FlameIcon size={13} />
-                  <Text style={styles.badgeText}>{b}</Text>
-                </View>
-              ))
-            ) : (
-              <Text style={type.muted}>Lock in a day to earn one.</Text>
-            )}
-            {s.freezes ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {s.freezes} streak freeze{s.freezes > 1 ? 's' : ''}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
-
-        {s.history.length ? (
-          <View>
-            <SectionHead title="History" />
-            <View style={styles.list}>
-              {s.history.map((h, i) => (
-                <View key={`${h.arcId}-${h.end}`} style={[styles.row, i > 0 && styles.sep]}>
-                  <Text style={type.bodyStrong}>{arcById(h.arcId)?.name}</Text>
-                  <Text style={type.muted}>{parse(h.end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : null}
-
-        <View>
-          <SectionHead title="Settings" />
-          <View style={styles.list}>
-            <Row title="Shop" sub={`${s.embers} embers · themes and streak freezes`} onPress={() => router.push('/shop')} />
-            <View style={styles.sep} />
-            <Row title="Notifications" sub="When and how Okio nudges you" onPress={() => router.push('/notifications')} />
-            <View style={styles.sep} />
-            <Row title="Okio Pro" sub={isPro(s.plan) ? 'Active' : 'Unlock every arc and squads'} onPress={() => router.push('/paywall')} />
-          </View>
-        </View>
+        <Text style={[type.muted, { fontSize: 13, lineHeight: 18 }]}>{DISCLAIMER}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            Alert.alert('Start over?', 'This deletes your journal, her and your vision board from this phone.', [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Delete everything', style: 'destructive', onPress: () => { s.reset(); router.replace('/onboarding'); } },
+            ])
+          }
+        >
+          <Text style={[type.bodyStrong, { color: colors.danger }]}>Start over</Text>
+        </Pressable>
       </ScrollView>
-    </Screen>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 128, gap: 24 },
-  me: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  avWrap: { width: 72, height: 72 },
-  avImg: { width: 72, height: 72, borderRadius: 36 },
-  avBadge: { position: 'absolute', right: -2, bottom: -2, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg },
-  stats: { flexDirection: 'row', gap: 8 },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: colors.card, borderRadius: 24, padding: 18 },
-  rankName: { fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.8, color: colors.ink },
-  bar: { height: 6, borderRadius: 3, backgroundColor: colors.cardDeep, overflow: 'hidden' },
-  barFill: { height: 6, borderRadius: 3 },
-  gems: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.card, borderRadius: 24, padding: 10 },
-  gemCell: { width: '25%', alignItems: 'center', paddingVertical: 10, gap: 2 },
-  gem: { width: 44, height: 44, borderRadius: 12, transform: [{ rotate: '45deg' }], backgroundColor: colors.cardDeep, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  gemCore: { width: 14, height: 14, borderRadius: 4 },
-  gemName: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  gemDay: { fontFamily: fonts.regular, fontSize: 11, color: colors.muted },
-  stat: { flex: 1, backgroundColor: colors.card, borderRadius: 20, padding: 14 },
-  statNum: { fontFamily: fonts.num, fontSize: 34, lineHeight: 36, color: colors.ink },
-  album: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 },
-  albumCellWrap: { width: '20%', padding: 3 },
-  albumCell: { aspectRatio: 3 / 4, borderRadius: 10, backgroundColor: colors.card, overflow: 'hidden', justifyContent: 'flex-end', padding: 5 },
-  albumNum: { fontFamily: fonts.semibold, fontSize: 10, color: colors.faint },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.card },
-  badgeText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  list: { backgroundColor: colors.card, borderRadius: 24, paddingHorizontal: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 62 },
-  sep: { borderTopWidth: 1, borderTopColor: colors.line },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  avatar: { width: 64, height: 64, borderRadius: 32 },
+  initial: { fontFamily: fonts.semibold, fontSize: 26, color: colors.ink },
+  name: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 32, letterSpacing: -1, color: colors.ink },
+  card: { borderRadius: 28, padding: 20, gap: 16 },
+  egoName: { fontFamily: fonts.semibold, fontSize: 24, letterSpacing: -0.7 },
+  editBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.white, justifyContent: 'center' },
+  editText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  aff: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.5 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tag: { height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.7)', justifyContent: 'center' },
+  tagText: { fontFamily: fonts.medium, fontSize: 13 },
+  save: { height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  saveText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
+  h2: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.7, color: colors.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.faint },
+  pro: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.white, backgroundColor: colors.ink, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  remind: { padding: 16, borderRadius: 20, backgroundColor: colors.card },
+  planCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 20 },
+  planText: { fontFamily: fonts.semibold, fontSize: 20, color: colors.white },
+  planBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center' },
+  planBtnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
 });
