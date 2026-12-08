@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoalCard } from '@/components/goal';
 import { ArrowIcon, CheckIcon, ChevronIcon, FlameIcon, PlusIcon, SoundIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
+import { Pattern } from '@/components/pattern';
 import { success, tap } from '@/components/ui';
 import { activeGoals, affirmationOfDay, FREE_GOALS, goalOfDay, greeting, moveFor, needsPlan, SLOT_LABEL, SLOT_TIME, SLOTS, type Slot } from '@/data/manifest';
 import { addDays, todayIso } from '@/lib/dates';
@@ -122,6 +123,7 @@ export default function Today() {
             onPress={() => { tap(); Speech.stop(); Speech.speak(s.mantra, { rate: 0.85 }); }}
             style={styles.hero}
           >
+            <Pattern kind="stars" />
             <View style={styles.heroMascot} pointerEvents="none">
               <Mascot seed={m.seed} size={150} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
             </View>
@@ -160,6 +162,7 @@ export default function Today() {
           <Text style={styles.section}>{featured ? 'Your minute' : 'All done today'}</Text>
           {featured ? (
             <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.minute}>
+              <Pattern kind="waves" />
               <View style={styles.chips}>
                 <Text style={styles.chip}>{SLOT_TIME[featured]}</Text>
                 <Text style={styles.chip}>1 min</Text>
@@ -182,6 +185,7 @@ export default function Today() {
             </Pressable>
           ) : (
             <View style={[styles.minute, { backgroundColor: okio.pink }]}>
+              <Pattern kind="stars" />
               <Text style={styles.minuteTitle}>Okio is glowing.</Text>
               <Text style={styles.minuteSub}>You did all three. See you tomorrow.</Text>
             </View>
@@ -283,7 +287,7 @@ const styles = StyleSheet.create({
   section: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink, marginBottom: 12 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   link: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
-  minute: { borderRadius: radius.lg, backgroundColor: okio.sky, padding: 20, gap: 8 },
+  minute: { borderRadius: radius.lg, backgroundColor: okio.sky, padding: 20, gap: 8, overflow: 'hidden' },
   chips: { flexDirection: 'row', gap: 6 },
   chip: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink, backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
   minuteTitle: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink, marginTop: 4 },

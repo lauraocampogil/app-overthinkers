@@ -4,6 +4,7 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInpu
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MantraPicker } from '@/components/goal';
+import { Pattern } from '@/components/pattern';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
 import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
@@ -56,6 +57,7 @@ export default function You() {
             { n: Math.round(m.earned * 100), label: 'Okio’s colour, %', bg: okio.lilac },
           ].map((r, i) => (
             <View key={r.label} style={[styles.record, { backgroundColor: r.bg, marginTop: i ? -20 : 0, zIndex: i }]}>
+              <Pattern kind={(['stars', 'hatch', 'rings', 'waves'] as const)[i]} />
               <Text style={styles.recordNum}>{r.n}</Text>
               <Text style={styles.recordLabel}>{r.label}</Text>
               {i === 3 ? (

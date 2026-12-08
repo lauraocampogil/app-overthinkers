@@ -5,6 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glow } from '@/components/goal';
+import { Pattern } from '@/components/pattern';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
@@ -100,7 +101,7 @@ export default function Paywall() {
             <>
               <Text style={styles.primeTitle}>We’ll remind you before it ends.</Text>
               <View style={styles.bellWrap}>
-                <View style={styles.bell}><Text style={styles.bellText}>{trial}</Text></View>
+                <View style={styles.bell}><Pattern kind="stars" rounded={radius.pill} /><Text style={styles.bellText}>{trial}</Text></View>
                 <View style={styles.notif}>
                   <Text style={styles.notifApp}>OKIO · day {trial - 1} of {trial}</Text>
                   <Text style={styles.notifText}>Your free trial ends tomorrow.</Text>
@@ -133,6 +134,7 @@ export default function Paywall() {
               <CloseIcon size={14} color={colors.ink} />
             </Pressable>
           ) : null}
+          <Pattern kind="stars" />
           <View style={styles.heroMascot} pointerEvents="none">
             <Mascot seed={m.seed} size={120} mood="happy" color={0.9} bond={0.6} />
           </View>

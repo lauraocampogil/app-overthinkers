@@ -207,7 +207,6 @@ export function Mascot({ seed, size = 260, mood = 'calm', bond, color }: Props) 
     extra.value = withTiming(mood === 'happy' ? 0.025 : 0, { duration: 300 });
   }, [mood, extra]);
 
-  const halo = useAnimatedProps(() => ({ d: blob(t.value * 0.7, tr.lobes, tr.wobble * 0.8, tr.twist + 1, 1.34, extra.value * 0.6) }));
   const body = useAnimatedProps(() => ({ d: blob(t.value, tr.lobes, tr.wobble, tr.twist, 1, extra.value) }));
 
   const float = useAnimatedStyle(() => ({ transform: [{ translateY: (bob.value - 0.5) * 8 }] }));
@@ -254,7 +253,6 @@ export function Mascot({ seed, size = 260, mood = 'calm', bond, color }: Props) 
               <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <AnimatedPath animatedProps={halo} fill={`url(#${id}h)`} />
           <AnimatedPath animatedProps={body} fill={`url(#${id}b)`} />
           <AnimatedPath animatedProps={body} fill={`url(#${id}a)`} />
           <AnimatedPath animatedProps={body} fill={`url(#${id}c)`} />

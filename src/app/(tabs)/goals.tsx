@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GoalCard } from '@/components/goal';
+import { Pattern } from '@/components/pattern';
 import { PlusIcon } from '@/components/icons';
 import { Ambient, tap } from '@/components/ui';
 import { activeGoals, FREE_GOALS } from '@/data/manifest';
@@ -30,6 +31,7 @@ export default function Goals() {
         <Text style={styles.h1}>Goals</Text>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
           <View style={styles.mantra}>
+            <Pattern kind="stars" light />
             <Text style={[type.overline, { color: okio.lilac }]}>Your mantra</Text>
             <Text style={styles.mantraText}>{s.mantra || 'Choose a mantra'}</Text>
           </View>

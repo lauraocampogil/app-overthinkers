@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AffirmationPicker, MantraPicker, OptionRow } from '@/components/goal';
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
+import { Pattern } from '@/components/pattern';
 import { Ambient, Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
 import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
 import { askPermission } from '@/lib/notifications';
@@ -191,6 +192,7 @@ export default function Onboarding() {
           {step === 'reveal' ? (
             <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 24 }}>
               <View style={styles.reveal}>
+                <Pattern kind="stars" />
                 <View style={styles.revealMascot} pointerEvents="none">
                   <Mascot seed={seed} size={150} mood="happy" color={0.6} bond={0.3} />
                 </View>

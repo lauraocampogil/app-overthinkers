@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AffirmationPicker } from '@/components/goal';
+import { Pattern } from '@/components/pattern';
 import { BackBar, fieldStyle, PrimaryButton, Screen, success, tap } from '@/components/ui';
 import { areaLabel, KIT, type Goal } from '@/data/manifest';
 import { pickAvatar } from '@/lib/proof';
@@ -85,6 +86,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
               <Image source={{ uri: goal.photo }} style={styles.photo} />
             ) : (
               <View style={[styles.photo, styles.photoEmpty]}>
+                <Pattern kind="hatch" />
                 <Text style={[type.bodyStrong, { color: colors.ink }]}>+ Add a photo</Text>
               </View>
             )}

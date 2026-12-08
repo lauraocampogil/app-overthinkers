@@ -10,7 +10,10 @@ Bold, worked-on, never pale. Like the best wellness and productivity apps:
 - **Light grey canvas** (`bg #F2F2F4`) with **white cards** (`card`) for inputs, rows and lists.
 - **Solid, saturated colour blocks** in Okio's palette (violet hero, sky, pink, lilac) with **black
   text** on them. No gradients anywhere, no pale tints, no aurora.
-- **Okio steps out of its block** (mascot overlapping the top-right corner) or sits on a solid circle.
+- **Okio steps out of its block** (mascot overlapping the top-right corner) or sits on a patterned
+  block. Never a halo, glow or circle behind Okio.
+- **Every colour block has a pattern** (`components/pattern.tsx`): sparkle stars (the manifestation
+  motif, default), big white waves, diagonal hatching or rings, at low opacity, clipped to the block.
 - **Big numbers as design** (days worked on, stacked records on You, the trial day).
 - **Black for contrast**: primary buttons, the mantra card on Goals, the active day, the nav pill;
   links are black and underlined.

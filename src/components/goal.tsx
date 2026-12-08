@@ -5,6 +5,7 @@ import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal 
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
 import { CheckIcon } from './icons';
+import { Pattern, type PatternKind } from './pattern';
 import { fieldStyle, tap } from './ui';
 
 /**
@@ -20,11 +21,11 @@ export function OkioGradient({ children, style, soft }: { children?: React.React
  * A soft halo of Okio's colours behind the mascot: light, not a box. It blooms with progress.
  * Use this instead of putting the mascot on a gradient card.
  */
-export function Glow({ size, children, color = okio.lilac }: { size: number; children?: React.ReactNode; full?: boolean; color?: string }) {
-  // A bold solid circle of Okio colour behind the mascot (like an illustration on a colour block).
+export function Glow({ size, children, color = okio.violet }: { size: number; children?: React.ReactNode; full?: boolean; color?: string }) {
+  // Okio on a solid colour block with sparkles (no halo, no circle).
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', width: size * 0.86, height: size * 0.86, borderRadius: size, backgroundColor: color }} />
+    <View style={{ width: size, height: size * 0.82, borderRadius: radius.lg, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Pattern kind="stars" />
       {children}
     </View>
   );
@@ -105,6 +106,8 @@ export function MantraPicker({ area, value, onChange }: { area?: AreaId; value: 
   );
 }
 
+const GOAL_PATTERNS: PatternKind[] = ['rings', 'waves', 'hatch', 'stars'];
+
 /** A goal as a bold colour block: area, your words, and the days you worked on it as a big number. */
 export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { goal: Goal; days: number; onPress?: () => void; compact?: boolean; style?: ViewStyle; index?: number }) {
   const done = !!goal.achievedAt;
@@ -112,6 +115,7 @@ export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { g
   const fg = done ? colors.white : colors.ink;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.goal, { backgroundColor: bg }, compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
+      <Pattern kind={GOAL_PATTERNS[index % GOAL_PATTERNS.length]} light={done} />
       <View style={styles.goalTop}>
         <Text style={[styles.area, { color: fg }]}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : null}
