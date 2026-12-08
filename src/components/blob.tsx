@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
+import { colors, okio } from '@/theme';
+
 import { patternShapes, type PatternKind } from './pattern';
 
 /**
@@ -61,6 +63,9 @@ export function BlobBlock({ color, pattern, light, seed = 1, style, children }: 
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [id] = useState(() => `blob${++uid}`);
   const d = size.w ? blobPath(size.w, size.h, 28, 0, seed) : '';
+  // Every colour block carries its role's pattern unless told otherwise.
+  const kind = pattern ?? okio.rolePattern[color] ?? (color === colors.ink ? 'stars' : undefined);
+  const isLight = light ?? color === colors.ink;
   return (
     <View style={style} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {size.w ? (
@@ -72,7 +77,7 @@ export function BlobBlock({ color, pattern, light, seed = 1, style, children }: 
           </Defs>
           <G clipPath={`url(#${id})`}>
             <Rect x={0} y={0} width={size.w} height={size.h} fill={color} />
-            {pattern ? patternShapes(pattern, size.w, size.h, light) : null}
+            {kind ? patternShapes(kind, size.w, size.h, isLight) : null}
           </G>
         </Svg>
       ) : null}

@@ -42,6 +42,8 @@ export const okio = {
    * move), pink = closing the day (gratitude, signs).
    */
   role: { you: '#9D8BFA', manifest: '#C9B8FF', act: '#8ECDFF', close: '#F8AEDF' } as const,
+  /** Each role's pattern: you = stars, manifest = rings, act = hatching, close = dots. */
+  rolePattern: { '#9D8BFA': 'stars', '#C9B8FF': 'rings', '#8ECDFF': 'hatch', '#F8AEDF': 'dots' } as Record<string, 'stars' | 'rings' | 'hatch' | 'dots'>,
   /** Hero cards (mantra, paywall): deep enough for white text, soft at the edges. */
   hero: ['#86C9F0', '#5A72E8', '#8C7EF2', '#E3A9DE'] as const,
   /** Cards and tints. */

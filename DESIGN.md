@@ -15,8 +15,8 @@ Bold, worked-on, never pale. Like the best wellness and productivity apps:
   records stack).
 - **No wave styles**: no wobbly edges, no wave patterns. Colour blocks are clean rounded rectangles
   (`BlobBlock` with zero wobble) with stars, rings or hatching inside.
-- **Every colour block has a pattern** (`components/pattern.tsx`): sparkle stars (the manifestation
-  motif, default), diagonal hatching or rings, at low opacity, clipped to the block.
+- **Every colour block has a pattern** (`components/pattern.tsx`): sparkle stars, rings, diagonal
+  hatching or dots, chosen by the block's colour role, at low opacity, clipped to the block.
 - **Big numbers as design** (days worked on, stacked records on You, the trial day).
 - **Black for contrast**: primary buttons, the mantra card on Goals, the active day, the nav pill;
   links are black and underlined.
@@ -29,8 +29,9 @@ Bold, worked-on, never pale. Like the best wellness and productivity apps:
 - **Every colour has a reason** (`okio.role`): violet = you and your mantra · lilac = manifesting ·
   sky = acting (your move) · pink = closing the day (gratitude, signs). A ritual keeps its colour
   everywhere; a goal takes the colour of its area. Black and white do the rest.
-- **Patterns only with a meaning**: stars on the mantra block (manifestation). Goal cards and records
-  are plain colour.
+- **Patterns are part of the system, one per role** (`okio.rolePattern`, applied automatically by
+  `BlobBlock`): violet = sparkle stars · lilac = rings · sky = diagonal hatching · pink = dot grid ·
+  black = white stars. Every colour block has its pattern; no waves.
 - **Today shows only**: Okio and the greeting, the mantra, the week, your minute, your goals (and the
   backup-plan row when it's due). Nothing is repeated on the same screen.
 

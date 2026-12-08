@@ -7,7 +7,7 @@ import { colors, radius } from '@/theme';
  * Patterns for colour blocks, like the references: sparkle stars (Okio's manifestation motif), big
  * soft waves, diagonal hatching and rings. Drawn in black or white at low opacity, clipped to the block.
  */
-export type PatternKind = 'stars' | 'waves' | 'hatch' | 'rings';
+export type PatternKind = 'stars' | 'waves' | 'hatch' | 'rings' | 'dots';
 
 const STARS = [
   { x: 0.08, y: 0.2, s: 14 }, { x: 0.3, y: 0.08, s: 8 }, { x: 0.55, y: 0.86, s: 12 }, { x: 0.86, y: 0.72, s: 16 },
@@ -45,8 +45,18 @@ export function patternShapes(kind: PatternKind, W: number, H: number, light?: b
         {kind === 'hatch' ? (
           <>
             {Array.from({ length: 16 }, (_, i) => (
-              <Line key={i} x1={W * 0.55 + i * 22} y1={-10} x2={W * 0.55 + i * 22 - 160} y2={H + 10} stroke={ink} strokeWidth={6} opacity={light ? 0.35 : 0.12} />
+              <Line key={i} x1={W * 0.66 + i * 22} y1={-10} x2={W * 0.66 + i * 22 - 90} y2={H + 10} stroke={ink} strokeWidth={6} opacity={light ? 0.35 : 0.12} />
             ))}
+          </>
+        ) : null}
+        {kind === 'dots' ? (
+          <>
+            {Array.from({ length: Math.ceil(W / 22) * Math.ceil(H / 22) }, (_, i) => {
+              const cols = Math.ceil(W / 22);
+              const x = (i % cols) * 22 + 11;
+              const y = Math.floor(i / cols) * 22 + 11;
+              return x > W * 0.45 ? <Circle key={i} cx={x} cy={y} r={2.6} fill={ink} opacity={light ? 0.35 : 0.16} /> : null;
+            })}
           </>
         ) : null}
         {kind === 'rings' ? (
