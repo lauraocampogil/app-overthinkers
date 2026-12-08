@@ -5,7 +5,8 @@ import { areaLabel, suggestAffirmations, suggestMantras, type AreaId, type Goal 
 import { colors, fonts, fs, okio, onGradient, radius, type } from '@/theme';
 
 import { CheckIcon } from './icons';
-import { Pattern, type PatternKind } from './pattern';
+import { BlobBlock } from './blob';
+import { type PatternKind } from './pattern';
 import { fieldStyle, tap } from './ui';
 
 /**
@@ -21,14 +22,9 @@ export function OkioGradient({ children, style, soft }: { children?: React.React
  * A soft halo of Okio's colours behind the mascot: light, not a box. It blooms with progress.
  * Use this instead of putting the mascot on a gradient card.
  */
-export function Glow({ size, children, color = okio.violet }: { size: number; children?: React.ReactNode; full?: boolean; color?: string }) {
-  // Okio on a solid colour block with sparkles (no halo, no circle).
-  return (
-    <View style={{ width: size, height: size * 0.82, borderRadius: radius.lg, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Pattern kind="stars" />
-      {children}
-    </View>
-  );
+export function Glow({ size, children }: { size: number; children?: React.ReactNode; full?: boolean; color?: string }) {
+  // Nothing behind Okio: it stands on its own.
+  return <View style={{ width: size, height: size * 0.82, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
 }
 
 /** A big tappable row with a round check: for single or multi choice. */
@@ -114,8 +110,8 @@ export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { g
   const bg = done ? colors.ink : okio.blocks[index % okio.blocks.length];
   const fg = done ? colors.white : colors.ink;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.goal, { backgroundColor: bg }, compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
-      <Pattern kind={GOAL_PATTERNS[index % GOAL_PATTERNS.length]} light={done} />
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [compact && styles.goalCompact, style, pressed && { transform: [{ scale: 0.98 }] }]}>
+     <BlobBlock color={bg} pattern={GOAL_PATTERNS[index % GOAL_PATTERNS.length]} light={done} seed={index * 2 + 1} style={compact ? [styles.goal, styles.goalCompact] : styles.goal}>
       <View style={styles.goalTop}>
         <Text style={[styles.area, { color: fg }]}>{areaLabel(goal.area)}</Text>
         {done ? <Text style={styles.achieved}>Achieved</Text> : null}
@@ -125,6 +121,7 @@ export function GoalCard({ goal, days, onPress, compact, style, index = 0 }: { g
         <Text style={[styles.goalNum, { color: fg }]}>{days}</Text>
         <Text style={[styles.goalNumLabel, { color: fg }]}>{days === 1 ? 'day' : 'days'}{'\n'}worked on</Text>
       </View>
+     </BlobBlock>
     </Pressable>
   );
 }
@@ -143,7 +140,7 @@ const styles = StyleSheet.create({
   segText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.muted },
   add: { height: 56, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.ink, justifyContent: 'center' },
   addText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.white },
-  goal: { borderRadius: radius.lg, padding: 20, gap: 8, overflow: 'hidden', minHeight: 176 },
+  goal: { padding: 20, gap: 8, minHeight: 176 },
   goalCompact: { width: 220, minHeight: 176 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   area: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', opacity: 0.7 },

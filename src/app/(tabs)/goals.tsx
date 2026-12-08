@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GoalCard } from '@/components/goal';
-import { Pattern } from '@/components/pattern';
+import { BlobBlock } from '@/components/blob';
 import { PlusIcon } from '@/components/icons';
 import { Ambient, tap } from '@/components/ui';
 import { activeGoals, FREE_GOALS } from '@/data/manifest';
@@ -30,11 +30,10 @@ export default function Goals() {
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <Text style={styles.h1}>Goals</Text>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
-          <View style={styles.mantra}>
-            <Pattern kind="stars" light />
+          <BlobBlock color={colors.ink} pattern="stars" light seed={4} style={styles.mantra}>
             <Text style={[type.overline, { color: okio.lilac }]}>Your mantra</Text>
             <Text style={styles.mantraText}>{s.mantra || 'Choose a mantra'}</Text>
-          </View>
+          </BlobBlock>
         </Pressable>
 
         <View style={{ gap: 12 }}>
@@ -84,7 +83,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 24 },
   h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
-  mantra: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.ink },
+  mantra: { padding: 24, gap: 4 },
   mantraText: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.white },
   empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.card },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.pill, backgroundColor: colors.card },

@@ -5,7 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glow } from '@/components/goal';
-import { Pattern } from '@/components/pattern';
+import { BlobBlock } from '@/components/blob';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
@@ -101,7 +101,7 @@ export default function Paywall() {
             <>
               <Text style={styles.primeTitle}>We’ll remind you before it ends.</Text>
               <View style={styles.bellWrap}>
-                <View style={styles.bell}><Pattern kind="stars" rounded={radius.pill} /><Text style={styles.bellText}>{trial}</Text></View>
+                <BlobBlock color={okio.violet} pattern="stars" seed={2} style={styles.bell}><Text style={styles.bellText}>{trial}</Text></BlobBlock>
                 <View style={styles.notif}>
                   <Text style={styles.notifApp}>OKIO · day {trial - 1} of {trial}</Text>
                   <Text style={styles.notifText}>Your free trial ends tomorrow.</Text>
@@ -128,19 +128,18 @@ export default function Paywall() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
+        <View style={{ alignItems: 'center', marginTop: 8 }}>
           {ALLOW_FREE ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => { tap(); leave(); }} style={styles.close} hitSlop={8}>
               <CloseIcon size={14} color={colors.ink} />
             </Pressable>
           ) : null}
-          <Pattern kind="stars" />
-          <View style={styles.heroMascot} pointerEvents="none">
-            <Mascot seed={m.seed} size={120} mood="happy" color={0.9} bond={0.6} />
-          </View>
+          <Mascot seed={m.seed} size={120} mood="happy" color={0.9} bond={0.6} />
+        </View>
+        <BlobBlock color={okio.violet} pattern="stars" seed={6} style={styles.hero}>
           <Text style={styles.heroLabel}>Okio Pro</Text>
           <Text style={styles.title}>{HEADLINE[reason](goal)}</Text>
-        </View>
+        </BlobBlock>
 
         <View style={{ gap: 8 }}>
           {PLANS.map((o) => {
@@ -211,10 +210,9 @@ export default function Paywall() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: gutter, paddingTop: 8, gap: 20 },
-  hero: { borderRadius: radius.lg, backgroundColor: okio.violet, padding: 20, paddingTop: 20, paddingRight: 120, minHeight: 150, gap: 6, marginTop: 24 },
-  heroMascot: { position: 'absolute', right: -8, top: -32 },
+  hero: { padding: 24, gap: 6, marginTop: -4 },
   heroLabel: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.4, textTransform: 'uppercase', color: colors.ink, opacity: 0.6 },
-  close: { position: 'absolute', top: -36, right: 0, width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  close: { position: 'absolute', top: 0, right: 0, width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
   title: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
   mantra: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.muted, textAlign: 'center' },
   perk: { flexDirection: 'row', gap: 12, alignItems: 'center' },
@@ -228,7 +226,7 @@ const styles = StyleSheet.create({
   primeSub: { fontFamily: fonts.regular, fontSize: fs.body, lineHeight: 23, color: colors.muted, textAlign: 'center', paddingHorizontal: 8 },
   primeArt: { alignItems: 'center', gap: 4 },
   bellWrap: { marginTop: 32, alignItems: 'center', gap: 24 },
-  bell: { width: 140, height: 140, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: okio.violet },
+  bell: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
   bellText: { fontFamily: fonts.semibold, fontSize: fs.number, color: colors.ink, letterSpacing: -1.6 },
   notif: { alignSelf: 'stretch', borderRadius: radius.md, padding: 16, backgroundColor: colors.system, gap: 4 },
   notifApp: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.muted },

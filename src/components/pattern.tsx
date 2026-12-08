@@ -21,13 +21,11 @@ const DOTS = [
 const sparkle = (x: number, y: number, r: number) =>
   `M${x} ${y - r} C${x + r * 0.18} ${y - r * 0.18} ${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} C${x + r * 0.18} ${y + r * 0.18} ${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} C${x - r * 0.18} ${y + r * 0.18} ${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} C${x - r * 0.18} ${y - r * 0.18} ${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r} Z`;
 
-export function Pattern({ kind, light, style, rounded = radius.lg }: { kind: PatternKind; light?: boolean; style?: ViewStyle; rounded?: number }) {
+/** The pattern's shapes for a W×H canvas (used by Pattern and by Okio's blob blocks). */
+export function patternShapes(kind: PatternKind, W: number, H: number, light?: boolean) {
   const ink = light ? colors.white : colors.ink;
-  const W = 400;
-  const H = 300;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: rounded, overflow: 'hidden' }, style]}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+    <>
         {kind === 'stars' ? (
           <>
             {STARS.map((p, i) => (
@@ -58,6 +56,17 @@ export function Pattern({ kind, light, style, rounded = radius.lg }: { kind: Pat
             ))}
           </>
         ) : null}
+    </>
+  );
+}
+
+export function Pattern({ kind, light, style, rounded = radius.lg }: { kind: PatternKind; light?: boolean; style?: ViewStyle; rounded?: number }) {
+  const W = 400;
+  const H = 300;
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: rounded, overflow: 'hidden' }, style]}>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+        {patternShapes(kind, W, H, light)}
       </Svg>
     </View>
   );

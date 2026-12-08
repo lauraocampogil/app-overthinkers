@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { BlobBlock } from '@/components/blob';
 import { Glow } from '@/components/goal';
 import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
@@ -70,10 +71,10 @@ export default function Celebrate() {
         {full ? 'You manifested it, made a move and closed the day. That is how it becomes real.' : `Okio got a little more colour. ${locked} of ${CYCLE_DAYS} days so far.`}
       </Text>
       <View style={styles.stats}>
-        <View style={[styles.stat, { backgroundColor: brand.violet }]}>
+        <BlobBlock color={brand.violet} pattern="stars" seed={8} style={[styles.stat, { backgroundColor: 'transparent' }]}>
           <Text style={[styles.statNum, { color: colors.ink }]}>{run}</Text>
           <Text style={[type.label, { color: colors.ink }]}>days in a row</Text>
-        </View>
+        </BlobBlock>
         <View style={styles.stat}>
           <Text style={styles.statNum}>{Math.round((locked / CYCLE_DAYS) * 100)}%</Text>
           <Text style={type.label}>Okio's colour</Text>

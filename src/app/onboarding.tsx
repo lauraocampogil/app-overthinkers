@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AffirmationPicker, MantraPicker, OptionRow } from '@/components/goal';
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
-import { Pattern } from '@/components/pattern';
+import { BlobBlock } from '@/components/blob';
 import { Ambient, Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
 import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
 import { askPermission } from '@/lib/notifications';
@@ -191,14 +191,11 @@ export default function Onboarding() {
 
           {step === 'reveal' ? (
             <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 24 }}>
-              <View style={styles.reveal}>
-                <Pattern kind="stars" />
-                <View style={styles.revealMascot} pointerEvents="none">
-                  <Mascot seed={seed} size={150} mood="happy" color={0.6} bond={0.3} />
-                </View>
+              <Mascot seed={seed} size={150} mood="happy" color={0.6} bond={0.3} />
+              <BlobBlock color={okio.violet} pattern="stars" seed={3} style={styles.reveal}>
                 <Text style={[type.overline, { color: colors.ink, opacity: 0.6 }]}>Your mantra</Text>
                 <Text style={styles.revealMantra}>{mantra}</Text>
-              </View>
+              </BlobBlock>
               <View style={styles.sum}>
                 <Text style={type.label}>Goal</Text>
                 <Text style={styles.sumText}>{goal}</Text>
@@ -297,8 +294,7 @@ const styles = StyleSheet.create({
   previewText: { fontFamily: fonts.medium, fontSize: fs.small, lineHeight: 20, color: colors.ink },
   buildRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
   buildDot: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  reveal: { borderRadius: radius.lg, backgroundColor: okio.violet, padding: 24, paddingTop: 96, marginTop: 48, gap: 6 },
-  revealMascot: { position: 'absolute', right: 12, top: -56 },
+  reveal: { padding: 24, gap: 6 },
   revealMantra: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   sum: { borderRadius: radius.lg, padding: 20, backgroundColor: colors.card, gap: 2 },
   sumText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 23, color: colors.ink },

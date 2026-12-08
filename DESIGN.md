@@ -10,8 +10,13 @@ Bold, worked-on, never pale. Like the best wellness and productivity apps:
 - **Light grey canvas** (`bg #F2F2F4`) with **white cards** (`card`) for inputs, rows and lists.
 - **Solid, saturated colour blocks** in Okio's palette (violet hero, sky, pink, lilac) with **black
   text** on them. No gradients anywhere, no pale tints, no aurora.
-- **Okio steps out of its block** (mascot overlapping the top-right corner) or sits on a patterned
-  block. Never a halo, glow or circle behind Okio.
+- **Nothing behind Okio, ever**: no halo, glow, circle, block or sparkles. Okio stands on the grey
+  canvas on its own (top-right of Today's header, above the paywall and reveal blocks, on top of the
+  records stack).
+- **Okio's signature: the blob block.** Colour blocks don't have straight edges; they wobble softly
+  like Okio's own body (`components/blob.tsx`, `BlobBlock`, a fixed seed per block). This shape is
+  what makes Okio recognisable at a glance; use it for every colour block (mantra, your minute, goal
+  cards, records, paywall, reveal). White cards, rows, inputs and buttons stay clean and rounded.
 - **Every colour block has a pattern** (`components/pattern.tsx`): sparkle stars (the manifestation
   motif, default), big white waves, diagonal hatching or rings, at low opacity, clipped to the block.
 - **Big numbers as design** (days worked on, stacked records on You, the trial day).

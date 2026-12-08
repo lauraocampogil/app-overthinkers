@@ -4,7 +4,7 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInpu
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MantraPicker } from '@/components/goal';
-import { Pattern } from '@/components/pattern';
+import { BlobBlock } from '@/components/blob';
 import { Mascot } from '@/components/Mascot';
 import { Ambient, Chip, fieldStyle, tap } from '@/components/ui';
 import { activeGoals, DISCLAIMER, METHODS, REMINDER_TIMES, SLOT_TIME, SLOTS } from '@/data/manifest';
@@ -48,24 +48,21 @@ export default function You() {
           </View>
         </View>
 
-        {/* Your records: stacked colour blocks with big numbers. */}
+        {/* Your records: Okio stands on top (nothing behind it), stacked blob blocks with big numbers. */}
         <View>
+          <View style={{ alignItems: 'flex-end', marginBottom: -12, zIndex: 9 }}>
+            <Mascot seed={m.seed} size={110} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
+          </View>
           {[
             { n: m.locked, label: 'Days you showed up', bg: okio.violet },
             { n: signs(s.entries).length, label: 'Signs you got closer', bg: okio.sky },
             { n: s.goals.filter((g) => g.achievedAt).length, label: 'Goals achieved', bg: okio.pink },
             { n: Math.round(m.earned * 100), label: 'Okio’s colour, %', bg: okio.lilac },
           ].map((r, i) => (
-            <View key={r.label} style={[styles.record, { backgroundColor: r.bg, marginTop: i ? -20 : 0, zIndex: i }]}>
-              <Pattern kind={(['stars', 'hatch', 'rings', 'waves'] as const)[i]} />
+            <BlobBlock key={r.label} color={r.bg} pattern={(['stars', 'hatch', 'rings', 'waves'] as const)[i]} seed={i * 3 + 2} style={[styles.record, { marginTop: i ? -16 : 0, zIndex: i }]}>
               <Text style={styles.recordNum}>{r.n}</Text>
               <Text style={styles.recordLabel}>{r.label}</Text>
-              {i === 3 ? (
-                <View style={styles.recordMascot} pointerEvents="none">
-                  <Mascot seed={m.seed} size={110} mood={m.mood} color={Math.max(0.5, m.color)} bond={m.bond} />
-                </View>
-              ) : null}
-            </View>
+            </BlobBlock>
           ))}
         </View>
 
@@ -177,10 +174,9 @@ const styles = StyleSheet.create({
   avatarEmpty: { backgroundColor: okio.pink, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: fonts.semibold, fontSize: fs.heading, color: colors.ink },
   name: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
-  record: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 88, paddingHorizontal: 20, paddingTop: 4, borderRadius: radius.lg },
+  record: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 88, paddingHorizontal: 20, paddingTop: 4 },
   recordNum: { fontFamily: fonts.num, fontSize: fs.number, lineHeight: 52, letterSpacing: -1.6, color: colors.ink, minWidth: 64 },
   recordLabel: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, flex: 1 },
-  recordMascot: { position: 'absolute', right: 0, top: -24 },
   section: { gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.7, color: colors.ink },

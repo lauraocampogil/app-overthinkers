@@ -220,9 +220,6 @@ export function Mascot({ seed, size = 260, mood = 'calm', bond, color }: Props) 
 
   return (
     <View style={{ width: size, height: size, alignSelf: 'center' }} accessible accessibilityRole="image" accessibilityLabel={`Okio, ${mood}`}>
-      {PARTICLES.slice(0, Math.round(b * PARTICLES.length)).map((p, i) => (
-        <Particle key={i} {...p} size={size} color={palette.edge} />
-      ))}
       <Animated.View style={[StyleSheet.absoluteFill, float]}>
         <Svg width={size} height={size} viewBox={`0 0 ${VB} ${VB}`}>
           <Defs>
