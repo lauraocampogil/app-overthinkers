@@ -28,6 +28,8 @@ type State = {
   bold: boolean;
   goals: Goal[];
   method: MethodId;
+  /** When the guided journal happens: morning, evening or both. */
+  journalTime: 'morning' | 'evening' | 'both';
   reminders: Reminders;
   cycleStart: string;
   cyclesDone: number;
@@ -54,6 +56,7 @@ type Actions = {
   setBold: (b: boolean) => void;
   setFutureName: (n: string) => void;
   setMethod: (m: MethodId) => void;
+  setJournalTime: (t: 'morning' | 'evening' | 'both') => void;
   setReminders: (r: Reminders) => void;
   setAvatar: (uri: string | null) => void;
   setName: (n: string) => void;
@@ -84,6 +87,7 @@ const initial: State = {
   bold: false,
   goals: [],
   method: 'scripting',
+  journalTime: 'evening',
   reminders: DEFAULT_REMINDERS,
   cycleStart: todayIso(),
   cyclesDone: 0,
@@ -127,6 +131,7 @@ export const useOkio = create<State & Actions>()(
       setBold: (bold) => set({ bold }),
       setFutureName: (futureName) => set({ futureName }),
       setMethod: (method) => set({ method }),
+      setJournalTime: (journalTime) => set({ journalTime }),
       setReminders: (reminders) => set({ reminders }),
       setAvatar: (avatar) => set({ avatar }),
       setName: (name) => set({ name }),

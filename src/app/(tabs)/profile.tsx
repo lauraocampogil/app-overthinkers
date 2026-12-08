@@ -109,6 +109,25 @@ export default function You() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.h2}>Journal</Text>
+          <Text style={[type.muted, { marginTop: -8 }]}>When do you want your guided page?</Text>
+          <View style={styles.wrap}>
+            {(['morning', 'evening', 'both'] as const).map((w) => (
+              <Chip key={w} label={w === 'both' ? 'Both' : w === 'morning' ? 'Morning' : 'Evening'} on={s.journalTime === w} onPress={async () => {
+                s.setJournalTime(w);
+                // The reminder follows the choice, so the page shows up at the right moment.
+                const r = { ...s.reminders };
+                if (w !== 'evening') r.morning = { ...r.morning, on: true };
+                if (w !== 'morning' && (pro || w === 'evening')) r.evening = { ...r.evening, on: true };
+                if (w === 'evening' && !pro) r.morning = { ...r.morning, on: false };
+                await askPermission();
+                s.setReminders(r);
+              }} />
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.h2}>Reminders</Text>
           {SLOTS.map((slot) => {
             const r = s.reminders[slot];
@@ -152,13 +171,13 @@ export default function You() {
         <Pressable
           accessibilityRole="button"
           onPress={() =>
-            Alert.alert('Start over?', 'This deletes your goals, journal and Okio from this phone.', [
+            Alert.alert('Delete all my data?', 'This deletes your goals, journal and Okio from this phone. It can’t be undone.', [
               { text: 'Cancel', style: 'cancel' },
               { text: 'Delete everything', style: 'destructive', onPress: () => { s.reset(); router.replace('/onboarding'); } },
             ])
           }
         >
-          <Text style={[type.bodyStrong, { color: colors.danger }]}>Start over</Text>
+          <Text style={[type.bodyStrong, { color: colors.danger }]}>Delete my data</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

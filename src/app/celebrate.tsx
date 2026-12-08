@@ -10,6 +10,7 @@ import { Mascot } from '@/components/Mascot';
 import { PrimaryButton, tap } from '@/components/ui';
 import { CYCLE_DAYS } from '@/data/manifest';
 import { todayIso } from '@/lib/dates';
+import { sendCalm } from '@/lib/calm';
 import { useMascot } from '@/lib/mascot';
 import { cycleDay, fullDay, lockedInCycle, streak } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
@@ -88,7 +89,10 @@ export default function Celebrate() {
             <PrimaryButton variant="ghost" label="Not now" onPress={() => router.back()} />
           </>
         ) : (
-          <PrimaryButton label="Back to today" onPress={() => router.back()} />
+          <>
+            <PrimaryButton label="Back to today" onPress={() => router.back()} />
+            <PrimaryButton variant="ghost" label="Send a calm breath to a friend" onPress={() => { tap(); void sendCalm(useOkio.getState().name); }} />
+          </>
         )}
       </View>
     </View>

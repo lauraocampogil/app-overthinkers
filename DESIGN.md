@@ -141,3 +141,17 @@ font size, radius or colour outside `theme.ts`:
 ```bash
 grep -rnE "fontSize: [0-9]|'#[0-9A-Fa-f]{3,8}'" src/app src/components --include=*.tsx | grep -v Mascot
 ```
+
+## Product core: for overthinkers (decided 8 Dec)
+
+- **Empty your head** (`app/unload.tsx`, the first card on Today): write or say what's spinning, one
+  thought per line; sort each one (I can do something → today's small step · I want this → manifest it ·
+  Not in my hands → Okio eats it); feed the worries to Okio; three breaths with the mantra.
+- **Guided journal** (`app/page/[when].tsx`): mood first, then three prompts, one per screen, skippable.
+  Type or talk (`components/VoiceInput.tsx`, expo-speech-recognition). Morning, evening or both,
+  chosen in onboarding and in You; reminders follow that choice and open the page.
+- **Progress** (Journal tab): days in a row, pages, words, a 4-week grid coloured by mood, every page.
+- **Okio grows** (Finch-style): every worry it eats counts toward its next level. Nothing is shared.
+  The only social act is sending a friend one calm breath (`lib/calm.ts`), with none of your words in it.
+- **App Store checklist** (Colin Tam / App Review): billed price is the biggest price on the paywall,
+  renewal terms under the button, Restore / Terms / Privacy, "Delete my data", clear permission texts.

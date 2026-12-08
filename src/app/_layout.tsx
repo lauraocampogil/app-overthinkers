@@ -35,7 +35,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (onboarded) void scheduleReminders({ name, mantra, goals }, reminders, lastActive, cycleDay(cycleStart, todayIso()), trialEnd).catch(() => {});
   }, [onboarded, name, mantra, goals, reminders, lastActive, cycleStart, trialEnd]);
-  useEffect(() => onNotificationTap((slot) => router.push({ pathname: '/ritual/[slot]', params: { slot } })), []);
+  // A reminder opens the journal page when that's what you set for this time of day, else the ritual.
+  useEffect(() => onNotificationTap((slot) => {
+    const jt = useOkio.getState().journalTime;
+    const page = slot === 'morning' && jt !== 'evening' ? 'morning' : slot === 'evening' && jt !== 'morning' ? 'evening' : null;
+    if (page) router.push({ pathname: '/page/[when]', params: { when: page } });
+    else router.push({ pathname: '/ritual/[slot]', params: { slot } });
+  }), []);
 
   if (!loaded) return null;
   return (
@@ -46,6 +52,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="ritual/[slot]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="unload" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="page/[when]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="note" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="entry/[date]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="goal/[id]" options={{ animation: 'slide_from_right' }} />

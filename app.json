@@ -26,8 +26,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Okio uses the camera only when you add a photo to your vision board or her picture.",
-          "photosPermission": "Okio uses your photos only when you add one to your vision board or as her picture.",
+          "cameraPermission": "Okio uses the camera only when you take a photo for one of your goals.",
+          "photosPermission": "Okio uses your photos only when you pick one for a goal or your profile picture.",
           "microphonePermission": false
         }
       ],
@@ -66,6 +66,13 @@
           "backgroundColor": "#FFFFFF",
           "image": "./assets/splash-icon.png",
           "imageWidth": 180
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Okio uses the microphone only when you choose to say your journal out loud instead of typing.",
+          "speechRecognitionPermission": "Okio turns what you say into text for your journal. Your words stay on your phone."
         }
       ]
     ],

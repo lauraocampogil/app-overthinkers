@@ -14,7 +14,7 @@ import { activeGoals, affirmationOfDay, FREE_GOALS, goalOfDay, greeting, moveFor
 import { addDays, todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
 import { notificationsAllowed } from '@/lib/notifications';
-import { cycleDay, daysOnGoal, slotDone, slotNow, streak } from '@/lib/ritual';
+import { cycleDay, daysOnGoal, journalDone, slotDone, slotNow, streak, unloadDone, type JournalWhen } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
 import { colors, fonts, fs, gutter, motion, okio, radius, type } from '@/theme';
 
@@ -63,6 +63,11 @@ export default function Today() {
   const noteLocked = opensIn > 0 && s.noteSeen !== t;
   const noteRead = s.noteSeen === t;
   const noteLabel = noteLocked ? `Note opens in ${opensIn >= 60 ? `${Math.floor(opensIn / 60)}h ${opensIn % 60}m` : `${opensIn} min`}` : noteRead ? 'Read today’s note again' : `Note from ${s.futureName || 'future you'}`;
+
+  // The guided page to offer: the one that fits the clock among those still open.
+  const pages = (s.journalTime === 'both' ? ['morning', 'evening'] : [s.journalTime]) as JournalWhen[];
+  const openPages = pages.filter((w) => !journalDone(e, w));
+  const page = openPages.find((w) => (now.getHours() < 15 ? w === 'morning' : w === 'evening')) ?? openPages[0];
 
   // This week, Monday first.
   const dow = (now.getDay() + 6) % 7;
@@ -146,6 +151,37 @@ export default function Today() {
             <ChevronIcon />
           </Pressable>
         ) : null}
+
+        {/* For your mind: the core for overthinkers. Empty your head, then the guided page. */}
+        <Animated.View entering={FadeInDown.delay(60).duration(motion.enter)} style={{ gap: 12 }}>
+          <Text style={styles.section}>For your mind</Text>
+          <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/unload'); }}>
+            <BlobBlock color={colors.ink} seed={9} style={styles.minute}>
+              <View style={styles.chips}>
+                <Text style={styles.chip}>2 min</Text>
+                {unloadDone(e) ? <Text style={styles.chip}>Done today</Text> : null}
+              </View>
+              <Text style={[styles.minuteTitle, { color: colors.white }]}>Empty your head</Text>
+              <Text style={[styles.minuteSub, { color: colors.white, opacity: 0.75 }]} numberOfLines={2}>Write what's spinning. Okio sorts it: what to do, what to want, what to let go.</Text>
+              <View style={styles.minuteFoot}>
+                <View style={[styles.blackPill, { backgroundColor: colors.white }]}>
+                  <Text style={[styles.blackPillText, { color: colors.ink }]}>{unloadDone(e) ? 'Again' : 'Start'}</Text>
+                  <ArrowIcon size={14} color={colors.ink} />
+                </View>
+              </View>
+            </BlobBlock>
+          </Pressable>
+          {page ? (
+            <Pressable accessibilityRole="button" onPress={() => { tap(); router.push({ pathname: '/page/[when]', params: { when: page } }); }} style={styles.row}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={type.bodyStrong}>{page === 'morning' ? 'Morning page' : 'Evening page'}</Text>
+                <Text style={[type.muted, { fontSize: fs.caption }]} numberOfLines={1}>Guided journal · write or talk · 3 min</Text>
+              </View>
+              <ChevronIcon />
+            </Pressable>
+          ) : null}
+          <Text style={styles.okioLine}>Okio · level {m.level} · {m.worries} {m.worries === 1 ? 'worry' : 'worries'} eaten</Text>
+        </Animated.View>
 
         {/* Your minute: one action */}
         <Animated.View entering={FadeInDown.delay(100).duration(motion.enter)}>
@@ -245,6 +281,7 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
+  okioLine: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted, textAlign: 'center' },
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: -8 },

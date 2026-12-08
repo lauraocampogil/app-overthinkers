@@ -30,9 +30,9 @@ import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/the
  */
 const ALLOW_FREE = true;
 
-const PLANS: { id: PlanId; title: string; price: string; was?: string; per: string; trial: number; badge?: string }[] = [
-  { id: 'yearly', title: 'Yearly', price: '€29.99 a year', was: '€83.88', per: '€0.58 / week', trial: 3, badge: 'SAVE 64%' },
-  { id: 'monthly', title: 'Monthly', price: '€6.99 a month', per: '€1.62 / week', trial: 0 },
+const PLANS: { id: PlanId; title: string; price: string; amount: string; unit: string; was?: string; per: string; trial: number; badge?: string }[] = [
+  { id: 'yearly', title: 'Yearly', price: '€29.99 a year', amount: '€29.99', unit: '/ year', was: '€83.88', per: '€0.58 a week', trial: 3, badge: 'SAVE 64%' },
+  { id: 'monthly', title: 'Monthly', price: '€6.99 a month', amount: '€6.99', unit: '/ month', per: '€1.62 a week', trial: 0 },
 ];
 
 type Reason = 'onboarding' | 'goals' | 'method' | 'audio' | 'streak' | 'reminders';
@@ -60,7 +60,7 @@ export default function Paywall() {
   const goal = activeGoals(s.goals)[0]?.text ?? '';
   const fmt = (n: number) => parse(addDays(todayIso(), n)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   // Hick's law: three perks, one line each.
-  const perks = ['Unlimited goals', 'Listen to your morning note', '369, 55×5 and 3 reminders a day'];
+  const perks = ['Unlimited goals', 'Morning and evening journal pages', 'Hear your note, 3 reminders a day'];
   const trial = PLANS[0].trial;
   const timeline = [
     ['Today', 'Everything unlocks'],
@@ -112,7 +112,7 @@ export default function Paywall() {
         </Animated.View>
         <View style={styles.foot}>
           <PrimaryButton
-            label={first ? 'Try for €0.00' : 'Continue for free'}
+            label={first ? 'Try it free' : 'Continue'}
             onPress={async () => {
               tap();
               if (!first) await askPermission();
@@ -152,12 +152,12 @@ export default function Paywall() {
                     <Text style={[type.bodyStrong, { fontFamily: fonts.semibold }]}>{o.title}</Text>
                     {o.badge ? <Text style={styles.badge}>{o.badge}</Text> : null}
                   </View>
-                  <Text style={[type.muted, { fontSize: fs.small }]}>
-                    {o.was ? <Text style={styles.was}>{o.was} </Text> : null}
-                    {o.trial ? `${o.trial} days free, then ${o.price}` : o.price}
-                  </Text>
+                  <Text style={[type.muted, { fontSize: fs.small }]}>{o.trial ? `${o.trial} days free, then billed yearly` : 'Billed monthly, no trial'}</Text>
                 </View>
-                <Text style={styles.per}>{o.per}</Text>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={styles.per}>{o.was ? <Text style={styles.was}>{o.was} </Text> : null}{o.amount}<Text style={styles.unit}> {o.unit}</Text></Text>
+                  <Text style={[type.muted, { fontSize: fs.caption }]}>{o.per}</Text>
+                </View>
               </Pressable>
             );
           })}
@@ -191,7 +191,7 @@ export default function Paywall() {
 
       <View style={styles.foot}>
         <PrimaryButton label={busy ? 'One moment…' : p.trial ? 'Start for free' : 'Continue'} onPress={buy} disabled={busy} />
-        <Text style={styles.fine}>{p.trial ? '✓ No payment due now · Cancel anytime' : 'Cancel anytime in your App Store settings'}</Text>
+        <Text style={styles.fine}>{p.trial ? `${p.trial} days free, then ${p.price}. Renews automatically. Cancel anytime in Settings at least 24 hours before.` : `${p.price}. Renews automatically. Cancel anytime in Settings.`}</Text>
         {ALLOW_FREE ? (
           <Pressable onPress={() => { tap(); leave(); }} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
             <Text style={[type.bodyStrong, { color: colors.muted, fontSize: fs.small }]}>Continue with Free</Text>
@@ -237,7 +237,8 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.faint },
   radioOn: { borderWidth: 7, borderColor: colors.ink },
   badge: { fontFamily: fonts.semibold, fontSize: fs.label, color: colors.ink, backgroundColor: okio.pink, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  per: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  per: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  unit: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted },
   foot: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 4, gap: 8 },
   fine: { fontFamily: fonts.regular, fontSize: fs.caption, color: colors.muted, textAlign: 'center' },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 20 },

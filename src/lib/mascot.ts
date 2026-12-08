@@ -3,7 +3,7 @@ import { useOkio } from '@/store/okio';
 
 import { CYCLE_DAYS } from '../data/manifest';
 import { todayIso } from './dates';
-import { fullDay, lockedInCycle } from './ritual';
+import { eaten, fullDay, lockedInCycle, okioLevel } from './ritual';
 
 /**
  * How Okio grows: grey on day 1 of a cycle, a bit more colour for every day you show up (one ritual is
@@ -25,7 +25,8 @@ export function useMascot() {
   const s = useOkio();
   const today = s.entries[todayIso()] ?? {};
   const locked = lockedInCycle(s.entries, s.cycleStart);
-  return { seed: s.seed || 'okio', locked, ...mascotState(locked, !!today.done, fullDay(today, s.method), s.cyclesDone, s.goals.filter((g) => g.achievedAt).length) };
+  const worries = eaten(s.entries);
+  return { seed: s.seed || 'okio', locked, worries, ...okioLevel(worries), ...mascotState(locked, !!today.done, fullDay(today, s.method), s.cyclesDone, s.goals.filter((g) => g.achievedAt).length) };
 }
 
 /**

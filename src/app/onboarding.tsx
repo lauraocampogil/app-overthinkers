@@ -20,9 +20,9 @@ import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/the
  * It ends by "building" the person's plan and revealing their Okio, then the trial paywall: the moment
  * people have invested in something that is clearly theirs.
  */
-type Step = 'hello' | 'name' | 'age' | 'area' | 'goal' | 'why' | 'affirm' | 'mantra' | 'how' | 'remind' | 'build' | 'reveal';
+type Step = 'hello' | 'name' | 'age' | 'area' | 'goal' | 'why' | 'affirm' | 'mantra' | 'how' | 'journal' | 'remind' | 'build' | 'reveal';
 /** Hick's law: one question per screen, at most six options, one button. */
-const STEPS: Step[] = ['hello', 'name', 'age', 'area', 'goal', 'why', 'affirm', 'mantra', 'how', 'remind', 'build', 'reveal'];
+const STEPS: Step[] = ['hello', 'name', 'age', 'area', 'goal', 'why', 'affirm', 'mantra', 'how', 'journal', 'remind', 'build', 'reveal'];
 const QUESTIONS = STEPS.length - 3; // progress counts the questions only
 
 export default function Onboarding() {
@@ -39,6 +39,7 @@ export default function Onboarding() {
   const [picked, setPicked] = useState<string[]>([]);
   const [mantra, setMantra] = useState('');
   const [morning, setMorning] = useState('08:30');
+  const [jt, setJt] = useState<'morning' | 'evening' | 'both' | null>(null);
   const [more, setMore] = useState(false);
 
   const first = name.trim() || 'you';
@@ -61,6 +62,7 @@ export default function Onboarding() {
     affirm: picked.length > 0,
     mantra: mantra.trim().length >= 2,
     how: true,
+    journal: !!jt,
     remind: true,
     build: false,
     reveal: true,
@@ -77,8 +79,11 @@ export default function Onboarding() {
         mantra: mantra.trim(),
         bold,
         goal: { area: area ?? 'selflove', text: goal.trim(), why: why.trim() || undefined, affirmations: picked },
-        reminders: { ...DEFAULT_REMINDERS, morning: { on: true, time: morning }, evening: DEFAULT_REMINDERS.evening },
+        reminders: jt === 'evening'
+          ? { ...DEFAULT_REMINDERS, morning: { ...DEFAULT_REMINDERS.morning, on: false }, evening: { on: true, time: morning } }
+          : { ...DEFAULT_REMINDERS, morning: { on: true, time: morning }, evening: { ...DEFAULT_REMINDERS.evening, on: jt === 'both' } },
       });
+      useOkio.getState().setJournalTime(jt ?? 'evening');
       router.replace({ pathname: '/paywall', params: { from: 'onboarding' } });
       return;
     }
@@ -169,15 +174,23 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'how' ? (
-            <Ask title="One minute a day.">
-              <How n="1" title="Write it as if it happened" />
-              <How n="2" title="Say what feels true" />
-              <How n="3" title="Take one small step" />
+            <Ask title="How Okio quiets your head." sub="A few minutes a day, one thing at a time.">
+              <How n="1" title="Empty your head: Okio sorts what to do and what to let go" />
+              <How n="2" title="A guided journal page you can write or say" />
+              <How n="3" title="Your mantra and one small step to your goal" />
+            </Ask>
+          ) : null}
+
+          {step === 'journal' ? (
+            <Ask title="When do you want to journal?" sub="Mornings clear your head for the day. Evenings help you switch off before sleep.">
+              <OptionRow label="In the morning" on={jt === 'morning'} onPress={() => { setJt('morning'); setMorning('08:30'); }} />
+              <OptionRow label="In the evening" on={jt === 'evening'} onPress={() => { setJt('evening'); setMorning('21:30'); }} />
+              <OptionRow label="Both" on={jt === 'both'} onPress={() => { setJt('both'); setMorning('08:30'); }} />
             </Ask>
           ) : null}
 
           {step === 'remind' ? (
-            <Ask title="When should I send your mantra?" sub="One quiet note a day, at the time you choose.">
+            <Ask title={jt === 'evening' ? 'When should I remind you tonight?' : 'When should I send your mantra?'} sub="One quiet note a day, at the time you choose.">
               <TimePicker value={morning} onChange={setMorning} />
               <View style={styles.preview}>
                 <Text style={styles.previewApp}>OKIO · now</Text>
