@@ -55,13 +55,13 @@ export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Re
       });
     }
   }
-  // The reminder the paywall promised: two days before the free trial ends.
+  // The reminder the paywall promised: the day before the free trial ends.
   if (trialEnd) {
-    const at = parse(addDays(trialEnd, -2));
+    const at = parse(addDays(trialEnd, -1));
     at.setHours(18, 0, 0, 0);
     if (at > now) {
       await N.scheduleNotificationAsync({
-        content: { title: 'Okio', body: 'Your free trial ends in 2 days. Keep going or cancel in your App Store settings, it’s your call.', data: { slot: 'morning' } },
+        content: { title: 'Okio', body: 'Your free trial ends tomorrow. Keep going or cancel in your App Store settings, it’s your call.', data: { slot: 'morning' } },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }

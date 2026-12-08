@@ -70,6 +70,7 @@ describe('goals', () => {
   it('suggests believable affirmations first, bold on request', () => {
     expect(suggestAffirmations('confidence', false)[0]).toMatch(/^I'm becoming|^I'm allowed|^Every/);
     expect(suggestAffirmations('confidence', true)[0]).toMatch(/^I am|^I walk|^I trust/);
+    expect(suggestAffirmations('confidence', false)).toHaveLength(3);
   });
 
   it('keeps mantras short', () => {

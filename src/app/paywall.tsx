@@ -22,14 +22,15 @@ import { colors, fonts, gutter, okio, type } from '@/theme';
  *    (Blinkist's honest trial: more trial starts, far fewer complaints; it also earns the notification opt-in).
  * 2. The paywall: a headline that uses what the person told us, the trial timeline with Today already
  *    ticked, two plan cards with yearly pre-selected and the monthly price crossed out, "No payment due now".
- * No free-trial toggle: App Review rejects it since February 2026. The trial is on yearly only.
+ * No free-trial toggle: App Review rejects it since February 2026. A 3-day trial on yearly only (like Cal AI):
+ * long trials mostly get cancelled anyway (in Europe 55% of trials are cancelled within 24 hours, Adapty 2026).
  * Soft by default ("Continue with Free"); set ALLOW_FREE to false to test a hard paywall, which
  * converts about 5x more installs to paid in RevenueCat's 2026 data.
  */
 const ALLOW_FREE = true;
 
 const PLANS: { id: PlanId; title: string; price: string; was?: string; per: string; trial: number; badge?: string }[] = [
-  { id: 'yearly', title: 'Yearly', price: '€29.99 a year', was: '€83.88', per: '€0.58 / week', trial: 7, badge: 'SAVE 64%' },
+  { id: 'yearly', title: 'Yearly', price: '€29.99 a year', was: '€83.88', per: '€0.58 / week', trial: 3, badge: 'SAVE 64%' },
   { id: 'monthly', title: 'Monthly', price: '€6.99 a month', per: '€1.62 / week', trial: 0 },
 ];
 
@@ -57,17 +58,13 @@ export default function Paywall() {
   const p = PLANS.find((x) => x.id === plan)!;
   const goal = activeGoals(s.goals)[0]?.text ?? '';
   const fmt = (n: number) => parse(addDays(todayIso(), n)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const perks = [
-    ['Unlimited goals', 'Manifest every area of your life, not just one or two.'],
-    ['Listen to your morning note', 'Your future self’s note, read out loud while you get ready.'],
-    ['369 and 55×5', 'The methods everyone talks about, with tap-to-repeat.'],
-    ['Up to 3 reminders a day', 'Morning, midday and evening, with your goals in them.'],
-  ];
+  // Hick's law: three perks, one line each.
+  const perks = ['Unlimited goals', 'Listen to your morning note', '369, 55×5 and 3 reminders a day'];
   const trial = PLANS[0].trial;
   const timeline = [
-    ['Today', 'Everything unlocks. Your plan starts.'],
-    [`Day ${trial - 2} · ${fmt(trial - 2)}`, 'We send you a reminder.'],
-    [`Day ${trial} · ${fmt(trial)}`, `Trial ends: ${PLANS[0].price}. Cancel anytime before.`],
+    ['Today', 'Everything unlocks'],
+    [`${fmt(trial - 1)}`, 'We remind you'],
+    [`${fmt(trial)}`, `${PLANS[0].price}, cancel anytime before`],
   ];
 
   const leave = () => {
@@ -91,8 +88,7 @@ export default function Paywall() {
         <Animated.View key={page} entering={FadeInDown.duration(400)} style={styles.prime}>
           {first ? (
             <>
-              <Text style={styles.primeTitle}>We want you to try Okio for free.</Text>
-              <Text style={styles.primeSub}>So “{goal || 'your goal'}” starts to feel real, one morning at a time.</Text>
+              <Text style={styles.primeTitle}>Try Okio for free.</Text>
               <OkioGradient style={styles.primeArt}>
                 <Mascot seed={m.seed} size={170} mood="happy" color={0.9} bond={0.6} />
                 {s.mantra ? <Text style={styles.mantra}>{s.mantra}</Text> : null}
@@ -100,13 +96,12 @@ export default function Paywall() {
             </>
           ) : (
             <>
-              <Text style={styles.primeTitle}>We’ll remind you before your free trial ends.</Text>
-              <Text style={styles.primeSub}>No surprises. You decide on day {trial - 2}, with a reminder, before anything is charged.</Text>
+              <Text style={styles.primeTitle}>We’ll remind you before it ends.</Text>
               <View style={styles.bellWrap}>
-                <OkioGradient style={styles.bell}><Text style={styles.bellText}>{trial - 2}</Text></OkioGradient>
+                <OkioGradient style={styles.bell}><Text style={styles.bellText}>{trial}</Text></OkioGradient>
                 <View style={styles.notif}>
-                  <Text style={styles.notifApp}>OKIO · in {trial - 2} days</Text>
-                  <Text style={styles.notifText}>Your free trial ends in 2 days. Keep going or cancel, it’s your call.</Text>
+                  <Text style={styles.notifApp}>OKIO · day {trial - 1} of {trial}</Text>
+                  <Text style={styles.notifText}>Your free trial ends tomorrow.</Text>
                 </View>
               </View>
             </>
@@ -121,7 +116,7 @@ export default function Paywall() {
               setPage(page + 1);
             }}
           />
-          <Text style={styles.fine}>{first ? 'No payment due now' : 'Turn on notifications to get the reminder'}</Text>
+          <Text style={styles.fine}>No payment due now</Text>
         </View>
       </SafeAreaView>
     );
@@ -178,13 +173,10 @@ export default function Paywall() {
         </View>
 
         <View style={{ gap: 14 }}>
-          {perks.map(([t, d]) => (
+          {perks.map((t) => (
             <View key={t} style={styles.perk}>
               <View style={styles.tick}><CheckIcon size={13} color={colors.white} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={type.bodyStrong}>{t}</Text>
-                <Text style={[type.muted, { fontSize: 14 }]}>{d}</Text>
-              </View>
+              <Text style={[type.bodyStrong, { flex: 1 }]}>{t}</Text>
             </View>
           ))}
         </View>
@@ -193,7 +185,7 @@ export default function Paywall() {
       </ScrollView>
 
       <View style={styles.foot}>
-        <PrimaryButton label={busy ? 'One moment…' : p.trial ? `Start my ${p.trial}-day free trial` : 'Continue'} onPress={buy} disabled={busy} />
+        <PrimaryButton label={busy ? 'One moment…' : p.trial ? 'Start for free' : 'Continue'} onPress={buy} disabled={busy} />
         <Text style={styles.fine}>{p.trial ? '✓ No payment due now · Cancel anytime' : 'Cancel anytime in your App Store settings'}</Text>
         {ALLOW_FREE ? (
           <Pressable onPress={() => { tap(); leave(); }} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 6 }}>
@@ -217,8 +209,8 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 28, letterSpacing: -0.8, color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
   mantra: { fontFamily: fonts.medium, fontSize: 15, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
-  perk: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  perk: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
   tl: { backgroundColor: colors.card, borderRadius: 24, padding: 20 },
   tlRow: { flexDirection: 'row', gap: 16 },
   tlDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.faint, backgroundColor: colors.card, marginTop: 3, alignItems: 'center', justifyContent: 'center' },

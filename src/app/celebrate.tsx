@@ -86,11 +86,6 @@ export default function Celebrate() {
         ) : (
           <PrimaryButton label="Back to today" onPress={() => router.back()} />
         )}
-        {!full && counts ? (
-          <Pressable onPress={() => router.back()} style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <Text style={type.muted}>One ritual is enough. All three make it sparkle.</Text>
-          </Pressable>
-        ) : null}
       </View>
     </View>
   );

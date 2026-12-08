@@ -46,7 +46,6 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
   const planBlock = (
     <View style={styles.section} key="plan">
       <Text style={styles.h2}>Backup plan</Text>
-      <Text style={type.muted}>Picture it done, then name what could get in the way and decide now what you'll do. Dreaming plus a plan works better than dreaming alone.</Text>
       <Text style={styles.q}>What could get in the way?</Text>
       <View style={styles.wrap}>
         {kit.obstacles.map((o) => (
@@ -86,8 +85,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
               <Image source={{ uri: goal.photo }} style={styles.photo} />
             ) : (
               <OkioGradient soft style={[styles.photo, styles.photoEmpty]}>
-                <Text style={[type.bodyStrong, { color: okio.deep }]}>+ Add a photo of what it looks like</Text>
-                <Text style={[type.muted, { fontSize: 13 }]}>Your vision board, one goal at a time.</Text>
+                <Text style={[type.bodyStrong, { color: okio.deep }]}>+ Add a photo</Text>
               </OkioGradient>
             )}
           </Pressable>
@@ -114,7 +112,6 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 
           <View style={styles.section}>
             <Text style={styles.h2}>Manifestation</Text>
-            <Text style={type.muted}>Your life when this is real. Present tense, with details and feelings. Read it on hard days.</Text>
             <TextInput value={script} onChangeText={setScript} onEndEditing={() => save({ script: script.trim() || undefined })} placeholder="It's real. I wake up and…" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 160, textAlignVertical: 'top' }]} multiline />
           </View>
 
@@ -122,7 +119,6 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 
           <View style={styles.section}>
             <Text style={styles.h2}>Your next small step</Text>
-            <Text style={type.muted}>Okio suggests one each day. Write your own and it shows up instead.</Text>
             <TextInput value={step} onChangeText={setStep} onEndEditing={() => save({ step: step.trim() || undefined })} placeholder={kit.moves[0]} placeholderTextColor={colors.faint} style={fieldStyle} />
           </View>
 
@@ -158,7 +154,7 @@ function Editor({ goal, planFirst, days }: { goal: Goal; planFirst: boolean; day
 
 const styles = StyleSheet.create({
   body: { padding: gutter, paddingBottom: 64, gap: 16 },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 28 },
+  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: 28 },
   photoEmpty: { alignItems: 'center', justifyContent: 'center', gap: 4 },
   title: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 33, letterSpacing: -1, color: colors.ink, padding: 0 },
   section: { gap: 10, marginTop: 8 },

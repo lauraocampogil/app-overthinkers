@@ -12,7 +12,6 @@ import { cycleDay, slotDone, type Entry } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
 import { colors, fonts, gutter, okio, type } from '@/theme';
 
-const MOODS = ['Heavy', 'Low', 'Okay', 'Good', 'Glowing'];
 
 /** One ritual. Saves as you go; when it makes the day count, Okio celebrates. */
 export default function Ritual() {
@@ -84,7 +83,6 @@ function Morning({ e, save, reps, affirmation, accent, focus }: P) {
       <Text style={styles.h1}>{morningPrompt(s.method, goal)}</Text>
       <GoalPick value={goal?.id} onChange={setGoalId} />
       {goal && activeGoals(s.goals).length < 2 ? <Text style={styles.goalLine}>{goal.text}</Text> : null}
-      <Text style={type.muted}>Present tense, with feelings and details. "It happened. I feel…"</Text>
       <TextInput value={text} onChangeText={setText} multiline autoFocus placeholder="It's done. I…" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 200, textAlignVertical: 'top' }]} accessibilityLabel="Your manifestation for today" />
       {goal?.plan ? (
         <View style={styles.planBox}>
@@ -106,6 +104,7 @@ function Midday({ e, save, reps, affirmation, accent, focus, day }: P) {
   const [goalId, setGoalId] = useState(e.midday?.goalId ?? focus?.id);
   const goal = s.goals.find((g) => g.id === goalId) ?? focus;
   const [own, setOwn] = useState('');
+  const [changing, setChanging] = useState(false);
   const action = own.trim() || e.midday?.action || moveFor(goal, day);
   const done = !!e.midday?.done;
   return (
@@ -125,17 +124,20 @@ function Midday({ e, save, reps, affirmation, accent, focus, day }: P) {
         <View style={[styles.box, done && { backgroundColor: accent.accent, borderColor: accent.accent }]}>{done ? <CheckIcon size={14} /> : null}</View>
         <Text style={[styles.actionText, done && { color: accent.deep }]}>{action}</Text>
       </Pressable>
-      {!done ? <TextInput value={own} onChangeText={setOwn} placeholder="Or write your own move" placeholderTextColor={colors.faint} style={fieldStyle} /> : null}
-      <Text style={type.muted}>Small counts. Tick it when it's done.</Text>
+      {!done && changing ? <TextInput value={own} onChangeText={setOwn} autoFocus placeholder="Your own move" placeholderTextColor={colors.faint} style={fieldStyle} /> : null}
+      {!done && !changing ? (
+        <Pressable onPress={() => { tap(); setChanging(true); }} hitSlop={8} style={{ alignItems: 'center', paddingVertical: 8 }}>
+          <Text style={styles.link}>Change move</Text>
+        </Pressable>
+      ) : null}
       {reps ? <Reps label={affirmation} need={reps} have={e.midday?.reps ?? []} accent={accent} onChange={(list) => save((x) => ({ ...x, midday: { ...x.midday, reps: list } }))} /> : null}
     </>
   );
 }
 
 function Evening({ e, save, reps, affirmation, accent, focus }: P) {
-  const [g, setG] = useState<string[]>(e.evening?.gratitude ?? ['', '', '']);
+  const [g, setG] = useState<string[]>(e.evening?.gratitude?.length ? e.evening.gratitude : ['']);
   const [sign, setSign] = useState(e.evening?.sign ?? '');
-  const mood = e.evening?.mood;
   const persist = (patch: Partial<NonNullable<Entry['evening']>>): boolean => save((x) => ({ ...x, evening: { ...x.evening, gratitude: g, sign, ...patch, at: hhmm() } }));
   const filled = g.filter((x) => x.trim()).length;
   const enough = filled > 0 || !!sign.trim();
@@ -144,28 +146,24 @@ function Evening({ e, save, reps, affirmation, accent, focus }: P) {
       <Text style={styles.h1}>Close the day.</Text>
       <Text style={styles.q}>One sign you got closer{focus ? ` to “${focus.text}”` : ''}</Text>
       <TextInput value={sign} onChangeText={setSign} onEndEditing={() => persist({})} placeholder="A step, a message, a moment that felt like it…" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 80, textAlignVertical: 'top' }]} multiline />
-      <Text style={styles.q}>Good things from today</Text>
-      <Text style={[type.muted, { marginTop: -8 }]}>One is enough. Small and specific works best.</Text>
-      {[0, 1, 2].map((i) => (
+      <Text style={styles.q}>One good thing from today</Text>
+      {g.map((_, i) => (
         <TextInput
           key={i}
           value={g[i]}
           onChangeText={(v) => setG(g.map((x, j) => (j === i ? v : x)))}
           onEndEditing={() => persist({})}
-          placeholder={['Something small that made you smile', 'Someone you are glad exists', 'Something you did well'][i]}
+          placeholder={['Something small that made you smile', 'Someone you are glad exists', 'Something you did well'][i] ?? 'One more'}
           placeholderTextColor={colors.faint}
           style={fieldStyle}
           accessibilityLabel={`Good thing ${i + 1}`}
         />
       ))}
-      <Text style={styles.q}>How do you feel?</Text>
-      <View style={styles.moods}>
-        {MOODS.map((m, i) => (
-          <Pressable key={m} accessibilityRole="radio" accessibilityState={{ selected: mood === i + 1 }} onPress={() => { tap(); persist({ mood: i + 1 }); }} style={[styles.mood, mood === i + 1 && { backgroundColor: colors.ink }]}>
-            <Text style={[styles.moodText, mood === i + 1 && { color: colors.white }]}>{m}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {g.length < 3 && g[g.length - 1]?.trim() ? (
+        <Pressable onPress={() => { tap(); setG([...g, '']); }} hitSlop={8} style={{ alignItems: 'center', paddingVertical: 4 }}>
+          <Text style={styles.link}>Add another</Text>
+        </Pressable>
+      ) : null}
       {reps ? <Reps label={affirmation} need={reps} have={e.evening?.reps ?? []} accent={accent} onChange={(list) => save((x) => ({ ...x, evening: { ...x.evening, gratitude: g, sign, reps: list } }))} /> : null}
       <PrimaryButton label="Close the day" disabled={!enough} onPress={() => {
         if (!persist({})) router.back();
@@ -217,6 +215,7 @@ const styles = StyleSheet.create({
   moods: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mood: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.card, justifyContent: 'center' },
   moodText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  link: { fontFamily: fonts.semibold, fontSize: 15, color: okio.blue },
   pick: { height: 36, maxWidth: 220, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.card, justifyContent: 'center' },
   pickText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   goalLine: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, color: okio.deep, backgroundColor: okio.mist, padding: 14, borderRadius: 16, overflow: 'hidden' },

@@ -51,7 +51,6 @@ export default function You() {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.okioLabel}>YOUR OKIO</Text>
             <Text style={styles.okioText}>{Math.round(m.earned * 100)}% coloured</Text>
-            <Text style={styles.okioSub}>One more colour every day you show up. Achieved goals make it sparkle.</Text>
           </View>
         </OkioGradient>
 
@@ -65,7 +64,6 @@ export default function You() {
 
         <View style={styles.section}>
           <Text style={styles.h2}>Your future self</Text>
-          <Text style={[type.muted, { marginTop: -4 }]}>Signs your morning notes.</Text>
           <TextInput value={s.futureName} onChangeText={s.setFutureName} placeholder={`Future ${s.name || 'me'}`} placeholderTextColor={colors.faint} style={fieldStyle} />
         </View>
 
@@ -78,7 +76,6 @@ export default function You() {
               </Pressable>
             ))}
           </View>
-          <Text style={[type.muted, { fontSize: 14 }]}>{s.bold ? '"I am…" for big-energy days. New suggestions will be bold.' : '"I\'m becoming…" feels true even on hard days, so it keeps working.'}</Text>
         </View>
 
         <View style={styles.section}>
@@ -100,7 +97,6 @@ export default function You() {
 
         <View style={styles.section}>
           <Text style={styles.h2}>Reminders</Text>
-          <Text style={[type.muted, { marginTop: -4 }]}>With your mantra, goal or today's move. Never guilt.</Text>
           {SLOTS.map((slot) => {
             const r = s.reminders[slot];
             return (

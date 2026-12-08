@@ -159,6 +159,8 @@ export const KIT: Record<AreaId, Kit> = {
 };
 
 export const AREAS = (Object.keys(KIT) as AreaId[]).map((id) => ({ id, label: KIT[id].label }));
+/** Hick's law: show the six most common first, the rest behind "More". */
+export const TOP_AREAS: AreaId[] = ['confidence', 'money', 'career', 'love', 'calm', 'selflove'];
 export const areaLabel = (id: AreaId) => KIT[id]?.label ?? 'Goal';
 
 export type Goal = {
@@ -192,14 +194,14 @@ export const isUnsafeGoal = (s: string) => UNSAFE.test(s);
 /** Affirmations to pick from for a goal: believable first unless you asked for bold. */
 export function suggestAffirmations(area: AreaId, bold: boolean): string[] {
   const k = KIT[area];
-  return bold ? [...k.bold, ...k.gentle.slice(0, 1)] : [...k.gentle, ...k.bold.slice(0, 1)];
+  return bold ? k.bold.slice(0, 3) : k.gentle.slice(0, 3);
 }
 
 /** Mantras: short (2–5 words) so they fit a notification or a lock screen at a glance. */
 export function suggestMantras(area?: AreaId): string[] {
   const own = area ? KIT[area].mantras : [];
   const general = ['Calm, clear, unstoppable', 'One step at a time', 'I am becoming', 'Soft but strong', 'It is already mine'];
-  return [...new Set([...own, ...general])].slice(0, 6);
+  return [...new Set([...own, ...general])].slice(0, 3);
 }
 
 /** The goal Okio focuses on today: active goals take turns. */

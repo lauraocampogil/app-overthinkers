@@ -34,7 +34,7 @@ type State = {
   entries: Record<string, Entry>;
   /** Contextual paywall already shown after the 3-day streak. */
   paywallSeen: boolean;
-  /** Last day of the free trial, so the promised reminder goes out two days before. */
+  /** Last day of the free trial, so the promised reminder goes out the day before. */
   trialEnd: string | null;
   lastLocked: string | null;
 };

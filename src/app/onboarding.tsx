@@ -8,7 +8,7 @@ import { AffirmationPicker, MantraPicker, OkioGradient, OptionRow } from '@/comp
 import { CheckIcon } from '@/components/icons';
 import { Mascot } from '@/components/Mascot';
 import { Chip, fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
-import { AREAS, isUnsafeGoal, KIT, REMINDER_TIMES, suggestAffirmations, type AreaId } from '@/data/manifest';
+import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
 import { askPermission } from '@/lib/notifications';
 import { DEFAULT_REMINDERS, useOkio } from '@/store/okio';
 import { colors, fonts, gutter, okio, type } from '@/theme';
@@ -18,8 +18,9 @@ import { colors, fonts, gutter, okio, type } from '@/theme';
  * It ends by "building" the person's plan and revealing their Okio, then the trial paywall: the moment
  * people have invested in something that is clearly theirs.
  */
-type Step = 'hello' | 'name' | 'age' | 'area' | 'goal' | 'why' | 'affirm' | 'mantra' | 'how' | 'remind' | 'future' | 'build' | 'reveal';
-const STEPS: Step[] = ['hello', 'name', 'age', 'area', 'goal', 'why', 'affirm', 'mantra', 'how', 'remind', 'future', 'build', 'reveal'];
+type Step = 'hello' | 'name' | 'age' | 'area' | 'goal' | 'why' | 'affirm' | 'mantra' | 'how' | 'remind' | 'build' | 'reveal';
+/** Hick's law: one question per screen, at most six options, one button. */
+const STEPS: Step[] = ['hello', 'name', 'age', 'area', 'goal', 'why', 'affirm', 'mantra', 'how', 'remind', 'build', 'reveal'];
 const QUESTIONS = STEPS.length - 3; // progress counts the questions only
 
 export default function Onboarding() {
@@ -36,11 +37,10 @@ export default function Onboarding() {
   const [picked, setPicked] = useState<string[]>([]);
   const [mantra, setMantra] = useState('');
   const [morning, setMorning] = useState('08:30');
-  const [evening, setEvening] = useState(false);
-  const [future, setFuture] = useState('');
+  const [more, setMore] = useState(false);
 
   const first = name.trim() || 'you';
-  const futureName = future.trim() || `Future ${name.trim() || 'me'}`;
+  const futureName = `Future ${name.trim() || 'me'}`;
   const unsafe = isUnsafeGoal(goal);
   const kit = area ? KIT[area] : null;
 
@@ -60,7 +60,6 @@ export default function Onboarding() {
     mantra: mantra.trim().length >= 2,
     how: true,
     remind: true,
-    future: true,
     build: false,
     reveal: true,
   };
@@ -76,7 +75,7 @@ export default function Onboarding() {
         mantra: mantra.trim(),
         bold,
         goal: { area: area ?? 'selflove', text: goal.trim(), why: why.trim() || undefined, affirmations: picked },
-        reminders: { ...DEFAULT_REMINDERS, morning: { on: true, time: morning }, evening: { ...DEFAULT_REMINDERS.evening, on: evening } },
+        reminders: { ...DEFAULT_REMINDERS, morning: { on: true, time: morning }, evening: DEFAULT_REMINDERS.evening },
       });
       router.replace({ pathname: '/paywall', params: { from: 'onboarding' } });
       return;
@@ -94,7 +93,7 @@ export default function Onboarding() {
     return () => clearTimeout(t);
   }, [step]);
 
-  const label: Partial<Record<Step, string>> = { hello: "Let's start", why: why.trim() ? 'Continue' : 'Skip for now', future: 'Continue', reveal: 'See my plan' };
+  const label: Partial<Record<Step, string>> = { hello: "Let's start", why: why.trim() ? 'Continue' : 'Skip', reveal: 'See my plan' };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -113,7 +112,7 @@ export default function Onboarding() {
             <Animated.View entering={FadeIn.duration(500)} style={{ alignItems: 'center', gap: 16, paddingTop: 48 }}>
               <Mascot seed={seed} size={200} mood="calm" color={0} bond={0} />
               <Text style={[styles.h1, { textAlign: 'center' }]}>Write it. Say it.{'\n'}Become it.</Text>
-              <Text style={[type.muted, { textAlign: 'center', maxWidth: 300, fontSize: 16, lineHeight: 23 }]}>Your goals, a mantra and affirmations that feel true, every day. This is Okio. It's grey for now and gets its colours as you show up.</Text>
+              <Text style={[type.muted, { textAlign: 'center', maxWidth: 280, fontSize: 16, lineHeight: 23 }]}>Your goals, your mantra, every day.</Text>
             </Animated.View>
           ) : null}
 
@@ -124,74 +123,65 @@ export default function Onboarding() {
           ) : null}
 
           {step === 'age' ? (
-            <Ask title={`Nice to meet you, ${first}. How old are you?`} sub="So I can keep things right for your age.">
+            <Ask title={`Nice to meet you, ${first}. How old are you?`}>
               <OptionRow label="Under 18" on={minor === true} onPress={() => setMinor(true)} />
               <OptionRow label="18 or older" on={minor === false} onPress={() => setMinor(false)} />
             </Ask>
           ) : null}
 
           {step === 'area' ? (
-            <Ask title="What do you want to manifest first?" sub="Pick one. You can add more goals later.">
+            <Ask title="What do you want to manifest first?">
               <View style={styles.wrap}>
-                {AREAS.map((a) => (
+                {AREAS.filter((a) => more || TOP_AREAS.includes(a.id) || a.id === area).map((a) => (
                   <Chip key={a.id} label={a.label} on={area === a.id} onPress={() => { setArea(a.id); setPicked([suggestAffirmations(a.id, bold)[0]]); }} />
                 ))}
+                {!more ? <Chip label="More" on={false} onPress={() => setMore(true)} /> : null}
               </View>
             </Ask>
           ) : null}
 
           {step === 'goal' ? (
-            <Ask title="Write it in your own words." sub="Specific works best: what, and ideally by when.">
+            <Ask title="Write it in your own words." sub="Short and specific.">
               <TextInput value={goal} onChangeText={setGoal} placeholder={kit?.example ?? 'My goal'} placeholderTextColor={colors.faint} style={[fieldStyle, styles.big, { minHeight: 120, textAlignVertical: 'top' }]} multiline autoFocus />
               {unsafe ? <Text style={styles.warn}>Okio keeps goals about how you feel, not numbers on a scale. Try "{KIT.body.example}".</Text> : null}
             </Ask>
           ) : null}
 
           {step === 'why' ? (
-            <Ask title="Why does it matter to you?" sub="One line. On hard days, this is what I'll remind you of.">
+            <Ask title="Why does it matter to you?" sub="Optional. I'll remind you on hard days.">
               <TextInput value={why} onChangeText={setWhy} placeholder="Because I want to feel free and proud of myself" placeholderTextColor={colors.faint} style={[fieldStyle, { minHeight: 96, textAlignVertical: 'top' }]} multiline autoFocus />
             </Ask>
           ) : null}
 
           {step === 'affirm' && area ? (
-            <Ask title="Which affirmation feels true for you right now?" sub="Pick one or two. Say it, and it should feel right, not like a lie.">
+            <Ask title="Pick the one that feels true.">
               <AffirmationPicker area={area} bold={bold} setBold={setBold} picked={picked} setPicked={setPicked} />
             </Ask>
           ) : null}
 
           {step === 'mantra' ? (
-            <Ask title="Now your mantra." sub="A few words to come back to all day. It goes on your home screen and your reminders.">
+            <Ask title="Now pick your mantra." sub="Words to come back to all day.">
               <MantraPicker area={area ?? undefined} value={mantra} onChange={setMantra} />
             </Ask>
           ) : null}
 
           {step === 'how' ? (
-            <Ask title="How Okio works" sub="Built on what the research says, not just good vibes.">
-              <How n="1" title="Manifest it" body="Each morning, write one goal as if it already happened." />
-              <How n="2" title="Say it so you believe it" body="Affirmations that feel true work better than ones that feel like a lie." />
-              <How n="3" title="Plan the hard moment" body={'Picture it done, then decide: "if this gets in the way, I\'ll do that". Dreaming plus a plan beats dreaming alone.'} />
-              <How n="4" title="One minute is enough" body="One ritual a day counts. Okio gets more colour every day you show up." />
+            <Ask title="One minute a day.">
+              <How n="1" title="Write it as if it happened" />
+              <How n="2" title="Say what feels true" />
+              <How n="3" title="Take one small step" />
             </Ask>
           ) : null}
 
           {step === 'remind' ? (
-            <Ask title="When should I send your mantra?" sub="One gentle reminder a day. Never guilt, ever.">
-              <View style={styles.wrap}>
-                {REMINDER_TIMES.morning.map((t) => (
-                  <Chip key={t} label={t} on={morning === t} onPress={() => setMorning(t)} />
-                ))}
-              </View>
-              <OptionRow label="Also a reminder in the evening" sub="To close the day with one good thing." on={evening} onPress={() => setEvening(!evening)} />
+            <Ask title="When should I send your mantra?">
+              {['07:30', '08:30', '09:30'].map((t) => (
+                <OptionRow key={t} label={t} on={morning === t} onPress={() => setMorning(t)} />
+              ))}
               <View style={styles.preview}>
                 <Text style={styles.previewApp}>OKIO · now</Text>
                 <Text style={styles.previewText} numberOfLines={2}>{mantra || 'Calm, clear, unstoppable'}. Today: {goal || 'your goal'}</Text>
               </View>
-            </Ask>
-          ) : null}
-
-          {step === 'future' ? (
-            <Ask title="Last one: what do we call your future self?" sub="Your morning notes will be signed with this name.">
-              <TextInput value={future} onChangeText={setFuture} placeholder={`Future ${name.trim() || 'me'}`} placeholderTextColor={colors.faint} style={[fieldStyle, styles.big]} autoFocus onSubmitEditing={next} returnKeyType="done" />
             </Ask>
           ) : null}
 
@@ -209,8 +199,6 @@ export default function Onboarding() {
                 <Text style={styles.sumText}>{goal}</Text>
                 <Text style={[type.label, { marginTop: 8 }]}>Your affirmation</Text>
                 <Text style={styles.sumText}>“{picked[0]}”</Text>
-                <Text style={[type.label, { marginTop: 8 }]}>Every day at {morning}</Text>
-                <Text style={styles.sumText}>A note from {futureName}, one small move, and Okio getting its colours.</Text>
               </View>
             </Animated.View>
           ) : null}
@@ -236,14 +224,11 @@ function Ask({ title, sub, children }: { title: string; sub?: string; children: 
   );
 }
 
-function How({ n, title, body }: { n: string; title: string; body: string }) {
+function How({ n, title }: { n: string; title: string }) {
   return (
     <View style={styles.how}>
       <View style={styles.howNum}><Text style={styles.howNumText}>{n}</Text></View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={type.bodyStrong}>{title}</Text>
-        <Text style={type.muted}>{body}</Text>
-      </View>
+      <Text style={[type.bodyStrong, { flex: 1, fontSize: 17 }]}>{title}</Text>
     </View>
   );
 }
@@ -263,7 +248,7 @@ function Progress({ value }: { value: number }) {
 
 /** "Building your plan": three lines tick one after another while Okio wakes up. */
 function Building({ name }: { name: string }) {
-  const lines = ['Turning your goal into today’s steps', 'Choosing your affirmations', 'Writing your first note'];
+  const lines = ['Your goal', 'Your affirmation', 'Your first note'];
   const [n, setN] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setN((x) => Math.min(lines.length, x + 1)), 900);
@@ -299,7 +284,7 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.5, minHeight: 64 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   warn: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.danger },
-  how: { flexDirection: 'row', gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.card },
+  how: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 20, backgroundColor: colors.card },
   howNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: okio.blue, alignItems: 'center', justifyContent: 'center' },
   howNumText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.white },
   preview: { marginTop: 8, borderRadius: 20, padding: 14, backgroundColor: '#F2F2F7', gap: 4 },

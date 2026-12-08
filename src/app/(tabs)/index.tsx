@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import * as Speech from 'expo-speech';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ import { colors, fonts, gutter, okio, type } from '@/theme';
 export default function Today() {
   const s = useOkio();
   const m = useMascot();
+  const [showMore, setShowMore] = useState(false);
   if (!s.onboarded) return <Redirect href="/onboarding" />;
 
   const t = todayIso();
@@ -94,6 +96,45 @@ export default function Today() {
           </Pressable>
         </OkioGradient>
 
+        <View>
+          <Text style={styles.section}>{featured ? 'Your minute today' : 'All done today'}</Text>
+          {featured ? (
+            <OkioGradient style={styles.featuredWrap}>
+              <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.featured}>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text style={styles.featuredLabel}>{SLOT_TIME[featured].toUpperCase()} · 1 MIN</Text>
+                  <Text style={styles.featuredTitle}>{SLOT_LABEL[featured]}</Text>
+                  <Text style={type.muted} numberOfLines={3}>{sub[featured]}</Text>
+                </View>
+                {featured === 'midday' ? (
+                  <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.box} />
+                ) : (
+                  <View style={styles.go}><ChevronIcon color={colors.white} /></View>
+                )}
+              </Pressable>
+            </OkioGradient>
+          ) : null}
+          {others.length ? (
+            <Pressable onPress={() => { tap(); setShowMore(!showMore); }} hitSlop={8} style={{ paddingVertical: 12, alignItems: 'center' }}>
+              <Text style={styles.link}>{showMore ? 'Hide' : 'More for today'}</Text>
+            </Pressable>
+          ) : null}
+          {showMore ? <View style={{ gap: 8 }}>
+            {others.map((slot) => {
+              const done = slotDone(e, slot, s.method);
+              return (
+                <Pressable key={slot} accessibilityRole="button" accessibilityLabel={`${SLOT_LABEL[slot]}. ${sub[slot]}${done ? '. Done' : ''}`} onPress={() => openSlot(slot)} style={({ pressed }) => [styles.ritual, done && styles.ritualDone, pressed && { opacity: 0.8 }]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.ritualTitle}>{SLOT_LABEL[slot]}</Text>
+                    <Text style={[type.muted, { fontSize: 14 }]} numberOfLines={1}>{sub[slot]}</Text>
+                  </View>
+                  {done ? <View style={styles.tick}><CheckIcon size={13} /></View> : slot === 'midday' ? <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.boxSmall} /> : <ChevronIcon />}
+                </Pressable>
+              );
+            })}
+          </View> : null}
+        </View>
+
         {/* Goals: always in sight. */}
         <View>
           <View style={styles.sectionRow}>
@@ -115,7 +156,7 @@ export default function Today() {
           <Pressable accessibilityRole="button" onPress={() => { tap(); router.push({ pathname: '/goal/[id]', params: { id: focus.id, plan: '1' } }); }} style={styles.planNudge}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={type.bodyStrong}>Make a backup plan</Text>
-              <Text style={type.muted}>What could get in the way of “{focus.text}”? Decide now what you'll do. People who plan the hard moment get there more often.</Text>
+              <Text style={type.muted}>One tap. It makes reaching your goal more likely.</Text>
             </View>
             <ChevronIcon />
           </Pressable>
@@ -131,48 +172,13 @@ export default function Today() {
           <Text style={styles.affText}>“{affirmation}”</Text>
         </Pressable>
 
-        <View>
-          <Text style={styles.section}>{featured ? 'Your minute today' : 'All done today'}</Text>
-          <Text style={[type.muted, { marginTop: -8, marginBottom: 12 }]}>One ritual is enough for Okio. All three make it sparkle.</Text>
-          {featured ? (
-            <OkioGradient style={styles.featuredWrap}>
-              <Pressable accessibilityRole="button" onPress={() => openSlot(featured)} style={styles.featured}>
-                <View style={{ flex: 1, gap: 6 }}>
-                  <Text style={styles.featuredLabel}>{SLOT_TIME[featured].toUpperCase()} · 1 MIN</Text>
-                  <Text style={styles.featuredTitle}>{SLOT_LABEL[featured]}</Text>
-                  <Text style={type.muted} numberOfLines={3}>{sub[featured]}</Text>
-                </View>
-                {featured === 'midday' ? (
-                  <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.box} />
-                ) : (
-                  <View style={styles.go}><ChevronIcon color={colors.white} /></View>
-                )}
-              </Pressable>
-            </OkioGradient>
-          ) : null}
-          <View style={{ gap: 8, marginTop: 8 }}>
-            {others.map((slot) => {
-              const done = slotDone(e, slot, s.method);
-              return (
-                <Pressable key={slot} accessibilityRole="button" accessibilityLabel={`${SLOT_LABEL[slot]}. ${sub[slot]}${done ? '. Done' : ''}`} onPress={() => openSlot(slot)} style={({ pressed }) => [styles.ritual, done && styles.ritualDone, pressed && { opacity: 0.8 }]}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.ritualTitle}>{SLOT_LABEL[slot]}</Text>
-                    <Text style={[type.muted, { fontSize: 14 }]} numberOfLines={1}>{sub[slot]}</Text>
-                  </View>
-                  {done ? <View style={styles.tick}><CheckIcon size={13} /></View> : slot === 'midday' ? <Pressable accessibilityRole="checkbox" accessibilityLabel="Mark today's move as done" hitSlop={8} onPress={tickMove} style={styles.boxSmall} /> : <ChevronIcon />}
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
         <View style={styles.card}>
           <View style={styles.boardTop}>
             <Text style={styles.section}>Day {day} of {CYCLE_DAYS}</Text>
             <Text style={type.label}>{m.locked} days shown up</Text>
           </View>
           <Board total={CYCLE_DAYS} doneIdx={doneIdx} todayIdx={day - 1} todayDone={!!e.done} fill={okio.blue} />
-          <Text style={[type.muted, { marginBottom: 16 }]}>Okio is {Math.round(m.earned * 100)}% coloured. Every achieved goal makes it sparkle.</Text>
+          <View style={{ height: 8 }} />
         </View>
       </ScrollView>
     </SafeAreaView>

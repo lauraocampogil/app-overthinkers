@@ -39,53 +39,55 @@ export function OptionRow({ label, sub, on, onPress, right }: { label: string; s
 }
 
 /**
- * Pick up to `max` affirmations for a goal. Believable ones first (they don't backfire on hard days);
- * "Bold" switches the list. Your own words always win.
+ * Pick an affirmation (Hick's law: three options, one tap). Believable by default because they don't
+ * backfire on hard days; "Bolder" swaps the three. Your own words sit behind one link.
  */
-export function AffirmationPicker({ area, bold, setBold, picked, setPicked, max = 2 }: { area: AreaId; bold: boolean; setBold: (b: boolean) => void; picked: string[]; setPicked: (p: string[]) => void; max?: number }) {
+export function AffirmationPicker({ area, bold, setBold, picked, setPicked, max = 1 }: { area: AreaId; bold: boolean; setBold: (b: boolean) => void; picked: string[]; setPicked: (p: string[]) => void; max?: number }) {
+  const [writing, setWriting] = useState(false);
   const [own, setOwn] = useState('');
-  const list = [...new Set([...picked.filter((p) => !suggestAffirmations(area, bold).includes(p)), ...suggestAffirmations(area, bold)])];
-  const toggle = (a: string) => setPicked(picked.includes(a) ? picked.filter((x) => x !== a) : picked.length < max ? [...picked, a] : [...picked.slice(1), a]);
+  const options = suggestAffirmations(area, bold);
+  const extra = picked.filter((p) => !options.includes(p));
+  const toggle = (a: string) => setPicked(max === 1 ? [a] : picked.includes(a) ? picked.filter((x) => x !== a) : picked.length < max ? [...picked, a] : [...picked.slice(1), a]);
+  const addOwn = () => {
+    if (!own.trim()) return;
+    toggle(own.trim());
+    setOwn('');
+    setWriting(false);
+  };
   return (
-    <View style={{ gap: 12 }}>
-      <View style={styles.seg}>
-        {[false, true].map((b) => (
-          <Pressable key={String(b)} accessibilityRole="tab" accessibilityState={{ selected: bold === b }} onPress={() => { tap(); setBold(b); }} style={[styles.segBtn, bold === b && styles.segOn]}>
-            <Text style={[styles.segText, bold === b && { color: colors.ink }]}>{b ? 'Bold' : 'Believable'}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <Text style={[type.muted, { fontSize: 13 }]}>{bold ? '"I am…" Big energy. Great on good days.' : '"I\'m becoming…" Feels true even on hard days, so it keeps working.'}</Text>
-      {list.map((a) => (
+    <View style={{ gap: 8 }}>
+      {[...extra, ...options].map((a) => (
         <OptionRow key={a} label={a} on={picked.includes(a)} onPress={() => toggle(a)} />
       ))}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput value={own} onChangeText={setOwn} placeholder="Or write your own" placeholderTextColor={colors.faint} style={[fieldStyle, { flex: 1 }]} onSubmitEditing={() => { if (own.trim()) { toggle(own.trim()); setOwn(''); } }} returnKeyType="done" />
-        <Pressable accessibilityRole="button" accessibilityLabel="Add" disabled={!own.trim()} onPress={() => { tap(); toggle(own.trim()); setOwn(''); }} style={[styles.add, { opacity: own.trim() ? 1 : 0.3 }]}>
-          <Text style={styles.addText}>Add</Text>
-        </Pressable>
-      </View>
+      {writing ? (
+        <TextInput value={own} onChangeText={setOwn} autoFocus placeholder="Your own words" placeholderTextColor={colors.faint} style={fieldStyle} onSubmitEditing={addOwn} onBlur={addOwn} returnKeyType="done" />
+      ) : (
+        <View style={styles.links}>
+          <Pressable onPress={() => { tap(); setBold(!bold); }} hitSlop={8}><Text style={styles.textLink}>{bold ? 'Gentler ones' : 'Bolder ones'}</Text></Pressable>
+          <Pressable onPress={() => { tap(); setWriting(true); }} hitSlop={8}><Text style={styles.textLink}>Write my own</Text></Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
-/** Pick or write one mantra: 2–5 words you can read in a second. */
+/** Pick a mantra: three options, or your own behind one link. */
 export function MantraPicker({ area, value, onChange }: { area?: AreaId; value: string; onChange: (m: string) => void }) {
   const options = suggestMantras(area);
-  const custom = value && !options.includes(value);
+  const custom = !!value && !options.includes(value);
+  const [writing, setWriting] = useState(custom);
   return (
     <View style={{ gap: 8 }}>
       {options.map((m) => (
-        <OptionRow key={m} label={m} on={value === m} onPress={() => onChange(m)} />
+        <OptionRow key={m} label={m} on={value === m} onPress={() => { setWriting(false); onChange(m); }} />
       ))}
-      <TextInput
-        value={custom ? value : ''}
-        onChangeText={onChange}
-        placeholder="Or write your own (2 to 5 words)"
-        placeholderTextColor={colors.faint}
-        maxLength={40}
-        style={[fieldStyle, custom ? { borderWidth: 1.5, borderColor: colors.ink } : null]}
-      />
+      {writing ? (
+        <TextInput value={custom ? value : ''} onChangeText={onChange} autoFocus placeholder="2 to 5 words" placeholderTextColor={colors.faint} maxLength={40} style={[fieldStyle, { borderWidth: 1.5, borderColor: colors.ink }]} />
+      ) : (
+        <View style={styles.links}>
+          <Pressable onPress={() => { tap(); setWriting(true); }} hitSlop={8}><Text style={styles.textLink}>Write my own</Text></Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -112,6 +114,8 @@ const styles = StyleSheet.create({
   rowText: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.white, borderColor: colors.white },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 24, paddingTop: 8 },
+  textLink: { fontFamily: fonts.semibold, fontSize: 15, color: okio.blue },
   seg: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 22, padding: 4 },
   segBtn: { flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
