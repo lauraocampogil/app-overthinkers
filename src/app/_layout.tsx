@@ -24,7 +24,9 @@ export default function RootLayout() {
   }, [loaded]);
 
   // Re-plan the next two weeks of reminders each time the app opens or goals, mantra or times change.
-  const name = useOkio((s) => s.futureName);
+  const name = useOkio((s) => s.name);
+  const lang = useOkio((s) => s.lang);
+  const worries = useOkio((s) => s.worries);
   const mantra = useOkio((s) => s.mantra);
   const goals = useOkio((s) => s.goals);
   const trialEnd = useOkio((s) => s.trialEnd);
@@ -33,15 +35,10 @@ export default function RootLayout() {
   const cycleStart = useOkio((s) => s.cycleStart);
   const lastActive = useOkio((s) => Object.keys(s.entries).filter((d) => s.entries[d].done).sort().pop() ?? null);
   useEffect(() => {
-    if (onboarded) void scheduleReminders({ name, mantra, goals }, reminders, lastActive, cycleDay(cycleStart, todayIso()), trialEnd).catch(() => {});
-  }, [onboarded, name, mantra, goals, reminders, lastActive, cycleStart, trialEnd]);
-  // A reminder opens the journal page when that's what you set for this time of day, else the ritual.
-  useEffect(() => onNotificationTap((slot) => {
-    const jt = useOkio.getState().journalTime;
-    const page = slot === 'morning' && jt !== 'evening' ? 'morning' : slot === 'evening' && jt !== 'morning' ? 'evening' : null;
-    if (page) router.push({ pathname: '/page/[when]', params: { when: page } });
-    else router.push({ pathname: '/ritual/[slot]', params: { slot } });
-  }), []);
+    if (onboarded) void scheduleReminders({ name, mantra, goals }, reminders, lastActive, cycleDay(cycleStart, todayIso()), trialEnd, worries).catch(() => {});
+  }, [onboarded, name, mantra, goals, reminders, lastActive, cycleStart, trialEnd, worries, lang]);
+  // A reminder opens your page.
+  useEffect(() => onNotificationTap((slot) => router.push({ pathname: '/page/[when]', params: { when: slot === 'evening' ? 'evening' : 'morning' } })), []);
 
   if (!loaded) return null;
   return (
@@ -51,8 +48,6 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="ritual/[slot]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="unload" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="page/[when]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="note" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="entry/[date]" options={{ animation: 'slide_from_right' }} />

@@ -142,16 +142,28 @@ font size, radius or colour outside `theme.ts`:
 grep -rnE "fontSize: [0-9]|'#[0-9A-Fa-f]{3,8}'" src/app src/components --include=*.tsx | grep -v Mascot
 ```
 
-## Product core: for overthinkers (decided 8 Dec)
+## Product: one practice, your page (decided 8 Dec, v3)
 
-- **Empty your head** (`app/unload.tsx`, the first card on Today): write or say what's spinning, one
-  thought per line; sort each one (I can do something → today's small step · I want this → manifest it ·
-  Not in my hands → Okio eats it); feed the worries to Okio; three breaths with the mantra.
-- **Guided journal** (`app/page/[when].tsx`): mood first, then three prompts, one per screen, skippable.
-  Type or talk (`components/VoiceInput.tsx`, expo-speech-recognition). Morning, evening or both,
-  chosen in onboarding and in You; reminders follow that choice and open the page.
-- **Progress** (Journal tab): days in a row, pages, words, a 4-week grid coloured by mood, every page.
-- **Okio grows** (Finch-style): every worry it eats counts toward its next level. Nothing is shared.
-  The only social act is sending a friend one calm breath (`lib/calm.ts`), with none of your words in it.
-- **App Store checklist** (Colin Tam / App Review): billed price is the biggest price on the paywall,
-  renewal terms under the button, Restore / Terms / Privacy, "Delete my data", clear permission texts.
+Okio has **one** daily practice: your page (morning, evening or both), about 3 minutes, one question
+per screen. Every step is there because a study says it helps:
+- **Name the feeling** with a word (affect labelling, Lieberman 2007), not a 1–5 slider.
+- **Morning:** empty your head → sort each thought (I can do something / not in my hands / I want this)
+  → one step **and when** (implementation intentions, Gollwitzer) → Okio keeps the worries → 3 breaths.
+- **Evening:** did the kept worries happen? (worry outcome journal: 91% don't, LaFreniere & Newman 2020)
+  → what's left for tomorrow, specific (Scullin 2018: faster sleep than writing what you did)
+  → one good thing → 3 breaths.
+- **Worry postponement:** "not in my hands" = Okio keeps it 3 days, then asks (Dippel et al. 2024).
+- No "why" prompts: they feed rumination; "how/what/when" cuts it (Watkins).
+
+**Today is almost empty:** greeting, name, Okio (tap → note from your future self), mantra, one big
+button for the page; below it only today's step and "X of Y worries didn't happen".
+
+**Free forever:** the journal. Pro: more goals, audio note, morning + evening reminders. One
+notification a day, no streak guilt (top complaints in journaling app reviews).
+
+**Languages:** English, Spanish, French, Dutch (`src/i18n`, content in `src/data/content`), chosen in
+onboarding and in You, default = phone. Gender-neutral copy in every language.
+
+**Onboarding:** a chat with Okio (Stella-style): Okio types each message, soft haptic per message and
+choice, answers fade in after it speaks. Language → name → age → why you're here (Okio answers with a
+fact) → goal (tap an example or write) → affirmation → mantra → when → time → reminder → ready.

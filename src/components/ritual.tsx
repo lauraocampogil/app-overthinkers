@@ -4,6 +4,8 @@ import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useShared
 
 import { colors, fonts, fs, okio, onGradient, radius } from '@/theme';
 
+import { useT } from '@/i18n';
+
 import { OkioGradient } from './goal';
 import { success, tap, thump } from './ui';
 
@@ -15,6 +17,7 @@ const OUT = 2000;
  * slowly, felt, not tapped through 55 times in ten seconds.
  */
 export function BreathButton({ count, need, disabled, onBreath }: { count: number; need: number; disabled?: boolean; onBreath: () => void }) {
+  const t = useT();
   const scale = useSharedValue(0.82);
   const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle');
   const done = count >= need;
@@ -39,13 +42,13 @@ export function BreathButton({ count, need, disabled, onBreath }: { count: numbe
     );
   };
   const st = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const label = done ? 'Done' : phase === 'in' ? 'Breathe in' : phase === 'out' ? 'And out' : count === 0 ? 'Tap and breathe' : 'Again';
+  const label = done ? t('common.done') : phase === 'in' ? t('breath.in') : phase === 'out' ? t('breath.out') : t('breath.tap');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}. ${count} of ${need}`} onPress={breathe} disabled={disabled || done} style={{ alignSelf: 'center', alignItems: 'center', gap: 12, opacity: disabled ? 0.4 : 1 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}. ${t('breath.count', { n: count, need })}`} onPress={breathe} disabled={disabled || done} style={{ alignSelf: 'center', alignItems: 'center', gap: 12, opacity: disabled ? 0.4 : 1 }}>
       <Animated.View style={[styles.breath, st]}>
         <OkioGradient style={StyleSheet.absoluteFill as never} />
         <Text style={styles.breathNum}>{count}</Text>
-        <Text style={styles.breathOf}>of {need}</Text>
+        <Text style={styles.breathOf}>/ {need}</Text>
       </Animated.View>
       <Text style={styles.breathLabel}>{label}</Text>
     </Pressable>

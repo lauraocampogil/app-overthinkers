@@ -1,15 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AffirmationPicker } from '@/components/goal';
-import { Chip, fieldStyle, PrimaryButton, success } from '@/components/ui';
-import { AREAS, isUnsafeGoal, KIT, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
+import { fieldStyle, PrimaryButton, success, tap } from '@/components/ui';
+import { AREA_IDS, isUnsafeGoal, kitOf, suggestAffirmations, TOP_AREAS, type AreaId } from '@/data/manifest';
+import { useT } from '@/i18n';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter } from '@/theme';
+import { colors, fonts, fs, gutter, radius, type } from '@/theme';
 
-/** A new goal in three small steps (Hick's law): area, your words, one affirmation. */
+/** A new goal in two screens: what you want (tap one or write it), then the words that feel true. */
 export default function NewGoal() {
+  const t = useT();
   const s = useOkio();
   const [step, setStep] = useState(0);
   const [area, setArea] = useState<AreaId | null>(null);
@@ -18,11 +21,15 @@ export default function NewGoal() {
   const [bold, setBold] = useState(s.bold);
   const [picked, setPicked] = useState<string[]>([]);
   const unsafe = isUnsafeGoal(text);
-  const can = [!!area, text.trim().length >= 4 && !unsafe, picked.length > 0][step];
+  const goalArea: AreaId = area ?? 'selflove';
+  const can = step === 0 ? text.trim().length >= 3 && !unsafe : picked.length > 0;
   const next = () => {
-    if (step < 2) return setStep(step + 1);
-    if (!area) return;
-    s.addGoal({ area, text: text.trim(), affirmations: picked });
+    tap();
+    if (step === 0) {
+      setPicked([suggestAffirmations(goalArea, bold)[0]]);
+      return setStep(1);
+    }
+    s.addGoal({ area: goalArea, text: text.trim(), affirmations: picked });
     success();
     router.back();
   };
@@ -30,42 +37,47 @@ export default function NewGoal() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {step === 0 ? (
-          <>
-            <Text style={styles.h1}>Which area?</Text>
+          <Animated.View entering={FadeInDown.duration(400)} style={{ gap: 16 }}>
+            <Text style={styles.h1}>{t('newgoal.title')}</Text>
+            <Text style={type.muted}>{t('newgoal.sub')}</Text>
             <View style={styles.wrap}>
-              {AREAS.filter((a) => more || TOP_AREAS.includes(a.id)).map((a) => (
-                <Chip key={a.id} label={a.label} on={area === a.id} onPress={() => { setArea(a.id); setPicked([suggestAffirmations(a.id, bold)[0]]); }} />
-              ))}
-              {!more ? <Chip label="More" on={false} onPress={() => setMore(true)} /> : null}
+              {(more ? AREA_IDS : TOP_AREAS).map((a) => {
+                const ex = kitOf(a).example;
+                const on = text === ex;
+                return (
+                  <Pressable key={a} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => { tap(); setArea(a); setText(ex); }} style={[styles.chip, on && styles.chipOn]}>
+                    <Text style={[styles.chipText, on && { color: colors.white }]}>{ex}</Text>
+                  </Pressable>
+                );
+              })}
+              {!more ? <Pressable onPress={() => { tap(); setMore(true); }} style={styles.chip}><Text style={styles.chipText}>{t('newgoal.more')}</Text></Pressable> : null}
             </View>
-          </>
-        ) : null}
-        {step === 1 ? (
-          <>
-            <Text style={styles.h1}>What do you want?</Text>
-            <TextInput value={text} onChangeText={setText} autoFocus placeholder={area ? KIT[area].example : ''} placeholderTextColor={colors.faint} style={[fieldStyle, styles.big]} multiline />
-            {unsafe ? <Text style={styles.warn}>Okio keeps goals about how you feel, not numbers on a scale.</Text> : null}
-          </>
-        ) : null}
-        {step === 2 && area ? (
-          <>
-            <Text style={styles.h1}>Pick the one that feels true.</Text>
-            <AffirmationPicker area={area} bold={bold} setBold={setBold} picked={picked} setPicked={setPicked} />
-          </>
-        ) : null}
+            <Text style={[type.label, { marginTop: 8 }]}>{t('newgoal.own')}</Text>
+            <TextInput value={area && text === kitOf(area).example ? '' : text} onChangeText={(v) => { setText(v); setArea(null); }} placeholder={t('newgoal.ownPh')} placeholderTextColor={colors.faint} style={fieldStyle} />
+            {unsafe ? <Text style={styles.warn}>{t('newgoal.unsafe')}</Text> : null}
+          </Animated.View>
+        ) : (
+          <Animated.View entering={FadeInDown.duration(400)} style={{ gap: 16 }}>
+            <Text style={styles.h1}>{t('newgoal.affirm')}</Text>
+            <Text style={type.muted}>{t('newgoal.affirmSub')}</Text>
+            <AffirmationPicker area={goalArea} bold={bold} setBold={(b) => { setBold(b); setPicked([suggestAffirmations(goalArea, b)[0]]); }} picked={picked} setPicked={setPicked} />
+          </Animated.View>
+        )}
       </ScrollView>
       <View style={styles.foot}>
-        <PrimaryButton label={step < 2 ? 'Continue' : 'Add goal'} disabled={!can} onPress={next} />
+        <PrimaryButton label={step === 0 ? t('common.continue') : t('newgoal.save')} disabled={!can} onPress={next} />
       </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { padding: gutter, paddingTop: 32, paddingBottom: 24, gap: 16 },
-  h1: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 27, letterSpacing: -0.5, color: colors.ink },
-  big: { fontFamily: fonts.semibold, fontSize: fs.heading, minHeight: 110, textAlignVertical: 'top' },
+  body: { padding: gutter, paddingTop: 32, paddingBottom: 24 },
+  h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 12 },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
   warn: { fontFamily: fonts.regular, fontSize: fs.small, color: colors.danger },
   foot: { paddingHorizontal: gutter, paddingBottom: 32, paddingTop: 8 },
 });

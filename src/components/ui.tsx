@@ -10,6 +10,8 @@ import { BackIcon } from './icons';
 
 export const tap = () => void Haptics.selectionAsync().catch(() => {});
 export const thump = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+/** A soft, low tap: Okio's message arriving, a screen settling (Stella-style calm feedback). */
+export const soft = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
 export const success = () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
 /** The calm Okio aurora behind a screen: blue to lilac at the top, fading into white. */

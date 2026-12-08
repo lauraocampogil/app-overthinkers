@@ -5,19 +5,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoalCard } from '@/components/goal';
 import { BlobBlock } from '@/components/blob';
 import { PlusIcon } from '@/components/icons';
-import { Ambient, tap } from '@/components/ui';
+import { tap } from '@/components/ui';
+import { useT } from '@/i18n';
 import { activeGoals, FREE_GOALS } from '@/data/manifest';
-import { parse } from '@/lib/dates';
-import { daysOnGoal, signs } from '@/lib/ritual';
 import { isPro, useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter, okio, onGradient, radius, type } from '@/theme';
+import { colors, fonts, fs, gutter, okio, radius, type } from '@/theme';
 
-/** Your goals in one place, the mantra on top, achieved goals kept as proof, and the signs you got closer. */
+/** Your goals in one place, the mantra on top, achieved goals kept as proof. */
 export default function Goals() {
+  const t = useT();
   const s = useOkio();
   const active = activeGoals(s.goals);
   const achieved = s.goals.filter((g) => g.achievedAt);
-  const proof = signs(s.entries).slice(0, 6);
   const open = (id: string) => router.push({ pathname: '/goal/[id]', params: { id } });
   const add = () => {
     tap();
@@ -26,50 +25,40 @@ export default function Goals() {
   };
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <Ambient />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Text style={styles.h1}>Goals</Text>
+        <View style={{ gap: 4 }}>
+          <Text style={styles.h1}>{t('goals.title')}</Text>
+          <Text style={type.muted}>{t('goals.sub')}</Text>
+        </View>
         <Pressable accessibilityRole="button" onPress={() => { tap(); router.push('/profile'); }}>
           <BlobBlock color={colors.ink} pattern="stars" light seed={4} style={styles.mantra}>
-            <Text style={[type.overline, { color: okio.lilac }]}>Your mantra</Text>
-            <Text style={styles.mantraText}>{s.mantra || 'Choose a mantra'}</Text>
+            <Text style={[type.overline, { color: okio.lilac }]}>{t('goals.mantra')}</Text>
+            <Text style={styles.mantraText}>{s.mantra}</Text>
           </BlobBlock>
         </Pressable>
 
         <View style={{ gap: 12 }}>
           {active.length === 0 ? (
             <View style={styles.empty}>
-              <Text style={type.bodyStrong}>What do you want to manifest next?</Text>
-              <Text style={type.muted}>Write it down. Okio keeps it in sight.</Text>
+              <Text style={type.bodyStrong}>{t('goals.empty')}</Text>
             </View>
           ) : null}
           {active.map((g, i) => (
-            <GoalCard key={g.id} goal={g} index={i} days={daysOnGoal(s.entries, g.id)} onPress={() => open(g.id)} />
+            <GoalCard key={g.id} goal={g} index={i} onPress={() => open(g.id)} />
           ))}
           <Pressable accessibilityRole="button" onPress={add} style={styles.add}>
             <PlusIcon />
-            <Text style={type.bodyStrong}>New goal</Text>
-            {active.length >= FREE_GOALS && !isPro(s.plan) ? <Text style={styles.pro}>PRO</Text> : null}
+            <Text style={type.bodyStrong}>{t('goals.new')}</Text>
+            {active.length >= FREE_GOALS && !isPro(s.plan) ? <Text style={styles.pro}>{t('common.pro')}</Text> : null}
           </Pressable>
         </View>
 
-        {proof.length ? (
-          <View style={{ gap: 8 }}>
-            <Text style={styles.h2}>Signs you got closer</Text>
-            {proof.map((p) => (
-              <View key={p.date} style={styles.sign}>
-                <Text style={styles.signDate}>{parse(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</Text>
-                <Text style={[type.body, { flex: 1 }]}>{p.text}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
 
         {achieved.length ? (
           <View style={{ gap: 12 }}>
-            <Text style={styles.h2}>Achieved</Text>
+            <Text style={styles.h2}>{t('goals.achieved')}</Text>
             {achieved.map((g) => (
-              <GoalCard key={g.id} goal={g} days={daysOnGoal(s.entries, g.id)} onPress={() => open(g.id)} />
+              <GoalCard key={g.id} goal={g} onPress={() => open(g.id)} />
             ))}
           </View>
         ) : null}
@@ -80,7 +69,7 @@ export default function Goals() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 128, gap: 32 },
+  body: { paddingHorizontal: gutter, paddingTop: 24, paddingBottom: 140, gap: 32 },
   h1: { fontFamily: fonts.semibold, fontSize: fs.title, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
   h2: { fontFamily: fonts.semibold, fontSize: fs.heading, letterSpacing: -0.5, color: colors.ink },
   mantra: { padding: 24, gap: 4 },
@@ -88,6 +77,4 @@ const styles = StyleSheet.create({
   empty: { borderRadius: radius.lg, padding: 20, gap: 4, backgroundColor: colors.card },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, borderRadius: radius.pill, backgroundColor: colors.card },
   pro: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 0.4, color: colors.white, backgroundColor: okio.violet, borderRadius: radius.xs, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  sign: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card },
-  signDate: { fontFamily: fonts.semibold, fontSize: fs.caption, color: colors.ink, width: 48 },
 });

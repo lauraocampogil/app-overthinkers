@@ -4,7 +4,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { CYCLE_DAYS, type AreaId, type Goal, type MethodId, type Slot } from '../data/manifest';
 import { addDays, daysBetween, todayIso } from '../lib/dates';
-import { dayDone, type Entry } from '../lib/ritual';
+import type { Lang } from '../i18n';
+import { dayDone, type Entry, type Worry, type WorryOutcome } from '../lib/ritual';
 
 export type Plan = 'free' | 'monthly' | 'yearly' | 'founder';
 export const isPro = (p: Plan) => p !== 'free';
@@ -13,6 +14,10 @@ export type Reminders = Record<Slot, { on: boolean; time: string }>;
 
 type State = {
   onboarded: boolean;
+  /** Chosen language; null follows the phone. */
+  lang: Lang | null;
+  /** Worries Okio keeps (postponed), and whether they happened when Okio asked later. */
+  worries: Worry[];
   name: string;
   /** Under 18: safer wording, no AI on the journal. */
   minor: boolean;
@@ -57,6 +62,9 @@ type Actions = {
   setFutureName: (n: string) => void;
   setMethod: (m: MethodId) => void;
   setJournalTime: (t: 'morning' | 'evening' | 'both') => void;
+  setLang: (l: Lang | null) => void;
+  keepWorries: (texts: string[]) => void;
+  answerWorry: (id: string, outcome: WorryOutcome) => void;
   setReminders: (r: Reminders) => void;
   setAvatar: (uri: string | null) => void;
   setName: (n: string) => void;
@@ -77,6 +85,8 @@ const makeGoal = (g: NewGoal): Goal => ({ id: newId(), createdAt: todayIso(), ..
 
 const initial: State = {
   onboarded: false,
+  lang: null,
+  worries: [],
   name: '',
   minor: false,
   avatar: null,
@@ -108,7 +118,7 @@ export const useOkio = create<State & Actions>()(
         const t = todayIso();
         const prev = s.entries[t] ?? {};
         const next = patch(prev);
-        const done = dayDone(next, s.method);
+        const done = dayDone(next);
         const locked = done && !prev.done;
         let cycleStart = s.cycleStart;
         let cyclesDone = s.cyclesDone;
@@ -132,13 +142,17 @@ export const useOkio = create<State & Actions>()(
       setFutureName: (futureName) => set({ futureName }),
       setMethod: (method) => set({ method }),
       setJournalTime: (journalTime) => set({ journalTime }),
+      setLang: (lang) => set({ lang }),
+      // Okio asks again in 3 days: long enough for most worries to resolve (LaFreniere & Newman's worry outcome journal).
+      keepWorries: (texts) => set((s) => ({ worries: [...s.worries, ...texts.map((text) => ({ id: newId(), text, keptOn: todayIso(), askOn: addDays(todayIso(), 3) }))] })),
+      answerWorry: (id, outcome) => set((s) => ({ worries: s.worries.map((w) => (w.id === id ? { ...w, outcome, answeredOn: todayIso() } : w)) })),
       setReminders: (reminders) => set({ reminders }),
       setAvatar: (avatar) => set({ avatar }),
       setName: (name) => set({ name }),
       setPlan: (plan, trialDays) => set({ plan, trialEnd: trialDays ? addDays(todayIso(), trialDays) : null }),
       markPaywallSeen: () => set({ paywallSeen: true }),
       seeNote: () => set({ noteSeen: todayIso() }),
-      reset: () => set({ ...initial, seed: get().seed, cycleStart: todayIso() }),
+      reset: () => set({ ...initial, lang: get().lang, seed: get().seed, cycleStart: todayIso() }),
     }),
     {
       name: 'okio-journal',

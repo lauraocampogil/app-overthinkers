@@ -3,11 +3,12 @@ import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { affirmationOfDay, CYCLE_DAYS, SLOT_LABEL, SLOTS } from '../data/manifest';
+import { affirmationOfDay, CYCLE_DAYS } from '../data/manifest';
+import { t as tr } from '../i18n';
 import { useOkio } from '../store/okio';
 import type { ArcWidgetProps } from '../widgets/ArcWidget';
 import { todayIso } from './dates';
-import { cycleDay, slotDone, slotsLeft, streak } from './ritual';
+import { cycleDay, journalDone, streak, todayStep } from './ritual';
 
 /**
  * Keeps the home-screen widget in step with today, and brings back rules ticked on the widget.
@@ -66,15 +67,18 @@ function snapshot(): ArcWidgetProps {
     streak: streak(s.entries, t),
     rank: affirmationOfDay(s.goals, day),
     score: 0,
-    left: slotsLeft(e, s.method),
-    total: 3,
-    rules: SLOTS.map((slot, i) => ({ i, title: SLOT_LABEL[slot], done: slotDone(e, slot, s.method) })),
+    left: (journalDone(e) ? 0 : 1) + (todayStep(e) && !todayStep(e)?.done ? 1 : 0),
+    total: todayStep(e) ? 2 : 1,
+    rules: [
+      { i: 0, title: tr('page.morning'), done: journalDone(e) },
+      ...(todayStep(e) ? [{ i: 1, title: todayStep(e)!.text, done: !!todayStep(e)!.done }] : []),
+    ],
     okio: '',
     okioDone: '',
   };
 }
 
-/** The only ritual that can be ticked from the widget is the midday action. */
+/** Today's step is the only thing that can be ticked from the widget. */
 async function pullWidgetTicks() {
   if (!widget) return;
   try {
@@ -83,7 +87,8 @@ async function pullWidgetTicks() {
     const last = entries.filter((x) => new Date(x.date).getTime() <= now).pop() ?? entries[0];
     const mid = last?.props.rules.find((r) => r.i === 1);
     const s = useOkio.getState();
-    if (mid?.done && !s.entries[todayIso()]?.midday?.done) s.write((x) => ({ ...x, midday: { ...x.midday, done: true } }));
+    const step = todayStep(s.entries[todayIso()] ?? {});
+    if (mid?.done && step && !step.done) s.write((x) => ({ ...x, journal: { ...x.journal, morning: { ...x.journal?.morning, step: { ...step, done: true } } } }));
   } catch {
     // widget timeline unavailable: nothing to bring back
   }

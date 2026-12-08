@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
-import { comeBackText, notificationText, SLOTS, type NoteCtx } from '../data/manifest';
+import { comeBackText, notificationText, SLOTS, trialEndsText, worriesText, type NoteCtx } from '../data/manifest';
+import type { Worry } from '../lib/ritual';
 import type { Reminders } from '../store/okio';
 import { addDays, daysBetween, parse, todayIso } from './dates';
 
@@ -39,7 +40,7 @@ const DAYS_AHEAD = 14;
  * Plans the next two weeks of reminders (a different line each day, with your mantra, goal or move), and
  * one gentle "come back" note two days after the last day you showed up. Called whenever the app opens.
  */
-export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Reminders, lastActive: string | null, dayIndex: number, trialEnd: string | null = null) {
+export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Reminders, lastActive: string | null, dayIndex: number, trialEnd: string | null = null, worries: Worry[] = []) {
   if (!N) return;
   await N.cancelAllScheduledNotificationsAsync();
   const perm = await N.getPermissionsAsync();
@@ -55,8 +56,10 @@ export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Re
       const at = parse(day);
       at.setHours(h, m, 0, 0);
       if (at <= now) continue;
+      // On the evening a kept worry is due, the one reminder becomes "did they happen?" (still one a day).
+      const due = slot === 'evening' ? worries.filter((w) => !w.outcome && w.askOn === day).length : 0;
       await N.scheduleNotificationAsync({
-        content: { title: 'Okio', body: notificationText(slot, { ...ctx, day: dayIndex + d }), data: { slot } },
+        content: { title: 'Okio', body: due ? worriesText(due) : notificationText(slot, { ...ctx, day: dayIndex + d }), data: { slot } },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }
@@ -67,7 +70,7 @@ export async function scheduleReminders(ctx: Omit<NoteCtx, 'day'>, reminders: Re
     at.setHours(18, 0, 0, 0);
     if (at > now) {
       await N.scheduleNotificationAsync({
-        content: { title: 'Okio', body: 'Your free trial ends tomorrow. Keep going or cancel in your App Store settings, it’s your call.', data: { slot: 'morning' } },
+        content: { title: 'Okio', body: trialEndsText(), data: { slot: 'morning' } },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at },
       });
     }

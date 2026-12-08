@@ -3,23 +3,18 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
+import { useT } from '@/i18n';
 import { colors, fonts, fs, radius } from '@/theme';
 
 import { fieldStyle, tap } from './ui';
 
-const locale = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().locale || 'en-US';
-  } catch {
-    return 'en-US';
-  }
-};
 
 /**
  * A journal field you can type into or talk to. Speech is turned into text on the phone (on-device
  * recognition where available); the words are added to what is already written.
  */
 export function VoiceInput({ value, onChange, placeholder, minHeight = 200, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; minHeight?: number; autoFocus?: boolean }) {
+  const t = useT();
   const [listening, setListening] = useState(false);
   const [live, setLive] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +36,7 @@ export function VoiceInput({ value, onChange, placeholder, minHeight = 200, auto
   });
   useSpeechRecognitionEvent('error', (e) => {
     setListening(false);
-    if (e.error !== 'aborted' && e.error !== 'no-speech') setError(e.error === 'not-allowed' ? 'Allow the microphone in Settings to talk instead of typing.' : "Couldn't hear you. Try again or type.");
+    if (e.error !== 'aborted' && e.error !== 'no-speech') setError(e.error === 'not-allowed' ? t('voice.noMic') : t('voice.fail'));
   });
 
   const toggle = async () => {
@@ -50,11 +45,11 @@ export function VoiceInput({ value, onChange, placeholder, minHeight = 200, auto
     if (listening) return ExpoSpeechRecognitionModule.stop();
     try {
       const p = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
-      if (!p.granted) return setError('Allow the microphone in Settings to talk instead of typing.');
+      if (!p.granted) return setError(t('voice.noMic'));
       base.current = value;
-      ExpoSpeechRecognitionModule.start({ lang: locale(), interimResults: true, continuous: true, requiresOnDeviceRecognition: false, addsPunctuation: true });
+      ExpoSpeechRecognitionModule.start({ lang: t.locale, interimResults: true, continuous: true, requiresOnDeviceRecognition: false, addsPunctuation: true });
     } catch {
-      setError('Talking isn’t available on this device. You can type.');
+      setError(t('voice.unavailable'));
     }
   };
 
@@ -72,9 +67,9 @@ export function VoiceInput({ value, onChange, placeholder, minHeight = 200, auto
           style={[fieldStyle, styles.field, { minHeight }]}
         />
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={listening ? 'Stop talking' : 'Talk instead of typing'} onPress={toggle} style={[styles.mic, listening && styles.micOn]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={listening ? t('voice.listening') : t('voice.say')} onPress={toggle} style={[styles.mic, listening && styles.micOn]}>
         <MicIcon color={listening ? colors.white : colors.ink} on={listening} />
-        <Text style={[styles.micText, listening && { color: colors.white }]}>{listening ? 'Listening… tap to stop' : 'Say it out loud'}</Text>
+        <Text style={[styles.micText, listening && { color: colors.white }]}>{listening ? t('voice.listening') : t('voice.say')}</Text>
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

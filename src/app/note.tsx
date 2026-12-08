@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Mascot } from '@/components/Mascot';
-import { Ambient, tap } from '@/components/ui';
+import { tap } from '@/components/ui';
+import { useT } from '@/i18n';
 import { affirmationOfDay, goalOfDay, noteFromFuture } from '@/data/manifest';
 import { todayIso } from '@/lib/dates';
 import { useMascot } from '@/lib/mascot';
@@ -14,11 +15,12 @@ import { colors, fonts, fs, gutter, okio as brand, radius, type } from '@/theme'
 
 /** Today's note from your future self: readable, or read out loud (Pro). */
 export default function Note() {
+  const t = useT();
   const s = useOkio();
   const okio = useMascot();
   const [speaking, setSpeaking] = useState(false);
   const day = cycleDay(s.cycleStart, todayIso());
-  const note = noteFromFuture(s.futureName, s.mantra, goalOfDay(s.goals, day), affirmationOfDay(s.goals, day), day);
+  const note = noteFromFuture(s.futureName || t('note.future', { name: s.name }), s.mantra, goalOfDay(s.goals, day), affirmationOfDay(s.goals, day), day);
   useEffect(() => {
     s.seeNote();
     return () => void Speech.stop();
@@ -26,13 +28,11 @@ export default function Note() {
   }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-    <Ambient height={320} />
     <ScrollView contentContainerStyle={styles.body}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Mascot seed={okio.seed} size={56} mood="happy" color={okio.color} bond={okio.bond} />
         <View>
-          <Text style={type.label}>A note from</Text>
-          <Text style={styles.from}>{s.futureName || 'Future you'}</Text>
+          <Text style={styles.from}>{t('note.from', { name: s.futureName || t('note.future', { name: s.name }) })}</Text>
         </View>
       </View>
       <View style={[styles.paper, { backgroundColor: brand.mist }]}>
@@ -52,11 +52,11 @@ export default function Note() {
             return;
           }
           setSpeaking(true);
-          Speech.speak(note.replace(/—/g, ''), { rate: 0.92, onDone: () => setSpeaking(false), onStopped: () => setSpeaking(false) });
+          Speech.speak(note.replace(/—/g, ''), { language: t.locale, rate: 0.92, onDone: () => setSpeaking(false), onStopped: () => setSpeaking(false) });
         }}
         style={[styles.listen, { backgroundColor: colors.ink }]}
       >
-        <Text style={styles.listenText}>{speaking ? 'Stop' : isPro(s.plan) ? 'Listen to this note' : 'Listen to this note · Pro'}</Text>
+        <Text style={styles.listenText}>{speaking ? '■' : isPro(s.plan) ? t('note.listen') : `${t('note.listen')} · ${t('common.pro')}`}</Text>
       </Pressable>
     </ScrollView>
     </View>
