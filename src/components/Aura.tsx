@@ -5,11 +5,13 @@ import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-nat
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { greyed, mascotTraits } from './Mascot';
+import { night } from '@/theme';
+
+import { Stars } from './scene';
 
 /**
- * Okio's aura: the full-screen, slowly drifting gradient from Okio's voice screen. Soft colour clouds
- * in this person's Okio colours float and melt together under frosted glass; they swell with your voice
+ * Okio's aura: the full-screen, slowly drifting gradient from Okio's voice screen, as a night sky:
+ * electric blue and violet clouds float and melt together over deep indigo, with a few stars; they swell with your voice
  * (`level`, 0..1) and with Okio's breathing.
  */
 const BLOBS = [
@@ -46,16 +48,14 @@ function Blob({ color, x, y, r, dx, dy, ms, i, w, h, level }: (typeof BLOBS)[num
   );
 }
 
-/** Okio's colours for the aura; `bloom` 0..1 goes from soft grey to its full colours. */
-export function auraPalette(seed: string, bloom: number) {
-  const p = mascotTraits(seed).palette;
-  const c = (hex: string) => greyed(hex, 1 - Math.max(0.55, bloom));
-  return { base: [c(p.a), c(p.mid), c(p.core)] as [string, string, string], clouds: [p.a, p.b, p.mid, p.edge, p.core].map(c) };
+/** The night-sky palette (the same for everyone: Okio's signature look). */
+export function auraPalette() {
+  return { base: [...night.base] as [string, string, string], clouds: [...night.clouds] };
 }
 
-export function Aura({ seed, bloom = 1, level = 0, style, children }: { seed: string; bloom?: number; level?: number; style?: ViewStyle | ViewStyle[]; children?: React.ReactNode }) {
+export function Aura({ level = 0, style, children }: { seed?: string; bloom?: number; level?: number; style?: ViewStyle | ViewStyle[]; children?: React.ReactNode }) {
   const { width: w, height: h } = useWindowDimensions();
-  const pal = useMemo(() => auraPalette(seed, bloom), [seed, bloom]);
+  const pal = useMemo(() => auraPalette(), []);
   const lv = useSharedValue(0);
   useEffect(() => {
     lv.value = withTiming(level, { duration: 200 });
@@ -66,8 +66,12 @@ export function Aura({ seed, bloom = 1, level = 0, style, children }: { seed: st
         <LinearGradient colors={pal.base} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {BLOBS.map((b, i) => <Blob key={i} {...b} color={pal.clouds[i]} i={i} w={w} h={h} level={lv} />)}
         {/* Frosted glass melts the clouds together and keeps text readable. */}
-        <BlurView intensity={60} tint="light" style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.10)' }]} />
+        <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(9,10,36,0.12)' }]} />
+        {/* A few stars that slowly twinkle. */}
+        <View style={{ position: 'absolute', top: 40, left: 0, right: 0, alignItems: 'center', opacity: 0.8 }}>
+          <Stars n={14} width={w} height={h * 0.45} />
+        </View>
       </View>
       {children}
     </View>

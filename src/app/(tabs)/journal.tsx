@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Jar, Room, Stars } from '@/components/scene';
+import { Aura } from '@/components/Aura';
+import { Jar, Stars } from '@/components/scene';
 import { ChevronIcon } from '@/components/icons';
 import { feelingById } from '@/data/feelings';
 import { useT } from '@/i18n';
 import { addDays, parse, todayIso } from '@/lib/dates';
 import { dayDone, journalDone, journalStats, starCount, worryStats } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter, okio, radius, space, type } from '@/theme';
+import { colors, fonts, fs, gutter, night, radius, space, type } from '@/theme';
 
 /**
  * The journal: your progress first (days in a row, pages, words, and the worries that didn't happen),
@@ -43,16 +44,16 @@ export default function Journal() {
         <View style={{ gap: 12 }}>
           <Text style={styles.section}>{t('journal.collection')}</Text>
           <View style={styles.collection}>
-            <Room color={okio.pink} style={styles.collect}>
-              <Jar n={w.didnt} size={92} />
+            <Aura style={styles.collect}>
+              <Jar n={w.didnt} size={92} onNight />
               <Text style={styles.collectTitle}>{t('journal.jar')}</Text>
               <Text style={styles.collectSub}>{w.checked ? t('journal.worriesLine', { didnt: w.didnt, checked: w.checked }) : t('journal.jarSub')}</Text>
-            </Room>
-            <Room color={okio.violet} style={styles.collect}>
+            </Aura>
+            <Aura style={styles.collect}>
               <Stars n={stars} width={130} height={92} />
               <Text style={styles.collectTitle}>{t('journal.sky')}</Text>
               <Text style={styles.collectSub}>{t('journal.skySub', { n: stars })}</Text>
-            </Room>
+            </Aura>
           </View>
           {w.waiting ? <Text style={type.muted}>{t('journal.waiting', { n: w.waiting })}</Text> : null}
         </View>
@@ -119,8 +120,8 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.muted },
   collection: { flexDirection: 'row', gap: 10 },
   collect: { flex: 1, borderRadius: radius.lg, padding: 16, gap: 6, alignItems: 'center', minHeight: 220 },
-  collectTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink, textAlign: 'center' },
-  collectSub: { fontFamily: fonts.regular, fontSize: fs.caption, lineHeight: 18, color: colors.ink, opacity: 0.75, textAlign: 'center' },
+  collectTitle: { fontFamily: fonts.semibold, fontSize: fs.body, color: night.text, textAlign: 'center' },
+  collectSub: { fontFamily: fonts.regular, fontSize: fs.caption, lineHeight: 18, color: night.soft, textAlign: 'center' },
   gridCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, gap: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   cell: { width: '12%', aspectRatio: 1, borderRadius: radius.xs, backgroundColor: colors.bg },

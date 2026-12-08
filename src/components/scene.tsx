@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { colors, fonts, fs, okio, radius } from '@/theme';
+import { colors, fonts, fs, night, okio, radius } from '@/theme';
 
 import { Mascot } from './Mascot';
 import { patternShapes } from './pattern';
@@ -93,17 +93,18 @@ export function Stamp({ label }: { label: string }) {
 }
 
 /** The proof jar: one pebble per worry that didn't happen. It fills up over time. */
-export function Jar({ n, size = 120 }: { n: number; size?: number }) {
+export function Jar({ n, size = 120, onNight }: { n: number; size?: number; onNight?: boolean }) {
+  const line = onNight ? colors.white : colors.ink;
   const pebbles = Math.min(n, 30);
   const tones = [okio.pink, okio.sky, okio.violet, okio.lilac];
   return (
     <Svg width={size} height={size * 1.15} viewBox="0 0 100 115">
-      <Rect x={30} y={4} width={40} height={10} rx={4} fill={colors.ink} />
-      <Path d="M24 18 h52 a10 10 0 0 1 10 10 v66 a18 18 0 0 1 -18 18 h-36 a18 18 0 0 1 -18 -18 v-66 a10 10 0 0 1 10 -10z" fill="rgba(255,255,255,0.55)" stroke={colors.ink} strokeWidth={3} />
+      <Rect x={30} y={4} width={40} height={10} rx={4} fill={line} />
+      <Path d="M24 18 h52 a10 10 0 0 1 10 10 v66 a18 18 0 0 1 -18 18 h-36 a18 18 0 0 1 -18 -18 v-66 a10 10 0 0 1 10 -10z" fill={onNight ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.55)"} stroke={line} strokeWidth={3} />
       {Array.from({ length: pebbles }, (_, k) => {
         const row = Math.floor(k / 5);
         const col = k % 5;
-        return <Circle key={k} cx={28 + col * 11 + (row % 2) * 5} cy={100 - row * 10} r={5} fill={tones[k % 4]} stroke={colors.ink} strokeWidth={1.2} />;
+        return <Circle key={k} cx={28 + col * 11 + (row % 2) * 5} cy={100 - row * 10} r={5} fill={tones[k % 4]} stroke={line} strokeWidth={1.2} />;
       })}
     </Svg>
   );
@@ -175,8 +176,8 @@ export function DestIcon({ kind, size = 28 }: { kind: 'let' | 'act' | 'want'; si
 
 const styles = StyleSheet.create({
   words: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  subtitle: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 29, letterSpacing: -0.4, color: colors.ink, textAlign: 'center' },
-  subtitleSub: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 21, color: colors.ink, opacity: 0.65, textAlign: 'center' },
+  subtitle: { fontFamily: fonts.semibold, fontSize: fs.heading, lineHeight: 29, letterSpacing: -0.4, color: night.text, textAlign: 'center' },
+  subtitleSub: { fontFamily: fonts.regular, fontSize: fs.small, lineHeight: 21, color: night.soft, textAlign: 'center' },
   cloud: { backgroundColor: colors.white, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10, maxWidth: 220, shadowColor: colors.ink, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   cloudActive: { maxWidth: 300, paddingHorizontal: 22, paddingVertical: 16, borderRadius: radius.lg },
   cloudText: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.ink, textAlign: 'center' },

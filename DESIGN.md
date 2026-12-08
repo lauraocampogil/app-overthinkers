@@ -208,3 +208,10 @@ A chat thread looked like ChatGPT. Okio is a character, not a chatbot:
   licence issues); small sounds: pop (worry into Okio's pocket), stamp (didn't happen), chime (star).
 - **Motion with meaning**: clouds fly to the tile you choose and shrink; Okio gulps a worry; a pebble
   arcs from the stamped worry into the proof jar; stars pop in and twinkle; Okio grows 4 s / shrinks 6 s.
+
+## Night sky (decided 8 Dec, v7)
+
+The pastel pink-lilac aura looked like Stella. Okio's aura is now the **same night sky for everyone**
+(`theme.night`): deep indigo base, electric blue / violet / cyan glows, a few twinkling stars, **white
+text** on it. Interaction sheets stay frosted light glass for contrast. Each person's Okio keeps its own
+colours and pops against the night. Used on Today's top, your page and the journal's collection.

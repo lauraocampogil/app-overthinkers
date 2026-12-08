@@ -19,7 +19,7 @@ import { useMascot } from '@/lib/mascot';
 import { cycleDay, dueWorries, starCount, worryStats, type JournalWhen, type Thought, type ThoughtKind } from '@/lib/ritual';
 import { guessKind } from '@/lib/think';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, fs, glass, gutter, okio, radius } from '@/theme';
+import { colors, fonts, fs, glass, gutter, night, okio, radius } from '@/theme';
 
 type Step = 'feel' | 'dump' | 'sort' | 'step' | 'when' | 'manifest' | 'check' | 'tomorrow' | 'good' | 'breathe' | 'close';
 const WHENS: Key[] = ['when.morning', 'when.lunch', 'when.afternoon', 'when.evening'];
@@ -206,7 +206,7 @@ export default function PageScene() {
                 <Animated.View entering={FadeIn.duration(600)}><Stars n={stars + starCount(s.entries)} width={300} height={90} /></Animated.View>
               ) : null}
               {step === 'check' ? (
-                <View style={styles.jarRow}><Jar n={jar} size={64} /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
+                <View style={styles.jarRow}><Jar n={jar} size={64} onNight /><Text style={styles.jarText}>{t('scene.jar', { n: jar })}</Text></View>
               ) : null}
             </View>
             {pebble ? <View key={pebble} style={styles.pebbleStart}><FlyingPebble dx={-90} dy={-(stageH - 120)} color={okio.pink} /></View> : null}
@@ -360,16 +360,16 @@ function Choice({ label, on, onPress, small }: { label: string; on: boolean; onP
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: gutter, paddingTop: 8 },
-  label: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.ink, opacity: 0.6 },
-  close: { fontFamily: fonts.medium, fontSize: fs.small, color: colors.ink, opacity: 0.7 },
+  label: { fontFamily: fonts.semibold, fontSize: fs.label, letterSpacing: 1.2, textTransform: 'uppercase', color: night.soft },
+  close: { fontFamily: fonts.medium, fontSize: fs.small, color: night.text },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: gutter, paddingBottom: 16, gap: 12 },
   float: { position: 'absolute', top: 12, left: gutter, right: gutter, alignItems: 'center', gap: 10, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  left: { width: '100%', textAlign: 'center', fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink, opacity: 0.6 },
+  left: { width: '100%', textAlign: 'center', fontFamily: fonts.medium, fontSize: fs.caption, color: night.soft },
   slips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   jarRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  jarText: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink },
+  jarText: { fontFamily: fonts.semibold, fontSize: fs.small, color: night.text },
   subtitle: { minHeight: 90, justifyContent: 'center', alignItems: 'center', gap: 6 },
-  count: { fontFamily: fonts.medium, fontSize: fs.caption, color: colors.ink, opacity: 0.6 },
+  count: { fontFamily: fonts.medium, fontSize: fs.caption, color: night.soft },
   pebbleStart: { position: 'absolute', bottom: 10, left: '50%' },
   sheet: { overflow: 'hidden', backgroundColor: glass.sheet, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingHorizontal: gutter, paddingTop: 20, paddingBottom: 12, maxHeight: '52%' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },

@@ -14,7 +14,7 @@ import { useMascot } from '@/lib/mascot';
 import { notificationsAllowed } from '@/lib/notifications';
 import { journalDone, pageForNow, todayStep, worryStats, type JournalWhen } from '@/lib/ritual';
 import { useOkio } from '@/store/okio';
-import { colors, fonts, fs, gutter, motion, radius, type } from '@/theme';
+import { colors, fonts, fs, gutter, motion, night, radius, type } from '@/theme';
 
 /**
  * Today is Okio's room: its colour follows the day, Okio stands in the middle and says one thing, and
@@ -122,13 +122,13 @@ export default function Today() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   room: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  greet: { fontFamily: fonts.regular, fontSize: fs.body, color: colors.ink, opacity: 0.7 },
-  name: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 40, letterSpacing: -1.2, color: colors.ink },
+  greet: { fontFamily: fonts.regular, fontSize: fs.body, color: night.soft },
+  name: { fontFamily: fonts.semibold, fontSize: fs.display, lineHeight: 40, letterSpacing: -1.2, color: night.text },
   okio: { alignItems: 'center', gap: 12, paddingHorizontal: gutter, paddingTop: 16, paddingBottom: 24 },
-  talk: { backgroundColor: colors.ink, borderRadius: radius.pill, height: 64, alignItems: 'center', justifyContent: 'center' },
-  talkText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.white },
-  talkSub: { fontFamily: fonts.regular, fontSize: fs.label, color: colors.white, opacity: 0.6 },
-  again: { fontFamily: fonts.semibold, fontSize: fs.small, color: colors.ink, textDecorationLine: 'underline' },
+  talk: { backgroundColor: colors.white, borderRadius: radius.pill, height: 64, alignItems: 'center', justifyContent: 'center' },
+  talkText: { fontFamily: fonts.semibold, fontSize: fs.body, color: colors.ink },
+  talkSub: { fontFamily: fonts.regular, fontSize: fs.label, color: colors.muted },
+  again: { fontFamily: fonts.semibold, fontSize: fs.small, color: night.text, textDecorationLine: 'underline' },
   below: { paddingHorizontal: gutter, paddingTop: 24, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: 18 },
   stepText: { fontFamily: fonts.semibold, fontSize: fs.body, lineHeight: 22, color: colors.ink },
